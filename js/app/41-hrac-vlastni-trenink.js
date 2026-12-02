@@ -4,16 +4,17 @@
    Skládání A/B/C/D + výběr cviků + zápis sérií (KioskGym) jako „Můj trénink".
    Po dokončení se uloží do px.in.f (Moje odcvičené) → trenér ho vidí v kartě hráče.
    ============================================================ */
+function pselfCreate(pid, id, ev) {
+  const sess = { type: 'gym', date: ev.date, start: ev.start, title: ev.title, playerIds: [pid], src: 'pself', status: 'planned', blocks: cleanOwnBlocks(ev.blocks), ...(ev.grp ? { grp: ev.grp } : {}), createdAt: Date.now() };
+  S.d.sessions = { ...S.d.sessions, [id]: sess }; notify();
+  pref.set('pself-sid', id); pref.set('pself-s', { id, s: sess });
+}
 function PlayerOwnFlow({ pid, onClose }) {
   const [sid, setSid] = useState(() => pref.get('pself-sid', null));
   const s = sid && S.d.sessions[sid];
   // rozpracovaný trénink přežije obnovení stránky
   useEffect(() => { if (sid && !S.d.sessions[sid]) { const saved = pref.get('pself-s', null); if (saved && saved.id === sid) { S.d.sessions = { ...S.d.sessions, [sid]: saved.s }; notify(); } else { setSid(null); pref.set('pself-sid', null); } } }, []);
-  const create = (id, ev) => {
-    const sess = { type: 'gym', date: ev.date, start: ev.start, title: ev.title, playerIds: [pid], src: 'pself', status: 'planned', blocks: cleanOwnBlocks(ev.blocks), createdAt: Date.now() };
-    S.d.sessions = { ...S.d.sessions, [id]: sess }; notify();
-    pref.set('pself-sid', id); pref.set('pself-s', { id, s: sess });
-  };
+  const create = (id, ev) => pselfCreate(pid, id, ev);
   const finish = () => {
     const r = S.d.results[`${sid}_${pid}`] || {}; const log = r.log || {};
     const exsAll = (s.blocks || []).flatMap((b) => b.exercises || []);
@@ -36,6 +37,7 @@ function PlayerOwnFlow({ pid, onClose }) {
   return html`<div class="stack">
     <button type="button" class="link" onClick=${onClose}><${Icon} n="chevL" /> Zpět</button>
     <h2 class="pa-h">Vlastní trénink</h2>
+    <${PairInvites} onJoin=${(ev) => { const id = 'own' + uid(); create(id, ev); setSid(id); }} />
     <${OwnWorkout} startFlow=${(x) => setSid(x.id)} onCreate=${create} />
     <${ProgressPanel} pid=${pid} title="Moje zlepšení" />
   </div>`;

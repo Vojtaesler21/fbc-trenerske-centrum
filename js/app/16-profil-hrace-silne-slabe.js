@@ -203,7 +203,7 @@ function SeedLibraryBtn() {
   const missing = EXERCISE_SEED.filter((e) => !existing.has(e.name.toLowerCase()));
   const [busy, setBusy] = useState(false);
   if (!missing.length) return null;
-  return html`<div class="alert alert-info"><${Icon} n="dumbbell" /><div class="grow"><b>Klubový zásobník: ${missing.length} cviků</b><div class="small">FRS (CARs, PAILs/RAILs, lift-offs), izometrie a šlachy, Westside (Max Effort, Dynamic Effort, doplňky), kulturistika, plyometrie a rychlost, trup — s výchozím dávkováním a koučovacími body.</div></div>
+  return html`<div class="alert alert-info"><${Icon} n="dumbbell" /><div class="grow"><b>Klubový zásobník: ${missing.length} cviků</b><div class="small">FRS (CARs, PAILs/RAILs, lift-offs), izometrie a šlachy, Westside (Max Effort, Dynamic Effort, doplňky), kulturistika, plyometrie a rychlost, trup — s výchozím dávkováním a koučovacími body.${missing.some((e) => e.kat) ? html`<br /><b>Nově ${missing.filter((e) => e.kat).length} cviků</b> Max Effort, Dynamic Effort a doplňků — u každého je rovnou nastavené, co se zapisuje (ME: váha a opakování · DE: rychlost a guma · doplňky: RIR).` : ''}</div></div>
     <${Btn} kind="primary" disabled=${busy} onClick=${async () => { setBusy(true); await bulkPut(missing.map((e) => ['gymex', uid(), { ...e, videoUrl: '', createdBy: S.me.id, createdAt: Date.now(), seed: true }])); toast(`Přidáno ${missing.length} cviků`); setBusy(false); }}>${busy ? 'Načítám…' : 'Načíst do zásobníku'}<//></div>`;
 }
 function gymexBy(pred) { return Object.values(S.d.gymex).filter(pred); }

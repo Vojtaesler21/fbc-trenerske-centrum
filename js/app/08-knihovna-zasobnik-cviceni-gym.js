@@ -21,6 +21,8 @@ function GymLibrary() {
   const groups = [...new Set(Object.values(S.d.gymex).map((g) => (g.category || 'Ostatní').split(' · ')[0]))].sort(czSort);
   const list = Object.entries(S.d.gymex).map(([id, g]) => ({ ...g, id })).filter((g) => !grp || (g.category || 'Ostatní').startsWith(grp)).filter((g) => !bodyF || exBody(g) === bodyF).filter((g) => !q || `${g.name} ${g.category} ${g.notes}`.toLowerCase().includes(q.toLowerCase()));
   const sorted = libSorted(list);
+  const [more, setMore] = useState(80);
+  useEffect(() => setMore(80), [q, grp, bodyF]);
   const create = () => { const id = uid(); put('gymex', id, { name: '', category: '', notes: '', videoUrl: '', defaultSets: [{ reps: '8' }, { reps: '8' }, { reps: '8' }], createdBy: S.me.id }); setOpen(id); };
   const [vp, setVp] = useState(false);
   const g = open && S.d.gymex[open];
@@ -30,9 +32,10 @@ function GymLibrary() {
     ${groups.length > 1 && html`<div class="chips"><button type="button" class=${cls('chip', !grp && 'on')} onClick=${() => setGrp('')}>Vše</button>${groups.map((g) => html`<button type="button" class=${cls('chip', grp === g && 'on')} onClick=${() => setGrp(grp === g ? '' : g)}>${g}</button>`)}</div>`}
     <${BodyChips} value=${bodyF} onChange=${(v) => { setBodyF(v); pref.set('lib-body', v); }} counts=${Object.values(S.d.gymex).reduce((a, g) => { const b = exBody(g); a[b] = (a[b] || 0) + 1; return a; }, {})} />
     <div class="row gap-s wrap"><input class="inp grow" placeholder="Hledat cvik…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat cvik" /><${Btn} kind="primary" icon="plus" onClick=${create}>Nový cvik<//></div>
-    <div class="list">${sorted.map((x) => html`<button type="button" class=${cls('list-i list-row', x.parent && 'lib-var')} onClick=${() => setOpen(x.id)}>
+    <div class="list">${sorted.slice(0, more).map((x) => html`<button type="button" class=${cls('list-i list-row', x.parent && 'lib-var')} onClick=${() => setOpen(x.id)}>
       <${Icon} n=${x.parent ? 'layers' : 'dumbbell'} /><span class="grow"><b>${x.name || 'Bez názvu'}</b><span class="muted small"> ${x.category ? '· ' + x.category : ''} · ${(x.defaultSets || []).length} × ${(x.defaultSets || [])[0] ? x.defaultSets[0].reps || '—' : '—'}</span></span>${safeUrl(x.videoUrl) && html`<${Pill} tone="info">video<//>`}${html`<${Pill}>${BODY_LBL[exBody(x)]}<//>`}${methodOf(x) && html`<${Pill} tone="accent">${METHODS[methodOf(x)].label}<//>`}
     </button>`)}</div>
+    ${sorted.length > more && html`<${Btn} full onClick=${() => setMore(more + 120)}>Zobrazit další (${sorted.length - more})<//>`}
     ${!list.length && html`<${Empty} icon="dumbbell" title="Vlastní cviky na jednom místě">Uložte cvik, jeho obvyklé dávkování a video. V tréninku ho pak najdete podle názvu.<//>`}
     ${g && html`<${Modal} title=${g.name || 'Nový cvik'} onClose=${() => setOpen(null)} footer=${html`<${ConfirmBtn} onConfirm=${() => { del('gymex', open); setOpen(null); }}>Smazat<//><span class="grow"></span><${Btn} kind="primary" onClick=${() => setOpen(null)}>Hotovo<//>`}>
       <div class="form-grid">

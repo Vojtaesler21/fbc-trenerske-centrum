@@ -7,15 +7,23 @@
 function gymAdj() { return { f: 1, notes: [] }; }
 function ownLib() { const src = Object.keys(S.d.gymex || {}).length ? Object.entries(S.d.gymex) : Object.entries(((S.d.pub && S.d.pub._lib) || {}).items || {}); return src.filter(([, g]) => g && g.name).map(([id, g]) => ({ id, name: g.name, cat: (g.category || '').split(' · ')[0], b: typeof exBody === 'function' ? exBody(g) : '', fo: focusOf(g), fields: [...fieldsOf(g)], effort: g.effort || '', maxRef: g.maxRef || '', videoUrl: safeUrl(g.videoUrl) || '', pend: g.status === 'pending', sets: (g.defaultSets || []).slice(0, 6) })).sort((a, b) => czSort(a.name, b.name)); }
 function ownSend() { toast('Uložení vlastního tréninku tu není dostupné.', 'warn'); }
-const LOGF = [['kg', 'Váha', 'kg'], ['reps', 'Opakování', 'op.'], ['eff', 'RIR / RPE', ''], ['sec', 'Čas', 's'], ['ms', 'Rychlost', 'm/s'], ['pct', '% z 1RM', '%'], ['m', 'Vzdálenost', 'm'], ['tut', 'Čas pod napětím', 's'], ['cm', 'Výška / délka skoku', 'cm'], ['hr', 'Tep', 'bpm'], ['w', 'Výkon (W)', 'W'], ['rest', 'Pauza', 's'], ['pain', 'Bolest 0–10', ''], ['note', 'Poznámka', '']];
+const LOGF = [['kg', 'Váha', 'kg'], ['reps', 'Opakování', 'op.'], ['eff', 'RIR / RPE', ''], ['sec', 'Čas', 's'], ['ms', 'Rychlost', 'm/s'], ['band', 'Guma', ''], ['pct', '% z 1RM', '%'], ['m', 'Vzdálenost', 'm'], ['tut', 'Čas pod napětím', 's'], ['cm', 'Výška / délka skoku', 'cm'], ['hr', 'Tep', 'bpm'], ['w', 'Výkon (W)', 'W'], ['rest', 'Pauza', 's'], ['pain', 'Bolest 0–10', ''], ['note', 'Poznámka', '']];
+/* co se zapisuje podle zaměření cviku (když ho trenér nenastavil ručně) */
+const FOCUS_FIELDS = { me: ['kg', 'reps'], de: ['kg', 'reps', 'ms', 'band'], hyp: ['kg', 'reps', 'eff'] };
+function focusFieldsOf(e) {
+  if (!e || (Array.isArray(e.track) && e.track.length)) return null;
+  let fo = ''; try { const g = (typeof libEx === 'function' && e.name && libEx(e.name)) || e; if (g && Array.isArray(g.fields) && g.fields.length) return null; fo = focusOf(g); } catch {}
+  return FOCUS_FIELDS[fo] || null;
+}
 function fieldsOf(e) {
   if (e && Array.isArray(e.fields) && e.fields.length) return new Set(e.fields);
+  const ff = focusFieldsOf(e); if (ff) return new Set(ff);
   const tr = trackOf(e); const arr = Array.isArray(tr) ? tr : ['kg', 'reps']; const f = new Set(); // FBC: track = seznam polí (kg, reps, rpe, rir, pct, ms, sec)
   for (const k of arr) { if (k === 'rpe' || k === 'rir') f.add('eff'); else if (['kg', 'reps', 'pct', 'ms', 'sec'].includes(k)) f.add(k); } if (e && e.vbt) f.add('ms'); if (e && e.tut) f.add('tut'); if (!f.size) { f.add('kg'); f.add('reps'); } if (!f.has('eff') && (f.has('kg') || f.has('reps'))) f.add('eff');
   return f;
 }
 const trackFromFields = (f) => (f.has('pct') ? 'pct' : f.has('ms') ? 'vel' : f.has('kg') ? 'load' : f.has('sec') && f.has('m') ? 'timedist' : f.has('sec') ? 'time' : f.has('m') ? 'dist' : 'bw');
-const trackForFbc = (set, effort) => ['kg', 'reps', 'pct', 'ms', 'sec'].filter((k) => set.has(k)).concat(set.has('eff') ? [effort === 'rir' ? 'rir' : 'rpe'] : []);
+const trackForFbc = (set, effort) => ['kg', 'reps', 'pct', 'ms', 'sec', 'band'].filter((k) => set.has(k)).concat(set.has('eff') ? [effort === 'rir' ? 'rir' : 'rpe'] : []);
 const fieldsPatch = (set, effort) => ({ fields: LOGF.map((x) => x[0]).filter((k) => set.has(k)), track: trackForFbc(set, effort), vbt: set.has('ms'), tut: set.has('tut') });
 const fieldsTxt = (e) => { const f = fieldsOf(e); return LOGF.filter(([k]) => f.has(k)).map(([k, l]) => (k === 'eff' ? ((e && e.effort) === 'rir' ? 'RIR' : 'RPE') : l)).join(' · '); };
 function FieldPicker({ e, onChange, label = 'Co se zapisuje' }) {
@@ -35,7 +43,7 @@ function cleanOwnBlocks(bl) {
   }) }));
 }
 
-const ownEx = (g) => ({ id: 'e' + uid(), name: g.name, fields: g.fields && g.fields.length ? g.fields : ['kg', 'reps', 'eff'], effort: g.effort || 'rpe', maxRef: g.maxRef || '', videoUrl: g.videoUrl || '', notes: '', sets: (g.sets && g.sets.length ? g.sets : [{ reps: '8' }, { reps: '8' }, { reps: '8' }]).map((x) => ({ reps: x.reps || '', pct: x.pct || '', seconds: x.seconds || '' })) });
+const ownEx = (g) => ({ id: 'e' + uid(), name: g.name, fields: g.fields && g.fields.length ? g.fields : FOCUS_FIELDS[g.fo] || ['kg', 'reps', 'eff'], effort: g.effort || (g.fo === 'hyp' ? 'rir' : 'rpe'), maxRef: g.maxRef || '', videoUrl: g.videoUrl || '', notes: '', sets: (g.sets && g.sets.length ? g.sets : [{ reps: '8' }, { reps: '8' }, { reps: '8' }]).map((x) => ({ reps: x.reps || '', pct: x.pct || '', seconds: x.seconds || '' })) });
 function ExPickSheet({ onPick, onClose }) {
   const [q, setQ] = useState(''); const [nw, setNw] = useState(null);
   const [bf, setBf] = useState(''); const [ff, setFf] = useState('');
@@ -144,7 +152,7 @@ function TrainingLog({ pid, onOpen }) {
   <//>`;
 }
 
-const LF_HEAD = { kg: 'KG', pct: '% 1RM', reps: 'OP.', sec: 'S', m: 'M', eff: 'RPE', ms: 'M/S', tut: 'TUT', cm: 'CM', hr: 'BPM', w: 'W', rest: 'PAUZA', pain: 'BOLEST' };
+const LF_HEAD = { kg: 'KG', pct: '% 1RM', reps: 'OP.', sec: 'S', m: 'M', eff: 'RPE', ms: 'M/S', band: 'GUMA', tut: 'TUT', cm: 'CM', hr: 'BPM', w: 'W', rest: 'PAUZA', pain: 'BOLEST' };
 const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 function prevSetsFor(pid, name, sid) {
   const key = (name || '').trim().toLowerCase(); if (!key) return null;
@@ -298,6 +306,22 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const [adding, setAdding] = useState(false);
   const [prs, setPrs] = useState({});
   const [note, setNote] = useState(existing.note || '');
+  /* trénink ve dvou */
+  const [grp, setGrp] = useState(() => s.grp || pref.get('pair-' + sid, ''));
+  const [mates, setMates] = useState([]);
+  const [pairBusy, setPairBusy] = useState(false);
+  const pairable = ['self', 'pself'].includes(s.src) || !!s.grp;
+  const startPair = async () => { if (pairBusy) return; setPairBusy(true); try { const c = await pairStart(s.title, exs); pref.set('pair-' + sid, c); setGrp(c); toast('Trénink ve dvou založen — pozvi kamaráda', 'ok'); } catch { toast('Nepodařilo se založit trénink ve dvou', 'bad'); } setPairBusy(false); };
+  const fromPlan = useRef(null);
+  fromPlan.current = (plan) => {
+    const have = new Set(exs.map((x) => String(x.id)));
+    const add = (plan.exs || []).filter((x) => x && x.id && !have.has(String(x.id)));
+    if (!add.length) return;
+    const ne = add.map((x) => ({ id: x.id, name: x.name, fields: x.fields, effort: x.effort, maxRef: x.maxRef || '', videoUrl: x.videoUrl || '', notes: x.notes || '', restSeconds: null, sets: x.sets || [{}], by: x.by || '' }));
+    const n = [...extra, ...ne]; setExtra(n);
+    const nl = { ...log }; ne.forEach((x) => { nl[x.id] = mkSets(x); }); setLog(nl); save(nl, { extra: n });
+    toast(ne.length === 1 ? `${ne[0].by || 'Kamarád'} přidal cvik: ${ne[0].name}` : `Přibylo ${ne.length} cviků od kamaráda`, 'ok');
+  };
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (rest && now >= rest.until) { setRest(null); buzz && buzz([60, 40, 60]); toast('Pauza skončila · další série', 'ok'); } }, [now]);
   const timer = useRef(null);
@@ -313,7 +337,9 @@ function KioskGym({ pid, s, sid, onFinish }) {
     const st = next[eid][k]; const ex = exs.find((x) => x.id === eid);
     if (f.done === false && log[eid][k].pr) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: null } : y)) }; setLog(next); save(next); }
     if (f.done && st.done) {
-      const prl = prOf(bests[eid], st); if (prl) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: prl } : y)) }; setLog(next); save(next); setPrs({ ...prs, [eid + '_' + k]: prl }); buzz && buzz([30, 30, 80]); toast('🏅 ' + prl + ' · ' + (ex ? ex.name : '') + ' ' + fmtNum(num(st.kg), 1) + ' kg × ' + st.reps, 'ok'); logEvent({ topic: 'tests', pid, cat: (S.d.players[pid] || {}).cat, title: `${prl} · ${playerName(pid)}`, text: `${ex ? ex.name : ''}: ${fmtNum(num(st.kg), 1)} kg × ${st.reps}`, link: 'h-' + pid }); }
+      const prl = prOf(bests[eid], st);
+      if (!prl && ex && focusOf(libEx(ex.name) || ex) === 'me' && num(st.kg)) { const b = bests[eid] || {}; const goal = roundPlate(Math.max(num(st.kg), b.kg || 0) + 2.5); const ni = next[eid].findIndex((y, i) => i > k && !y.done); if (ni >= 0) { next = { ...next, [eid]: next[eid].map((y, i) => (i === ni ? { ...y, kg: String(goal), reps: y.reps || '1' } : y)) }; setLog(next); save(next); toast(b.kg ? `Rekord ${fmtNum(b.kg, 1)} kg zatím nepadl — další série ${fmtNum(goal, 1)} kg. Jdi na to! 💪` : `Další série ${fmtNum(goal, 1)} kg — stupňuj k maximu 💪`, b.kg ? 'warn' : 'ok'); } else if (b.kg) toast(`Rekord ${fmtNum(b.kg, 1)} kg zatím stojí. Přidej sérii a zkus ${fmtNum(goal, 1)} kg.`, 'warn'); }
+      if (prl) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: prl } : y)) }; setLog(next); save(next); setPrs({ ...prs, [eid + '_' + k]: prl }); buzz && buzz([30, 30, 80]); toast('🏅 ' + prl + ' · ' + (ex ? ex.name : '') + ' ' + fmtNum(num(st.kg), 1) + ' kg × ' + st.reps, 'ok'); logEvent({ topic: 'tests', pid, cat: (S.d.players[pid] || {}).cat, title: `${prl} · ${playerName(pid)}`, text: `${ex ? ex.name : ''}: ${fmtNum(num(st.kg), 1)} kg × ${st.reps}`, link: 'h-' + pid }); }
       const rs = num(ex && ex.restSeconds) || num(pref.get('rest-default', 90)); const left = (next[eid] || []).some((y) => !y.done) || exs.some((x) => (next[x.id] || []).some((y) => !y.done)); if (rs && left) setRest({ until: Date.now() + rs * 1000, total: rs });
       if (next[eid].every((x) => x.done)) { const i = exs.findIndex((x) => x.id === eid); const nx = exs.slice(i + 1).find((x) => (next[x.id] || []).some((y) => !y.done)); if (nx) setTimeout(() => setOpen(nx.id), 350); }
     }
@@ -331,16 +357,20 @@ function KioskGym({ pid, s, sid, onFinish }) {
     const key = k === 'eff' ? (e.effort === 'rir' ? 'rir' : 'rpe') : k;
     const pvx = ((prev[e.id] || [])[kidx]) || null;
     const ph = k === 'eff' ? (e.effort === 'rir' ? e.targetRir ?? '' : e.targetRpe ?? '') : k === 'tut' ? e.tutTarget ?? '' : k === 'kg' && pvx && pvx.done ? pvx.kg || '' : k === 'reps' && pvx && pvx.done && num(pvx.reps) ? num(pvx.reps) + 1 : '';
+    if (k === 'band') return html`<input class="lf-in lf-band" value=${x.band ?? ''} placeholder=${(pvx && pvx.band) || 'guma'} aria-label="Guma" list="lf-bands" onInput=${(ev) => upd(e.id, kidx, { band: ev.target.value.slice(0, 20) })} />`;
     return html`<input class="lf-in" inputMode=${k === 'reps' || k === 'hr' || k === 'w' || k === 'rest' || k === 'pain' || k === 'tut' ? 'numeric' : 'decimal'} value=${x[key] ?? ''} placeholder=${String(ph)} aria-label=${(c && c.l) || LF_HEAD[k] || k} onInput=${(ev) => upd(e.id, kidx, { [key]: ev.target.value.replace(',', '.') })} />`;
   };
   const restLeft = rest ? Math.max(0, Math.ceil((rest.until - now) / 1000)) : 0;
   return html`<div class="lf">
+    <datalist id="lf-bands">${['mini', 'lehká', 'střední', 'silná', 'extra silná', 'dvojitá lehká', 'dvojitá střední'].map((b) => html`<option value=${b} />`)}</datalist>
     <div class="lf-bar"><span class="lf-clock"><${Icon} n="clock" size=${18} />${fmtDur(now - startedAt)}</span><span class="grow"></span><button type="button" class="lf-finish" onClick=${finish}>Hotovo</button></div>
     <div class="lf-prog"><i style=${`width:${total ? (done / total) * 100 : 0}%`}></i></div>
     <div class="lf-stats"><div><span>Délka</span><b class="lf-acc">${fmtDur(now - startedAt)}</b></div><div><span>Objem</span><b>${fmtNum(vol, 0)} kg</b></div><div><span>Série</span><b>${done}</b></div><div><span>Rekordy</span><b>${(() => { const c = Object.values(log).flat().filter((x) => x && x.done && x.pr).length; return (c ? '🏅 ' : '') + c; })()}</b></div></div>
     ${s.focus && html`<p class="lf-focus">${s.focus}</p>`}
+    ${grp ? html`<${PairPanel} code=${grp} title=${s.title} exs=${exs} log=${log} onPlan=${(p) => fromPlan.current(p)} onMates=${setMates} />`
+      : pairable && pairOk() && html`<button type="button" class="pair-start" disabled=${pairBusy} onClick=${startPair}><span class="pair-start-i">👥</span><span class="grow"><b>Trénink ve dvou</b><span class="muted small">Pozvi kamaráda — stejné cviky, každý své váhy</span></span><${Icon} n="chevR" /></button>`}
     ${exs.map((e) => { const sets = log[e.id] || []; const isOpen = open === e.id; const F = fieldsFor(e); const cus = custom(e); const pv = prev[e.id] || [];
-      const sumTxt = (x) => [num(x.kg) ? fmtNum(num(x.kg), 1) + ' kg' : '', x.reps ? x.reps + ' op.' : '', num(x.sec) ? x.sec + ' s' : '', num(x.m) ? x.m + ' m' : '', x.rpe ? 'RPE ' + x.rpe : x.rir ? 'RIR ' + x.rir : ''].filter(Boolean).join(' • ') || 'nezapsáno';
+      const sumTxt = (x) => [num(x.kg) ? fmtNum(num(x.kg), 1) + ' kg' : '', x.reps ? x.reps + ' op.' : '', num(x.sec) ? x.sec + ' s' : '', num(x.m) ? x.m + ' m' : '', num(x.ms) ? fmtNum(num(x.ms), 2) + ' m/s' : '', x.band ? 'guma ' + x.band : '', x.rpe ? 'RPE ' + x.rpe : x.rir ? 'RIR ' + x.rir : ''].filter(Boolean).join(' • ') || 'nezapsáno';
       return html`<section class=${cls('lf-ex', isOpen && 'open')} key=${e.id}>
         <header class="lf-eh"><button type="button" class="lf-thumb" onClick=${() => setOpen(isOpen ? null : e.id)} aria-label="Rozbalit cvik"><b>${e.code}</b></button>
           <button type="button" class="lf-et" onClick=${() => setOpen(isOpen ? null : e.id)}><b>${e.name}</b>${!isOpen && html`<span class="lf-mini">${sets.map((x, k) => html`<span class=${cls('lf-ml', x.done && 'done')}>${x.done ? html`<i class="lf-ok"><${Icon} n="check" size=${12} /></i>` : ''}<em>${k + 1}</em>${sumTxt(x)}${x.done && x.pr ? ' 🏅' : ''}</span>`)}</span>`}</button>
@@ -349,7 +379,9 @@ function KioskGym({ pid, s, sid, onFinish }) {
           ${(e.notes || e.modNote) && html`<p class="lf-notes">${[e.modNote, e.notes].filter(Boolean).join(' · ')}</p>`}
           ${(adj[e.id] || {}).notes && adj[e.id].notes.length > 0 && html`<p class="lf-adj"><${Icon} n="pulse" size=${14} />${adj[e.id].notes.join(' · ')}</p>`}
           <div class="lf-meta">${num(e.restSeconds) ? html`<span class="lf-rt"><${Icon} n="clock" size=${15} />Pauza ${e.restSeconds >= 60 ? fmtNum(e.restSeconds / 60, 1) + ' min' : e.restSeconds + ' s'}</span>` : ''}${e.tempo && html`<span>Tempo ${e.tempo}</span>`}${rms[e.id] ? html`<span>1RM ${fmtNum(rms[e.id], 1)} kg</span>` : ''}${safeUrl(e.videoUrl) && html`<a href=${safeUrl(e.videoUrl)} target="_blank" rel="noopener"><${Icon} n="play" size=${14} />Video</a>`}</div>
-          ${(() => { const top = (pv || []).filter((x) => x && x.done && num(x.kg) && num(x.reps)).sort((a, b) => (e1rm(b.kg, b.reps) || 0) - (e1rm(a.kg, a.reps) || 0))[0]; if (!top) return bests[e.id] && bests[e.id].kg ? html`<p class="lf-goal">🎯 <span>Tvůj rekord: <b>${fmtNum(bests[e.id].kg, 1)} kg</b> · ≈1RM ${fmtNum(bests[e.id].e1, 1)} kg</span></p>` : null; const kg = num(top.kg), r = num(top.reps); return html`<p class="lf-goal">🎯 <span>Minule <b>${fmtNum(kg, 1)} kg × ${r}</b>. Dnes zkus <b>${fmtNum(kg, 1)} kg × ${r + 1}</b> nebo <b>${fmtNum(kg + 2.5, 1)} kg × ${r}</b>.</span></p>`; })()}
+          ${focusOf(libEx(e.name) || e) === 'me' && html`<${MePrGoal} b=${bests[e.id]} sets=${sets} />`}
+          ${focusOf(libEx(e.name) || e) !== 'me' && (() => { const top = (pv || []).filter((x) => x && x.done && num(x.kg) && num(x.reps)).sort((a, b) => (e1rm(b.kg, b.reps) || 0) - (e1rm(a.kg, a.reps) || 0))[0]; if (!top) return bests[e.id] && bests[e.id].kg ? html`<p class="lf-goal">🎯 <span>Tvůj rekord: <b>${fmtNum(bests[e.id].kg, 1)} kg</b> · ≈1RM ${fmtNum(bests[e.id].e1, 1)} kg</span></p>` : null; const kg = num(top.kg), r = num(top.reps); return html`<p class="lf-goal">🎯 <span>Minule <b>${fmtNum(kg, 1)} kg × ${r}</b>. Dnes zkus <b>${fmtNum(kg, 1)} kg × ${r + 1}</b> nebo <b>${fmtNum(kg + 2.5, 1)} kg × ${r}</b>.</span></p>`; })()}
+          ${grp && html`<${PairMateSets} mates=${mates} eid=${e.id} />`}
           <div class="lf-tbl" style=${`--cols:${F.cols.length}`}>
             <div class="lf-row lf-head"><span>SÉRIE</span><span>MINULE</span>${F.cols.map((k) => html`<span>${cus[k] ? cus[k].l.toUpperCase() : k === 'eff' && e.effort === 'rir' ? 'RIR' : LF_HEAD[k]}</span>`)}<span></span></div>
             ${sets.map((x, k) => { const plan = (e.sets || [])[k] || {}; return html`<div class=${cls('lf-row', x.done && 'done', x.done && x.pr && 'pr')}>
@@ -378,7 +410,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
           ${(log[e.id] || []).length > 1 && html`<button type="button" class="lf-sh-i" onClick=${() => { setSets(e.id, (log[e.id] || []).slice(0, -1)); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="x" size=${20} /></span>Odebrat poslední sérii</button>`}
           ${e.block === 'Navíc' && html`<button type="button" class="lf-sh-i lf-del" onClick=${() => { const n = extra.filter((x) => x.id !== e.id); setExtra(n); const nl = { ...log }; delete nl[e.id]; setLog(nl); save(nl, { extra: n }); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="trash" size=${20} /></span>Odebrat cvik</button>`}`; })()}
       <button type="button" class="lf-sh-close" onClick=${() => setMenu(null)}>Zavřít</button></div></div>`}
-    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${(e) => { const ne = { id: e.id, name: e.name, fields: e.fields, effort: e.effort, maxRef: e.maxRef || '', videoUrl: e.videoUrl || '', notes: '', restSeconds: null, sets: e.sets }; const n = [...extra, ne]; setExtra(n); const nl = { ...log, [ne.id]: mkSets(ne) }; setLog(nl); save(nl, { extra: n }); setAdding(false); setOpen(ne.id); }} />`}
+    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${(e) => { const ne = { id: e.id, name: e.name, fields: e.fields, effort: e.effort, maxRef: e.maxRef || '', videoUrl: e.videoUrl || '', notes: '', restSeconds: null, sets: e.sets }; const n = [...extra, ne]; setExtra(n); const nl = { ...log, [ne.id]: mkSets(ne) }; setLog(nl); save(nl, { extra: n }); setAdding(false); setOpen(ne.id); if (grp) pairAddEx(grp, ne).then(() => toast('Cvik přidán i kamarádovi', 'ok')).catch(() => toast('Kamarádovi se cvik nepřidal', 'warn')); }} />`}
   </div>`;
 }
 
@@ -389,11 +421,11 @@ function MyTrainingView() {
   const [sid, setSid] = useState(null);
   useEffect(() => { ensureSelf(); }, []);
   const s = sid && S.d.sessions[sid];
-  const create = (id, ev) => { ensureSelf(); put('sessions', id, { type: 'gym', date: ev.date, start: ev.start, title: ev.title, focus: 'Můj trénink', status: 'done', published: false, playerIds: [pid], items: [], src: 'self', owner: S.me.id, blocks: cleanOwnBlocks(ev.blocks), createdAt: Date.now() }); };
+  const create = (id, ev) => { ensureSelf(); put('sessions', id, { type: 'gym', date: ev.date, start: ev.start, title: ev.title, focus: 'Můj trénink', status: 'done', published: false, playerIds: [pid], items: [], src: 'self', owner: S.me.id, blocks: cleanOwnBlocks(ev.blocks), ...(ev.grp ? { grp: ev.grp } : {}), createdAt: Date.now() }); };
   if (s) return html`<div class="page"><button type="button" class="link" onClick=${() => setSid(null)}><${Icon} n="chevL" /> Moje tréninky</button><h2 class="calbar-t">${sessionTitle(s)}</h2><${KioskGym} pid=${pid} s=${s} sid=${sid} onFinish=${() => { toast('Trénink uložen do tvé historie', 'ok'); setSid(null); }} /></div>`;
   return html`<div class="page">
     <${PageHead} eyebrow="Pro trenéry" title="Můj trénink" sub="Tvoje vlastní tréninky. Evidují se jen tobě, hráči je nevidí." />
-    <div class="stack" style="max-width:760px"><${OwnWorkout} startFlow=${(x) => setSid(x.id)} onCreate=${create} /><${ProgressPanel} pid=${pid} /><${WeekBoard} b=${weekBoard()} me=${shortPerson({ self: true, owner: S.me.id })} /><${TrainingLog} pid=${pid} onOpen=${(x) => setSid(x.id)} /></div>
+    <div class="stack" style="max-width:760px"><${PairInvites} onJoin=${(ev) => { const id = 'own' + uid(); create(id, ev); setSid(id); }} /><${OwnWorkout} startFlow=${(x) => setSid(x.id)} onCreate=${create} /><${ProgressPanel} pid=${pid} /><${WeekBoard} b=${weekBoard()} me=${shortPerson({ self: true, owner: S.me.id })} /><${TrainingLog} pid=${pid} onOpen=${(x) => setSid(x.id)} /></div>
   </div>`;
 }
 
@@ -444,7 +476,7 @@ const EX_FOCUS = { me: 'Max Effort', de: 'Dynamic Effort', hyp: 'Hypertrofie', g
 const maxRefOf = (e) => (e && e.maxRef && e.maxRef.trim()) || (e && e.name) || '';
 
 /* doplněno z BTP */
-const LF_ORDER = ['kg', 'pct', 'reps', 'sec', 'm', 'eff', 'ms', 'tut', 'cm', 'hr', 'w', 'rest', 'pain'];
+const LF_ORDER = ['kg', 'pct', 'reps', 'sec', 'm', 'eff', 'ms', 'band', 'tut', 'cm', 'hr', 'w', 'rest', 'pain'];
 function focusOf(g) {
   if (g.focus && EX_FOCUS[g.focus]) return g.focus;
   const c = `${g.category || ''} ${g.name || ''}`;
@@ -456,4 +488,15 @@ function focusOf(g) {
   if (/Kondice|Sprint|bike|rotoped|veslo|SkiErg|Run|švihadl|Rope/i.test(c)) return 'cardio';
   if (/Kulturistik|Hypertrof|curl|extenze|raise|Row|Pulldown/i.test(c)) return 'hyp';
   return 'gpp';
+}
+
+/* Max Effort: rekord je cíl — ukazuje ho a hlídá, jestli dnes padl */
+function MePrGoal({ b, sets }) {
+  const best = b && b.kg ? b : null;
+  const todayBest = Math.max(0, ...(sets || []).filter((x) => x.done).map((x) => num(x.kg) || 0));
+  const broke = (sets || []).some((x) => x.done && x.pr);
+  if (broke) return html`<p class="lf-goal lf-goal-me ok">🏆 <span><b>Nový rekord!</b> Max Effort splněn — dnes ${fmtNum(todayBest, 1)} kg.</span></p>`;
+  if (!best) return html`<p class="lf-goal lf-goal-me">🔥 <span><b>Max Effort</b> — stupňuj váhu do 1–3 opakování. Dnešní nejtěžší série bude tvůj první rekord.</span></p>`;
+  const goal = roundPlate(best.kg + 2.5);
+  return html`<p class="lf-goal lf-goal-me">🔥 <span><b>Max Effort — překonej rekord ${fmtNum(best.kg, 1)} kg</b> (≈1RM ${fmtNum(best.e1, 1)} kg). Cíl dnes: <b>${fmtNum(goal, 1)} kg</b>${todayBest ? ` · zatím ${fmtNum(todayBest, 1)} kg` : ''}.</span></p>`;
 }

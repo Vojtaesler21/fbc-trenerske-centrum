@@ -70,7 +70,8 @@ function ExPickSheet({ onPick, onClose, block }) {
   const nq = normTxt(q);
   const base = lib.filter((g) => (!nq || normTxt(g.name + ' ' + (g.cat || '')).includes(nq)) && (!bf || g.b === bf) && (!ff || g.fo === ff) && (!onlyOk || !g.miss.length));
   const pre = usePreset && preset && !nq ? base.filter((g) => preset.t(g.raw, g.fo)) : base;
-  const hits = (pre.length ? pre : base).slice().sort((a, b) => (a.miss.length > 0) - (b.miss.length > 0)).slice(0, 600);
+  const hits = (pre.length ? pre : base).slice().sort((a, b) => (a.miss.length > 0) - (b.miss.length > 0));
+  const [lim, setLim] = useState(120);
   const cnt = (k, v) => lib.filter((g) => g[k] === v).length;
   const create = () => { const name = (nw.name || '').trim(); if (name.length < 2) return toast('Napiš název cviku', 'warn'); const id = 'x' + uid(); if (S.mode !== 'portal') { put('gymex', id, { name: name.slice(0, 80), ...fieldsPatch(new Set(nw.fields || ['kg', 'reps', 'eff']), nw.effort), effort: nw.effort || 'rpe', status: 'ok', category: 'Vlastní', createdBy: S.me.id, defaultSets: [{ reps: '8' }, { reps: '8' }, { reps: '8' }], createdAt: Date.now() }); toast('Cvik uložen do zásobníku', 'ok'); } onPick(ownEx({ id, ...nw, name })); };
   const letter = block != null ? 'ABCDEFGH'[block] : '';
@@ -86,10 +87,10 @@ function ExPickSheet({ onPick, onClose, block }) {
       <div class="exp-f">${[['', 'Všechny partie'], ...Object.entries(BODY_CZ)].filter(([k]) => !k || cnt('b', k)).map(([k, l]) => html`<button type="button" class=${cls('chip', bf === k && 'on')} onClick=${() => setBf(k)}>${l}${k ? html`<span class="chip-n">${cnt('b', k)}</span>` : ''}</button>`)}</div>
       <div class="exp-f">${[['', 'Všechna zaměření'], ...[...FOCUS_MAIN, ...Object.keys(EX_FOCUS).filter((k) => !FOCUS_MAIN.includes(k))].map((k) => [k, EX_FOCUS[k]])].filter(([k]) => !k || cnt('fo', k)).map(([k, l]) => html`<button type="button" class=${cls('chip', ff === k && 'on')} onClick=${() => setFf(k)}>${l}${k ? html`<span class="chip-n">${cnt('fo', k)}</span>` : ''}</button>`)}</div>
       <span class="muted small">${hits.length} cviků${types ? ` · ${hits.filter((g) => !g.miss.length).length} jde odcvičit tady` : ''}</span>
-      <div class="exp-l">${hits.map((g) => html`<button type="button" class=${cls('exp-i', g.miss.length && 'exp-no')} onClick=${() => onPick(ownEx(g))}><span class="row-t"><b>${g.name}</b>${g.fo && EX_FOCUS[g.fo] && html`<span class=${'fcs fcs-' + g.fo}>${EX_FOCUS[g.fo]}</span>`}</span>
+      <div class="exp-l">${hits.slice(0, lim).map((g) => html`<button type="button" class=${cls('exp-i', g.miss.length && 'exp-no')} onClick=${() => onPick(ownEx(g))}><span class="row-t"><b>${g.name}</b>${g.fo && EX_FOCUS[g.fo] && html`<span class=${'fcs fcs-' + g.fo}>${EX_FOCUS[g.fo]}</span>`}</span>
         <span class="muted small">${[g.cat, fieldsTxt(g)].filter(Boolean).join(' · ')}</span>
         ${types && (g.miss.length ? html`<span class="exp-miss">✕ chybí: ${g.miss.map((k) => (EQUIP[k] || {}).s || k).join(', ')}</span>` : html`<span class="exp-ok">✓ jde odcvičit</span>`)}</button>`)}
-        ${!hits.length && html`<p class="muted small">Nic jsme nenašli.</p>`}</div>
+        ${!hits.length && html`<p class="muted small">Nic jsme nenašli.</p>`}${hits.length > lim && html`<button type="button" class="btn btn-ghost" onClick=${() => setLim(lim + 200)}>Zobrazit další (${hits.length - lim})</button>`}</div>
       <${Btn} icon="plus" onClick=${() => setNw({ name: q, fields: ['kg', 'reps', 'eff'], effort: 'rpe' })}>Cvik tu není? Vytvořit nový<//></div>`}
   <//>`;
 }

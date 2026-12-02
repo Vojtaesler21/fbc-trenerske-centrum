@@ -33,6 +33,7 @@ const GLOSSARY = {
   m_pails: { t: 'PAILs / RAILs (FRS)', d: '2 min pasivně na hraně rozsahu → PAILs: tlač proti podložce (zpevni sval, který je natažený) → RAILs: aktivně táhni hlouběji do rozsahu. Každá fáze má čas a % úsilí.' },
   m_pimas: { t: 'PIMAs (FRS)', d: 'Progresivní izometrie: postupně zvyšuješ úsilí v poloze uvnitř rozsahu. Zapisuj čas a % úsilí.' },
   m_himas: { t: 'HIMAs (FRS)', d: 'Izometrie na hraně rozsahu proti odporu. Zapisuj čas a % úsilí.' },
+  band: { t: 'Guma', d: 'Jakou gumu jsi použil (např. lehká, střední, silná, nebo barva). Ať příště víš, s jakým odporem jsi dal jakou rychlost.' },
   accom: { t: 'Gumy a řetězy', d: 'Akomodační odpor: nahoře je zátěž těžší než dole. Učí zrychlovat celou dráhou pohybu. Obvykle ~25 % zátěže.' },
   variant: { t: 'Varianta cviku', d: 'Stejný cvik s jinou úpravou (gumy, řetězy, úchop, box, deficit, dotahy…). Eviduje se jako samostatný cvik — má vlastní maximálku i historii.' },
   equip: { t: 'Vybavení', d: 'Co cvik potřebuje (klec, lavice, osa…). V jednom bloku nemůže víc cviků používat totéž vybavení, než kolik ho v gymu je.' },
@@ -61,6 +62,7 @@ const TRACK = {
   pct: { l: '% max / úsilí', u: '%', im: 'decimal', g: 'pct' },
   ms: { l: 'Rychlost (Metric)', u: 'm/s', im: 'decimal', g: 'vbt' },
   sec: { l: 'Čas', u: 's', im: 'numeric', g: 'sec' },
+  band: { l: 'Guma', u: 'guma', im: 'text', g: 'band' },
 };
 const METHOD_TRACK = { me: ['kg', 'reps', 'rpe'], he: ['kg', 'reps', 'rir'], rm: ['kg', 'reps', 'rir'], gpp: ['reps'], de: ['kg', 'reps', 'ms'], cars: ['reps', 'pct'], pails: ['sec', 'pct'], pimas: ['sec', 'pct'], himas: ['sec', 'pct'] };
 function trackOf(e) {

@@ -172,6 +172,7 @@ function PlayerTraining({ pid, cat, onOpen }) {
   const mine = Object.entries((px.in || {}).f || {}).filter(([, w]) => w && w.done && !w.deleted).map(([fid, w]) => ({ ...w, fid })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b._t || 0) - (a._t || 0));
   return html`<div class="stack">
     <button type="button" class="pa-tile pa-start" onClick=${() => onOpen({ own: true })}><${Icon} n="plus" /><div class="grow"><b>Začít vlastní trénink</b><span class="muted small">Poskládej si bloky A / B / C / D z cviků a zapisuj série</span></div><${Icon} n="chevR" /></button>
+    <${PairInvites} onJoin=${(ev) => { pselfCreate(pid, 'own' + uid(), ev); onOpen({ own: true }); }} />
     <${SocialStart} onOpen=${onOpen} />
     <h2 class="pa-h">Tréninky od trenérů</h2>
     ${tpls.length ? tpls.map((t) => { const n = (t.blocks || []).reduce((a, b) => a + (b.exercises || []).length, 0); return html`<button type="button" class="pa-tile" onClick=${() => onOpen({ tpl: t.id })}><${TypeTag} type=${t.type || 'gym'} small /><div class="grow"><b>${t.title}</b><span class="muted small">${n} cviků${t.duration ? ' · ' + t.duration + ' min' : ''}${t.focus ? ' · ' + t.focus : ''}</span></div><span class="btn btn-primary btn-sm">Začít</span></button>`; })
