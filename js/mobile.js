@@ -83,7 +83,12 @@
     if (has && !layerPushed) { history.pushState({ fbcLayer: 1 }, '', location.href); layerPushed = true; }
     else if (!has && layerPushed) { layerPushed = false; if (history.state && history.state.fbcLayer) history.back(); }
   }).observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  addEventListener('popstate', () => { if (layerPushed) { layerPushed = false; if (openLayer()) closeLayer(); } });
+  addEventListener('popstate', (e) => {
+    if (layerPushed) { layerPushed = false; if (openLayer()) closeLayer(); return; }
+    /* prázdný záznam po zavřeném okně/menu (např. přechod na jinou sekci z menu „Více“) přeskočit,
+       aby tlačítko Zpět hned vrátilo na předchozí obrazovku a nemuselo se mačkat dvakrát */
+    if (e.state && e.state.fbcLayer && !openLayer()) history.back();
+  });
 
   /* ---------- iOS: skutečná výška obrazovky (lišta Safari) ---------- */
   const setVh = () => document.documentElement.style.setProperty('--app-h', (window.visualViewport ? visualViewport.height : innerHeight) + 'px');
@@ -136,7 +141,7 @@
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       const y = scrollY, d = y - lastY;
-      if (Math.abs(d) > 6) { document.body.classList.toggle('nav-hide', d > 0 && y > 120); lastY = y; }
+      if (Math.abs(d) > 6) lastY = y; // lišta zůstává stále viditelná (dřív se schovávala a nešlo přepínat)
       if (y < 40) document.body.classList.remove('nav-hide');
       ticking = false;
     });

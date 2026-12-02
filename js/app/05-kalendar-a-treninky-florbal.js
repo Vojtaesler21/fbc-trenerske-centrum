@@ -167,7 +167,7 @@ function SessionView({ id }) {
       ['notes', 'Poznámky', (s.feedback || []).length || null],
     ]} />
 
-    ${tab === 'plan' && (isGym ? html`<${QualityPie} s=${s} /><${GymProgram} s=${s} id=${id} />` : hasItems ? html`<${ItemsEditor} s=${s} id=${id} />` : html`<${Card} title="Plán"><${TF} multiline rows=${6} value=${s.notes} placeholder=${s.type === 'zapas' ? 'Soupeř, sraz, herní plán…' : 'Popis jednotky'} onCommit=${P('notes')} /><//>${s.type === 'zapas' ? html`<${MatchLineup} s=${s} id=${id} />` : ''}`)}
+    ${tab === 'plan' && (isGym ? html`<${QualityPie} s=${s} /><${GymProgram} s=${s} id=${id} />` : hasItems ? html`<${ContentPie} s=${s} /><${ItemsEditor} s=${s} id=${id} />` : html`<${Card} title="Plán"><${TF} multiline rows=${6} value=${s.notes} placeholder=${s.type === 'zapas' ? 'Soupeř, sraz, herní plán…' : 'Popis jednotky'} onCommit=${P('notes')} /><//>${s.type === 'zapas' ? html`<${MatchLineup} s=${s} id=${id} />` : ''}`)}
     ${tab === 'people' && html`<${AttendancePanel} s=${s} id=${id} />`}
     ${tab === 'rpe' && html`<${RpePanel} s=${s} id=${id} />`}
     ${tab === 'results' && html`<${GymResults} s=${s} id=${id} />`}
@@ -228,6 +228,7 @@ function ItemsEditor({ s, id }) {
               <${ConfirmBtn} small kind="ghost" confirm="Odebrat?" onConfirm=${() => setItems(items.filter((x) => x.id !== it.id))}>${''}<//>
             </div>
           </div>
+          ${closed && b && html`<button type="button" class="item-mini" title="Otevřít diagram" onClick=${() => setBoardFor(it.id)}><${BoardView} board=${b} compact /><span class="item-mini-l"><${Icon} n="board" size=${14} /> Otevřít diagram</span></button>`}
           <div class="item-grid">
             <${Field} label="Typ"><${Sel} value=${it.mode || 'game'} onChange=${(v) => upd(it.id, { mode: v })} options=${Object.entries(ITEM_MODES)} /><//>
             <${Field} label="Plán · min"><${TF} type="number" inputMode="numeric" value=${it.minutes ?? ''} onCommit=${(v) => upd(it.id, { minutes: num(v) })} /><//>
@@ -236,7 +237,7 @@ function ItemsEditor({ s, id }) {
           </div>
           <${TF} multiline rows=${2} value=${it.description} placeholder="Organizace, průběh, pravidla, trenérské body…" onCommit=${(v) => upd(it.id, { description: v })} />
           <div class="item-board">
-            ${b ? html`<${BoardView} board=${b} compact=${false} />` : null}
+            ${b ? html`<${BoardView} board=${b} compact=${false} noVert />` : null}
             <div class="row gap-s wrap">
               <${Btn} small icon="board" onClick=${() => setBoardFor(it.id)}>${b ? 'Upravit diagram' : 'Nakreslit diagram'}<//>
               ${it.drillId && S.d.drills[it.drillId] ? html`<span class="muted small"><${Icon} n="link" size=${12} /> ze zásobníku: ${S.d.drills[it.drillId].title}</span>` : html`<${Btn} small icon="book" onClick=${() => saveToLib(it)}>Uložit do zásobníku<//>`}

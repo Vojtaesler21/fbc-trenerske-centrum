@@ -55,6 +55,8 @@ function Dashboard() {
 
     <${DashRecords} />
 
+    <${ContentCard} />
+
     <div class="grid2 grid-dash">
       <${Card} title="Dnes" eyebrow=${todays.length ? plural(todays.length, 'jednotka', 'jednotky', 'jednotek') : 'Volný den'} actions=${html`<${Btn} small onClick=${() => go('kalendar')}>Kalendář<//>`}>
         ${todays.length ? html`<div class="today">${todays.map((s) => { const pl = sessionPlayers(s); const att = pl.filter((p) => s.attendance && s.attendance[p.id]).length; return html`<div class="tday" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>

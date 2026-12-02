@@ -618,3 +618,59 @@ html[data-nav="back"] .route-anim { animation: navBack .45s var(--ease-out) back
 .pp-tab.on { background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px -4px rgba(0,0,0,.4); }
 .pp-tab:active { transform: scale(.95); }
 .pp-tab b { position: absolute; top: 3px; right: 6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 10.5px; display: grid; place-items: center; padding: 0 4px; }
+
+/* ---------- taktická tabule na telefonu ---------- */
+/* na výšku: hřiště podélně (svisle), co největší, ale ať je vidět i lišta nástrojů */
+.board-svg.board-vert { aspect-ratio: 1 / 2; width: auto; height: min(calc((100vw - 32px) * 2), calc(100dvh - 300px)); max-width: 100%; margin: 0 auto; }
+.board-svg.board-vert.board-half { aspect-ratio: 1 / 1 !important; height: auto; width: 100%; max-height: none; }
+@media (max-width: 600px) {
+  /* hřiště hned pod nástroje, kroky animace až pod něj */
+  .beditor { gap: 8px; }
+  .beditor > .btool { order: 0; }
+  .beditor > .board, .beditor > .board-wrap { order: 1; }
+  .beditor > .animbar { order: 2; }
+  .beditor > .animhint { order: 3; }
+  .beditor > .bprops { order: 4; }
+  .beditor > .bstep-edit { order: 5; }
+  /* nástroje v jednom posuvném řádku místo tří */
+  .btool { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; position: sticky; top: 0; z-index: 3; }
+  .btool::-webkit-scrollbar { display: none; }
+  .btool-b { flex: none; width: 42px; height: 42px; }
+  .btool-sp { display: none; }
+  .animbar-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .animbar-steps::-webkit-scrollbar { display: none; }
+  .bstep { flex: none; }
+  .animbar > .btn { width: 100%; justify-content: center; }
+  /* přehrávání: ovládání pod hřištěm přehledně */
+  .board-play { gap: 8px; }
+  .board-play .seg { margin-left: 0; }
+  /* hráči a pomůcky v otočeném hřišti — větší, aby se trefil prst */
+  .board-vert .tok-name { font-size: 15px; }
+}
+
+/* ---------- spodní lišta: vždy dobře čitelná a vždy po ruce ---------- */
+@media (max-width: 900px) {
+  .bnav { background: color-mix(in srgb, var(--surface) 97%, transparent) !important; border-color: var(--line) !important; box-shadow: 0 10px 30px -6px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.04) !important; }
+  .bnav-i { color: var(--ink2) !important; }
+  .bnav-i.on { color: var(--accent) !important; }
+  /* lišta se při posouvání už neschovává — přepínat jde kdykoli */
+  body.nav-hide .bnav { transform: none; }
+  body.nav-hide .fab-w { transform: none; }
+}
+
+/* diagram u sbaleného bloku v tréninku: náhled, klepnutím se otevře celá tabule */
+.item-mini { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--rink-board); cursor: pointer; position: relative; margin-top: 6px; }
+.item-mini .board-svg { border-radius: 0; pointer-events: none; }
+.item-mini-l { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 12.5px; font-weight: 700; }
+
+/* bloky tréninku na telefonu: název přes celou šířku, tlačítka pod ním */
+@media (max-width: 600px) {
+  .item { padding: 12px; gap: 10px; }
+  .item-n { min-width: 20px; font-size: 22px; }
+  .item-top { flex-wrap: wrap; row-gap: 6px; }
+  .item-top > .item-title, .item-top > :first-child { flex: 1 1 100%; min-width: 0; }
+  .item-top .item-sum { flex: 1 1 auto; white-space: normal; }
+  .item-top > .row { margin-left: auto; }
+  .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .item-grid .span2 { grid-column: 1 / -1; }
+}

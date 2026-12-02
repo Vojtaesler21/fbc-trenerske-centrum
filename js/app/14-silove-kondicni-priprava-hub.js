@@ -19,7 +19,7 @@ function KondiceView({ sub }) {
       actions=${html`<${Btn} icon="edit" onClick=${() => { S.ui.quick = true; notify(); }}>Rychlý zápis<//><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today())}>Gym trénink<//>`} />
     <${Tabs} value=${grp} onChange=${(t) => go('kondice-' + KONDICE_GROUPS[t][0])} tabs=${tabs} />
     ${subs.length > 1 && html`<${Seg} value=${cur} onChange=${(v) => go('kondice-' + v)} options=${subs.map((k) => [k, KONDICE_SUB[k] + (k === 'cviky' && Object.keys(S.d.gymex).length ? ' · ' + Object.keys(S.d.gymex).length : k === 'gymy' && Object.keys(S.d.gyms).length ? ' · ' + Object.keys(S.d.gyms).length : '') + (k === 'programy' && Object.keys(S.d.programs).length ? ' · ' + Object.keys(S.d.programs).length : k === 'sablony' && sessionsList().filter((x) => x.tpl).length ? ' · ' + sessionsList().filter((x) => x.tpl).length : '')])} />`}
-    ${cur === 'prehled' && html`<div class="stack"><${FocusCard} /><${ScOverview} /></div>`}
+    ${cur === 'prehled' && html`<div class="stack"><${ContentCard} /><${FocusCard} /><${ScOverview} /></div>`}
     ${cur === 'dnes' && html`<${ReadinessBoard} ps=${playersInScope()} />`}
     ${cur === 'zatez' && html`<${LoadTable} ps=${playersInScope()} />`}
     ${cur === 'dochazka' && html`<${AttendanceTable} ps=${playersInScope()} />`}

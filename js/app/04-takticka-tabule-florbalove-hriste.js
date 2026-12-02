@@ -30,6 +30,18 @@ function simplify(pts, minDist = 22) {
 }
 const r1 = (v) => Math.round(v * 10) / 10;
 
+/* Telefon na výšku: hřiště se otočí podélně (svisle), aby bylo velké a dalo se s ním pohodlně pracovat prstem.
+   Data zůstávají ve stejných souřadnicích 1000 × 500 — otáčí se jen zobrazení. */
+const VERT_MQ = '(max-width: 600px) and (orientation: portrait)';
+function useVertBoard() {
+  const mq = useMemo(() => window.matchMedia ? matchMedia(VERT_MQ) : null, []);
+  const [v, setV] = useState(() => !!(mq && mq.matches));
+  useEffect(() => { if (!mq) return; const f = () => setV(mq.matches); mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f); return () => { mq.removeEventListener ? mq.removeEventListener('change', f) : mq.removeListener(f); }; }, [mq]);
+  return v;
+}
+/* text v otočeném hřišti vrátit zpět, aby se dal číst */
+const upright = (vert, x = 0, y = 0) => (vert ? `rotate(-90 ${x} ${y})` : null);
+
 function Rink({ idp }) {
   const gl = 3.5 * M; // brankové čáry
   const paW = 4 * M, paH = 5 * M, paX = 2.85 * M; // brankoviště (velké)
@@ -69,22 +81,24 @@ function Equip({ e, sel }) {
   return html`<g transform=${t} class=${cls('eq', sel && 'is-sel')} data-kind="equipment" data-id=${e.id}>${sel && html`<circle r="24" class="sel-ring" />`}${shape}</g>`;
 }
 
-function Token({ p, sel, dim }) {
+function Token({ p, sel, dim, vert }) {
   if (p.team === 'ball') return html`<g transform=${`translate(${p.x} ${p.y})`} class=${cls('tok', 'tok-ball', sel && 'is-sel')} data-kind="player" data-id=${p.id}>${sel && html`<circle r="16" class="sel-ring" />`}<circle r="7" class="ball" /><circle r="7" class="ball-holes" /></g>`;
   const team = { B: 'b', C: 'c', D: 'd', E: 'e' }[p.team] || 'a';
   return html`<g transform=${`translate(${p.x} ${p.y})`} class=${cls('tok', 'tt-' + team, p.goalkeeper && 'tok-gk', sel && 'is-sel', dim && 'tok-dim')} data-kind="player" data-id=${p.id}>
     ${sel && html`<circle r="28" class="sel-ring" />`}
     <circle r="20" class="tok-c" />
-    <text y="7" class="tok-n">${p.number || (p.goalkeeper ? 'G' : '')}</text>
-    ${p.name && html`<text y="34" class="tok-name">${p.name}</text>`}
+    <g transform=${upright(vert)}>
+      <text y="7" class="tok-n">${p.number || (p.goalkeeper ? 'G' : '')}</text>
+      ${p.name && html`<text y="34" class="tok-name">${p.name}</text>`}
+    </g>
   </g>`;
 }
 
-function Drawing({ d, idp, sel, faded }) {
+function Drawing({ d, idp, sel, faded, vert }) {
   const tool = DRAW_TOOLS[d.type] || DRAW_TOOLS.line;
   if (d.type === 'text') {
     const p = d.points[0] || { x: 0, y: 0 };
-    return html`<g data-kind="drawing" data-id=${d.id} class=${cls('drw', sel && 'is-sel', faded && 'drw-fade')}><text x=${p.x} y=${p.y} class="drw-text" fill=${d.color || null}>${d.text || 'Text'}</text></g>`;
+    return html`<g data-kind="drawing" data-id=${d.id} class=${cls('drw', sel && 'is-sel', faded && 'drw-fade')}><text x=${p.x} y=${p.y} transform=${upright(vert, p.x, p.y)} class="drw-text" fill=${d.color || null}>${d.text || 'Text'}</text></g>`;
   }
   if (d.type === 'area') {
     const pts = d.points.length > 2 ? d.points : d.points.length === 2 ? [d.points[0], { x: d.points[1].x, y: d.points[0].y }, d.points[1], { x: d.points[0].x, y: d.points[1].y }] : d.points;
@@ -113,24 +127,27 @@ function Trails({ from, to, idp }) {
     </g>`;
   })}</g>`;
 }
-function BoardSVG({ step, prev, idp, sel, faded, children, svgRef, onPointerDown, onPointerMove, onPointerUp, interactive, half }) {
-  return html`<svg ref=${svgRef} viewBox=${half ? '500 0 500 500' : '0 0 1000 500'} class=${cls('board-svg', interactive && 'is-edit', half && 'board-half')} onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${onPointerUp} onPointerCancel=${onPointerUp} role="img" aria-label=${'Taktická tabule' + (step && step.name ? ': ' + step.name : '')}>
+function BoardSVG({ step, prev, idp, sel, faded, children, svgRef, onPointerDown, onPointerMove, onPointerUp, interactive, half, vert }) {
+  const vb = vert ? (half ? '0 500 500 500' : '0 0 500 1000') : (half ? '500 0 500 500' : '0 0 1000 500');
+  return html`<svg ref=${svgRef} viewBox=${vb} class=${cls('board-svg', interactive && 'is-edit', half && 'board-half', vert && 'board-vert')} onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${onPointerUp} onPointerCancel=${onPointerUp} role="img" aria-label=${'Taktická tabule' + (step && step.name ? ': ' + step.name : '')}>
     <defs>
       <marker id=${idp + 'ah'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker>
       <marker id=${idp + 'ah2'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker>
       <marker id=${idp + 'tr'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="tr-ah" /></marker>
     </defs>
+    <g transform=${vert ? 'matrix(0 1 -1 0 500 0)' : null}>
     <${Rink} idp=${idp} />
     ${step && (step.equipment || []).map((e) => html`<${Equip} key=${e.id} e=${e} sel=${sel === e.id} />`)}
-    ${step && (step.drawings || []).map((d) => html`<${Drawing} key=${d.id} d=${d} idp=${idp} sel=${sel === d.id} faded=${faded} />`)}
+    ${step && (step.drawings || []).map((d) => html`<${Drawing} key=${d.id} d=${d} idp=${idp} sel=${sel === d.id} faded=${faded} vert=${vert} />`)}
     ${prev && !faded && html`<${Trails} from=${prev} to=${step} idp=${idp} />`}
-    ${step && (step.players || []).map((p) => html`<${Token} key=${p.id} p=${p} sel=${sel === p.id} />`)}
+    ${step && (step.players || []).map((p) => html`<${Token} key=${p.id} p=${p} sel=${sel === p.id} vert=${vert} />`)}
     ${children}
+    </g>
   </svg>`;
 }
 
 /* Náhled se přehráváním kroků */
-function BoardView({ board, compact, startStep = 0, autoplay }) {
+function BoardView({ board, compact, startStep = 0, autoplay, noVert }) {
   const steps = (board && board.steps) || [];
   const [i, setI] = useState(Math.min(startStep, Math.max(0, steps.length - 1)));
   const [anim, setAnim] = useState(null); // interpolovaný krok
@@ -141,6 +158,7 @@ function BoardView({ board, compact, startStep = 0, autoplay }) {
   const speedRef = useRef(1); speedRef.current = speed;
   const iRef = useRef(i); iRef.current = i;
   const idp = useMemo(() => 'b' + uid().slice(0, 6), []);
+  const vertMq = useVertBoard(); const vert = vertMq && !compact && !noVert;
   const raf = useRef(null);
   const tmo = useRef(null);
   useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(tmo.current); }, []);
@@ -177,7 +195,7 @@ function BoardView({ board, compact, startStep = 0, autoplay }) {
   };
   const step = anim || steps[i];
   return html`<div class=${cls('board', compact && 'board-compact')}>
-    <${BoardSVG} step=${step} prev=${!compact && !anim && i > 0 ? steps[i - 1] : null} idp=${idp} faded=${!!anim} half=${board.half} />
+    <${BoardSVG} step=${step} prev=${!compact && !anim && i > 0 ? steps[i - 1] : null} idp=${idp} faded=${!!anim} half=${board.half} vert=${vert} />
     ${steps.length > 1 && !compact && html`<div class="board-play">
       <${Btn} small kind=${playing ? 'ghost' : 'primary'} icon=${playing ? 'pause' : 'play'} onClick=${play}>${playing ? 'Pauza' : 'Přehrát'}<//>
       <div class="board-steps">${steps.map((s, k) => html`<button type="button" class=${cls('stepdot', k === i && 'on')} title=${s.name} onClick=${() => { stop(); goTo(k, false); }}>${k + 1}</button>`)}</div>
@@ -201,6 +219,7 @@ function BoardEditor({ board: initial, onChange }) {
   const svgRef = useRef(null);
   const drag = useRef(null);
   const idp = useMemo(() => 'e' + uid().slice(0, 6), []);
+  const vert = useVertBoard();
   const step = board.steps[si] || board.steps[0];
 
   const hist = useRef([]);
@@ -215,7 +234,8 @@ function BoardEditor({ board: initial, onChange }) {
   };
   const pt = (ev) => {
     const svg = svgRef.current; const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
-    const r = p.matrixTransform(svg.getScreenCTM().inverse());
+    let r = p.matrixTransform(svg.getScreenCTM().inverse());
+    if (vert) r = { x: r.y, y: 500 - r.x }; // svislé hřiště → zpět do souřadnic 1000 × 500
     return { x: r1(clamp(r.x, 0, 1000)), y: r1(clamp(r.y, 0, 500)) };
   };
   const nextNumber = (team) => {
@@ -341,7 +361,7 @@ function BoardEditor({ board: initial, onChange }) {
     ${!preview && si > 0 && html`<p class="animhint">Krok ${si + 1}: přetáhněte hráče a míček na nové místo. Šedé kruhy ukazují postavení z kroku ${si}, čárkovaná čára je pohyb, který se přehraje.</p>`}
     ${!preview && si === 0 && board.steps.length === 1 && html`<p class="animhint">1) Rozestavte hráče a míček  2) klikněte na <b>+ Další krok</b>  3) přetáhněte hráče, kam mají běžet  4) <b>Přehrát animaci</b>.</p>`}
     ${preview ? html`<${BoardView} board=${board} autoplay />` : html`<div class="board">
-      <${BoardSVG} svgRef=${svgRef} half=${board.half} step=${step} prev=${si > 0 ? board.steps[si - 1] : null} idp=${idp} sel=${sel} interactive onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp}>
+      <${BoardSVG} svgRef=${svgRef} half=${board.half} vert=${vert} step=${step} prev=${si > 0 ? board.steps[si - 1] : null} idp=${idp} sel=${sel} interactive onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp}>
         ${draft && html`<${Drawing} d=${draft} idp=${idp} />`}
       <//>
     </div>`}
