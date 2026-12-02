@@ -1,0 +1,74 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#eff1f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FBC Trenér">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<style>html,body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head><body>
+
+<title>FBC Strakonice · Trenérské centrum</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/btp-trenink.css">
+<link rel="stylesheet" href="/css/mobile.css">
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js"></script>
+<!-- Náhrada za window.claude (databáze, přihlášení, soubory) — musí být před aplikací -->
+<script src="/js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="/js/backend.js"></script>
+<!-- Aplikace po sekcích -->
+<script src="/js/app/01-core-konstanty-ciselniky-utility.js"></script>
+<script src="/js/app/02-store-sdilena-databaze-claude.js"></script>
+<script src="/js/app/03-ui-sdilene-komponenty.js"></script>
+<script src="/js/app/04-takticka-tabule-florbalove-hriste.js"></script>
+<script src="/js/app/05-kalendar-a-treninky-florbal.js"></script>
+<script src="/js/app/06-hraci-soupiska-profil-kondicni.js"></script>
+<script src="/js/app/07-monitoring-pripravenost-zatez-dochazka.js"></script>
+<script src="/js/app/08-knihovna-zasobnik-cviceni-gym.js"></script>
+<script src="/js/app/09-rozvoj-obdobi-hraci-den.js"></script>
+<script src="/js/app/10-zapis-hrace-hracska-aplikace.js"></script>
+<script src="/js/app/11-hracsky-pohled-jen-cteni.js"></script>
+<script src="/js/app/12-nastaveni-tym-a-role.js"></script>
+<script src="/js/app/13-prehled-aplikacni-ram-navigace.js"></script>
+<script src="/js/app/14-silove-kondicni-priprava-hub.js"></script>
+<script src="/js/app/15-taktika-playbook-zasobnik-cviceni.js"></script>
+<script src="/js/app/16-profil-hrace-silne-slabe.js"></script>
+<script src="/js/app/17-balik-a-b-opakovani.js"></script>
+<script src="/js/app/18-zjednoduseni-sestava-v-zapase.js"></script>
+<script src="/js/app/19-zasobnik-cviceni-po-kartach.js"></script>
+<script src="/js/app/20-rust-a-biologicke-dospivani.js"></script>
+<script src="/js/app/21-upozorneni-udalosti-zvonek-odbery.js"></script>
+<script src="/js/app/22-pdf-zpravy-hrac-rodice.js"></script>
+<script src="/js/app/23-hracske-ucty-px-uid.js"></script>
+<script src="/js/app/24-rychly-zapis-jeden-radek.js"></script>
+<script src="/js/app/25-chat-treneru-kanaly-po.js"></script>
+<script src="/js/app/26-upozorneni-tymova-nastenka-sablony.js"></script>
+<script src="/js/app/27-propojeni-zdravi-zraneni-pohybove.js"></script>
+<script src="/js/app/28-historie-cviku-hrace-vse.js"></script>
+<script src="/js/app/29-cast-tela-upper-lower.js"></script>
+<script src="/js/app/30-hrac-vlastni-profil-a.js"></script>
+<script src="/js/app/31-evidence-cviku-vysvetlivky-gymy.js"></script>
+<script src="/js/app/32-progrese-hrace-odpocet-pauzy.js"></script>
+<script src="/js/app/33-tydenni-vyzva-zlepseni-vuci.js"></script>
+<script src="/js/app/34-registrace-schvalovani.js"></script>
+<script src="/js/app/35-vlastni-trenink-rekordy.js"></script>
+<script src="/js/app/36-oblibene-sdileni-spolecne.js"></script>
+<script src="/js/app/37-role-trener-chat-kategorie.js"></script>
+<script src="/js/app/38-vyber-fitko-soubory-odkazy-zamereni.js"></script>
+<script src="/js/app/39-napady-chyby.js"></script>
+<script src="/js/app/40-karta-hrace-cela.js"></script>
+<script src="/js/app/41-hrac-vlastni-trenink.js"></script>
+
+<script src="/js/mobile.js"></script>
+<script src="/js/animace.js"></script>
+</body></html>

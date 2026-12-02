@@ -1,0 +1,9 @@
+.vercel
+graphify-out/
+.claude/settings.local.json
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+# zálohy dat klubu (osobní údaje) se nikdy nenahrávají
+*zaloha*.json

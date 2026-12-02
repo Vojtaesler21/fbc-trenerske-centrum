@@ -1,0 +1,620 @@
+/* =============================================================
+   MOBILNÍ VRSTVA — aplikace primárně pro telefon (PC zůstává beze změn)
+   Načítá se poslední, takže přepisuje jen to, co je potřeba.
+   ============================================================= */
+:root { --spring: cubic-bezier(.32, 1.25, .45, 1); --ease-out: cubic-bezier(.16, 1, .3, 1); --nav-h: 64px; --glass: color-mix(in srgb, var(--surface) 76%, transparent); }
+
+/* ---------- všude: dotyk bez probliknutí, plynulé posouvání ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+* { -webkit-tap-highlight-color: transparent; }
+button, a, .chip, .btn, label, summary { touch-action: manipulation; }
+img, svg { -webkit-user-drag: none; }
+
+@media (hover: none), (max-width: 900px) {
+  body { overscroll-behavior-y: none; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--accent-soft); }
+
+  /* iOS nepřibližuje stránku, když má pole písmo aspoň 16 px */
+  input, select, textarea, .inp { font-size: 16px !important; }
+
+  /* pohodlné dotykové plochy */
+  .btn { min-height: 44px; border-radius: 12px; }
+  .btn-sm { min-height: 38px; border-radius: 10px; }
+  .btn-icon { width: 44px; } .btn-sm.btn-icon { width: 38px; }
+  .chip { min-height: 38px; }
+  .inp { min-height: 46px; border-radius: 12px; }
+  .seg-b { min-height: 36px; }
+
+  /* odezva na stisk — jemné „zmáčknutí“ jako v nativní aplikaci */
+  .btn, .chip, .seg-b, .bnav-i, .start-i, .schip, .srow, .list-i, .attn-r, .dcard, .tday-b, .mchip, .own-cta, .own-new, .tpl-c, .fchip, .att-o, .rpe-b, .k-done, .menu-i, .tab {
+    transition: transform .18s var(--spring), background-color .2s, color .2s, border-color .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn:active:not(:disabled), .chip:active, .seg-b:active, .att-o:active, .rpe-b:active, .fchip:active, .k-done:active { transform: scale(.94); }
+  .start-i:active, .schip:active, .srow:active, .list-i:active, .attn-r:active, .dcard:active, .tday-b:active, .own-cta:active, .own-new:active, .tpl-c:active, .menu-i:active { transform: scale(.975); }
+  .card, .stat, .cat, .tday, .item, .gblock { border-radius: 18px; }
+
+  /* ---------- horní lišta: sklo ---------- */
+  .top { background: var(--glass) !important; backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent); padding-top: 8px; padding-bottom: 8px; }
+  body::before { background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .catsw { max-width: 52vw; border-radius: 12px; }
+
+  /* ---------- obsah ---------- */
+  .content { padding: 14px max(14px, env(safe-area-inset-right)) calc(var(--nav-h) + 34px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .page { gap: 14px; }
+  .ph h1 { font-size: 30px; }
+  .ph-sub { font-size: 14px; }
+  .hero { border-radius: 22px; min-height: 190px; padding: 22px 18px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat { border-radius: 16px; }
+  .stat-v { font-size: 26px; }
+  .tbl-w { -webkit-overflow-scrolling: touch; border-radius: 14px; }
+
+  /* záložky: vodorovně posuvné s dojezdem */
+  .tabs { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px; }
+  .tab { scroll-snap-align: start; padding: 12px 14px; }
+
+  /* ---------- spodní navigace: plovoucí sklo s „pilulkou“ ---------- */
+  .bnav {
+    left: max(10px, env(safe-area-inset-left)) !important; right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    padding: 6px !important; gap: 2px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important;
+    background: var(--glass) !important; backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px);
+    box-shadow: 0 10px 30px -8px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.06);
+    transition: transform .38s var(--ease-out), opacity .3s;
+  }
+  .bnav-i { position: relative; isolation: isolate; border-radius: 18px; padding: 7px 0 6px !important; gap: 3px !important; font-size: 11px !important; letter-spacing: .01em; }
+  .bnav-i::before { content: ''; position: absolute; inset: 2px 6px; border-radius: 16px; background: var(--accent-soft); opacity: 0; transform: scale(.6); transition: transform .35s var(--spring), opacity .25s; z-index: -1; }
+  .bnav-i.on::before { opacity: 1; transform: scale(1); }
+  .bnav-i.on { color: var(--accent) !important; font-weight: 700; }
+  .bnav-i .ic, .bnav-i svg { transition: transform .35s var(--spring); }
+  .bnav-i.on .ic, .bnav-i.on svg { transform: translateY(-1px) scale(1.1); }
+  body.nav-hide .bnav { transform: translateY(calc(100% + 20px)); }
+  body.kb .bnav, body.kb .fab-w { opacity: 0; pointer-events: none; transform: translateY(120%); }
+
+  /* plovoucí tlačítko + nad navigací */
+  .fab-w { bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom)) !important; right: max(16px, env(safe-area-inset-right)) !important; transition: transform .38s var(--ease-out), opacity .3s; }
+  body.nav-hide .fab-w { transform: translateY(calc(var(--nav-h) + 12px)); }
+  .fab { box-shadow: 0 12px 28px -6px color-mix(in srgb, var(--accent) 60%, transparent) !important; transition: transform .25s var(--spring), box-shadow .25s !important; }
+  .fab:active { transform: scale(.9) !important; }
+
+  /* boční menu (Více): zaoblený panel s pružinou */
+  .side { width: min(320px, 86vw) !important; border-radius: 0 24px 24px 0; transition: transform .42s var(--ease-out) !important; }
+  .scrim { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: mFade .25s ease-out; }
+  .nav-i { min-height: 46px; border-radius: 12px; }
+
+  /* oznámení nad navigací */
+  .toasts { bottom: calc(var(--nav-h) + 30px + env(safe-area-inset-bottom)) !important; }
+  .toast { border-radius: 14px; animation: mToast .42s var(--spring) !important; backdrop-filter: blur(10px); }
+
+  /* rozbalovací menu jako list */
+  .menu { border-radius: 16px; animation: mPop .22s var(--ease-out); }
+}
+
+/* ---------- okna = vysouvací panely zespodu (telefon) ---------- */
+@media (max-width: 600px) {
+  .modal-bg { padding: 0 !important; align-items: flex-end !important; background: rgba(6,8,12,.42) !important; backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; }
+  .modal { width: 100% !important; max-height: 92dvh !important; border-radius: 24px 24px 0 0 !important; animation: mSheet .46s var(--ease-out) !important; box-shadow: 0 -12px 40px rgba(0,0,0,.25); will-change: transform; }
+  .modal-full { height: 96dvh !important; max-height: 96dvh !important; border-radius: 24px 24px 0 0 !important; }
+  .modal::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 45%, transparent); margin: 8px auto 0; flex: none; }
+  .modal-h { border-bottom: 0; padding: 6px 10px 6px 18px; touch-action: none; cursor: grab; }
+  .modal-b { padding: 6px 16px 18px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .modal-f { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)) !important; background: var(--surface) !important; border-top: 1px solid var(--line2); }
+  .modal-f .btn { flex: 1; }
+  .modal.dragging { transition: none !important; animation: none !important; }
+  .modal.closing { transform: translateY(105%) !important; transition: transform .28s cubic-bezier(.4,0,1,1) !important; }
+}
+
+/* ---------- přechody obrazovek a vstup obsahu ---------- */
+@media (max-width: 900px) {
+  .route-anim { animation: mPage .42s var(--ease-out) backwards !important; }
+  .route-anim > .page > *, .p-main .route-anim > * { animation: mRise .5s var(--ease-out) backwards; }
+  .route-anim > .page > :nth-child(2) { animation-delay: .04s; } .route-anim > .page > :nth-child(3) { animation-delay: .08s; }
+  .route-anim > .page > :nth-child(4) { animation-delay: .12s; } .route-anim > .page > :nth-child(n+5) { animation-delay: .16s; }
+}
+@keyframes mPage { from { opacity: 0; transform: translateY(10px) scale(.995); } }
+@keyframes mRise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mSheet { from { transform: translateY(100%); } }
+@keyframes mFade { from { opacity: 0; } }
+@keyframes mToast { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+@keyframes mPop { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+
+/* ---------- přihlášení / registrace: celá obrazovka na telefonu ---------- */
+@media (max-width: 600px) {
+  .fbc-login { align-items: end !important; padding: 0 !important; background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 28%, var(--bg)) 0%, var(--bg) 62%) !important; }
+  .fbc-login-c { width: 100% !important; border-radius: 26px 26px 0 0 !important; padding: 26px 20px calc(24px + env(safe-area-inset-bottom)) !important; animation: mSheet .55s var(--ease-out); border-bottom: 0 !important; }
+  .fbc-login input { min-height: 52px !important; border-radius: 14px !important; }
+  .fbc-login button[type=submit] { min-height: 54px !important; border-radius: 14px !important; transition: transform .2s var(--spring); }
+  .fbc-login button:active { transform: scale(.97); }
+}
+
+/* ---------- zápis tréninku na telefonu: větší řádky, palcem dosažitelné ---------- */
+@media (max-width: 600px) {
+  .k-done { min-width: 46px; min-height: 46px; border-radius: 14px; }
+  .k-set .inp, .lf-r .inp { min-height: 48px; text-align: center; }
+}
+
+/* ---------- PC: nic nepřetěžovat ---------- */
+@media (min-width: 901px) and (hover: hover) { .bnav, .fab-w { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* rozbalovací menu na telefonu = nabídka zespodu (palcem dosažitelná, nic ji neořízne) */
+@media (max-width: 600px) {
+  .menu { position: fixed !important; left: max(10px, env(safe-area-inset-left)) !important; right: max(10px, env(safe-area-inset-right)) !important; top: auto !important; bottom: calc(10px + env(safe-area-inset-bottom)) !important; min-width: 0 !important; max-height: 70dvh !important; z-index: 95 !important; padding: 8px !important; border-radius: 22px !important; box-shadow: 0 -10px 50px rgba(0,0,0,.35), 0 0 0 100vmax rgba(6,8,12,.35) !important; animation: mSheet .4s var(--ease-out) !important; }
+  .menu-i { min-height: 50px; font-size: 15.5px; border-radius: 14px; padding: 12px 14px; }
+}
+@media (max-width: 900px) {
+  body:has(.menu) .bnav, body:has(.menu) .fab-w, body:has(.modal-bg) .bnav, body:has(.modal-bg) .fab-w { opacity: 0; pointer-events: none; transform: translateY(130%); }
+}
+
+/* ---------- 36 · oblíbené, sdílení, společný trénink ---------- */
+.soc-start { display: flex; flex-direction: column; gap: 10px; }
+.soc-code { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--muted); }
+.soc-code .inp { border: 0; background: transparent; min-height: 44px; padding: 0 4px; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; box-shadow: none !important; }
+.soc-favs { display: flex; flex-direction: column; gap: 6px; }
+.soc-fav { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 4px; animation: mRise .4s var(--ease-out) backwards; }
+.soc-fav > button.grow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: none; padding: 10px 12px; cursor: pointer; border-radius: 12px; }
+.soc-fav > button.grow:active { background: var(--surface2); }
+.soc-x { border: 0; background: none; width: 40px; height: 40px; border-radius: 12px; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.soc-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.soc-b { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; transition: transform .18s var(--spring), background .2s; }
+.soc-b:active { transform: scale(.95); }
+.soc-b:disabled { opacity: .5; }
+.soc-b-main { grid-column: 1 / -1; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; box-shadow: 0 10px 24px -10px var(--accent); }
+.grp { border-radius: 20px; padding: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 60%); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); display: flex; flex-direction: column; gap: 8px; animation: mRise .45s var(--ease-out) backwards; }
+.grp-h { display: flex; align-items: center; gap: 8px; font-family: var(--f-display); font-size: 19px; }
+.grp-live { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 var(--ok); animation: grpLive 1.6s infinite; }
+@keyframes grpLive { 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.grp-code { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--accent); color: var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 6px 10px; font-weight: 800; letter-spacing: .14em; cursor: pointer; font: inherit; font-weight: 800; }
+.grp-l { display: flex; flex-direction: column; gap: 6px; }
+.grp-r { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line2); transition: transform .3s var(--spring); }
+.grp-r.me { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.grp-r .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.grp-r .meter { height: 6px; }
+.grp-r .meter i { transition: width .5s var(--ease-out); }
+.grp-n { font-family: var(--f-display); font-weight: 800; font-size: 18px; }
+
+/* při zápisu tréninku nic nepřekrývá odškrtávání sérií */
+@media (max-width: 900px) {
+  body:has(.k-done) .fab-w, body:has(.k-ex) .fab-w, body:has(.own) .fab-w { opacity: 0; pointer-events: none; transform: scale(.6); }
+}
+
+/* ---------- čistší telefon: filtry v jednom posuvném řádku, kratší popisky, zarovnané akce ---------- */
+@media (max-width: 600px) {
+  .page > .chips, .page > .stack > .chips:first-child, .calbar + .chips, .page > div > .chips:first-child {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin-left: -14px; margin-right: -14px; padding: 2px 14px 4px; scroll-snap-type: x proximity;
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent);
+  }
+  .page > .chips::-webkit-scrollbar, .calbar + .chips::-webkit-scrollbar { display: none; }
+  .page > .chips > *, .calbar + .chips > * { flex: none; scroll-snap-align: start; }
+  .ph { gap: 10px; }
+  .ph-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; }
+  .ph-a { width: 100%; }
+  .ph-a > .btn, .ph-a > .menu-w { flex: 1 1 0; }
+  .ph-a > .menu-w > .btn { width: 100%; }
+  .calbar { gap: 8px; }
+  .calbar-t { font-size: 19px; }
+  .banner { font-size: 12.5px; padding-top: 6px; padding-bottom: 6px; }
+  /* postupný nájezd položek seznamů */
+  .slist > *, .list > *, .today > *, .attn > *, .pa-tile { animation: mRise .45s var(--ease-out) backwards; }
+  .slist > :nth-child(2), .list > :nth-child(2), .today > :nth-child(2) { animation-delay: .03s; }
+  .slist > :nth-child(3), .list > :nth-child(3), .today > :nth-child(3) { animation-delay: .06s; }
+  .slist > :nth-child(4), .list > :nth-child(4) { animation-delay: .09s; }
+  .slist > :nth-child(n+5), .list > :nth-child(n+5) { animation-delay: .12s; }
+  /* karty: jemný stín, ať plochy „plavou" */
+  .card, .stat, .tday, .cat { box-shadow: 0 1px 0 color-mix(in srgb, #fff 4%, transparent) inset, 0 8px 24px -16px rgba(0,0,0,.45); }
+}
+@media (max-width: 600px) {
+  .page > .chips > *, .calbar + .chips > *, .page > .stack > .chips:first-child > *, .page > div > .chips:first-child > * { white-space: nowrap; }
+}
+
+/* ---------- 38 · výběr cviků: doporučení, fitko ---------- */
+.exp-pre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.exp-pre .chip.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+.gym-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface2); color: var(--muted); }
+.gym-bar .inp { border: 0; background: transparent; box-shadow: none !important; font-weight: 600; color: var(--ink); }
+.exp-i.exp-no { opacity: .55; }
+.exp-miss { font-size: 12px; font-weight: 600; color: var(--bad); }
+.exp-ok { font-size: 12px; font-weight: 600; color: var(--ok); }
+.gym-eq { display: grid; grid-template-columns: 1fr; gap: 6px; }
+@media (min-width: 560px) { .gym-eq { grid-template-columns: 1fr 1fr; } }
+.gym-eq-i { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: transform .18s var(--spring), border-color .2s, background .2s; }
+.gym-eq-i:active { transform: scale(.97); }
+.gym-eq-i.on { border-color: var(--accent); background: var(--accent-soft); }
+.gym-eq-c { width: 14px; height: 14px; border-radius: 4px; background: var(--c); flex: none; }
+.plan-file { width: 100%; justify-content: center; border-style: dashed !important; cursor: pointer; }
+
+/* ---------- 38 · návody a odkazy ---------- */
+.clinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.clink { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; animation: mRise .45s var(--ease-out) backwards; animation-delay: calc(var(--i) * .04s); }
+.clink-thumb { position: relative; border: 0; padding: 0; background: #000; aspect-ratio: 16 / 9; cursor: pointer; display: block; width: 100%; }
+.clink-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: transform .4s var(--ease-out), opacity .3s; }
+.clink-thumb:active img { transform: scale(1.03); opacity: 1; }
+.clink-play { position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.clink-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.clink-b b { font-size: 16px; }
+.clink-video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.clink-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- 38 · zaměření tréninků ---------- */
+.fbar { display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: var(--line2); gap: 2px; }
+.fbar i { width: var(--w); background: var(--c); transform-origin: left; animation: fbarIn .7s var(--ease-out) backwards; animation-delay: calc(var(--i) * .07s); }
+.fbar-big { height: 18px; border-radius: 10px; }
+@keyframes fbarIn { from { transform: scaleX(0); } }
+.flegend { display: flex; flex-direction: column; gap: 6px; }
+.flegend-i { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.flegend-c { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
+.ftr { display: flex; flex-direction: column; }
+.ftr-r { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--line2); background: none; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.ftr-r:last-child { border-bottom: 0; }
+.ftr-d { display: flex; flex-direction: column; min-width: 54px; }
+.ftr-r .grow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ftr-t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- chat na telefonu: bubliny, psaní dole, celá výška ---------- */
+@media (max-width: 900px) {
+  .chat-page { gap: 10px; }
+  .chat-page .ph-sub { display: none; }
+  .chat-list, .cc .chat-list { max-height: none !important; min-height: 50dvh; padding: 6px 0 12px; gap: 3px; }
+  .cmsg { max-width: 84%; animation: mMsg .32s var(--ease-out) backwards; }
+  .cmsg-b { border-radius: 20px 20px 20px 6px; padding: 9px 14px; font-size: 15.5px; line-height: 1.38; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+  .cmsg.mine .cmsg-b { border-radius: 20px 20px 6px 20px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .cmsg-h { margin-top: 10px; font-size: 12.5px; }
+  .chat-page .compose, .cc .compose, .pchat-r .compose, .pa-chat .compose {
+    position: sticky; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index: 5;
+    padding: 6px; gap: 6px; border-radius: 26px; border: 1px solid var(--line);
+    background: var(--glass); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); align-items: flex-end;
+  }
+  body.kb .chat-page .compose, body.kb .cc .compose, body.kb .pchat-r .compose { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .chat-page .compose .inp, .cc .compose .inp, .pchat-r .compose .inp { border: 0; background: transparent; min-height: 42px; max-height: 140px; border-radius: 20px; box-shadow: none !important; padding: 10px 12px; resize: none; }
+  .chat-page .compose .btn, .cc .compose .btn, .pchat-r .compose .btn { border-radius: 50%; min-width: 44px; width: 44px; height: 44px; padding: 0; }
+  .chat-page .compose .btn span, .pchat-r .compose .btn span { display: none; }
+  .pchat { grid-template-columns: minmax(0, 1fr) !important; }
+  .pchat-p { min-height: 58px; border-radius: 16px; }
+}
+@keyframes mMsg { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@media (max-width: 900px) {
+  .chat-list + .compose { position: sticky; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom)); z-index: 5; padding: 6px; gap: 6px; border-radius: 26px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.35); align-items: flex-end; }
+  body.kb .chat-list + .compose { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .chat-list + .compose .inp { border: 0; background: transparent; min-height: 42px; max-height: 140px; border-radius: 20px; box-shadow: none !important; padding: 10px 12px; resize: none; }
+  .chat-list + .compose .btn { border-radius: 50%; min-width: 44px; width: 44px; height: 44px; padding: 0; }
+  .chat-list + .compose .btn span { display: none; }
+}
+@media (max-width: 900px) { body:has(.chat-page) .fab-w, body:has(.cc) .fab-w, body:has(.chat-list + .compose) .fab-w { opacity: 0; pointer-events: none; transform: scale(.6); } }
+
+/* =============================================================
+   ZÁPIS NA TELEFONU — pohodlná pole, mřížky sérií, formuláře
+   ============================================================= */
+@media (max-width: 600px) {
+  /* plán sérií v tréninku: posuvná mřížka s velkými poli */
+  .sets { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -12px; padding: 2px 12px 6px; scrollbar-width: none; }
+  .sets::-webkit-scrollbar { display: none; }
+  .sets-h, .sets-r { grid-template-columns: 26px repeat(6, 64px) 44px !important; gap: 6px !important; width: max-content; }
+  .sets-r .inp { min-height: 46px !important; font-size: 16px !important; padding: 6px 4px !important; text-align: center; border-radius: 12px; }
+  .sets-h span { font-size: 11px; text-align: center; }
+  .sets-r .btn { width: 44px; min-height: 44px; }
+
+  /* formuláře: jeden sloupec, větší popisky */
+  .form-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .form-grid > .field-wide, .form-grid > .span2 { grid-column: 1 / -1; }
+  .field-l { font-size: 13px; }
+  .item-grid, .sess-meta { grid-template-columns: 1fr 1fr !important; }
+  textarea.inp { min-height: 96px; line-height: 1.5; }
+  select.inp { background-position: right 12px center; }
+  input[type="date"].inp, input[type="time"].inp { min-height: 46px; }
+
+  /* docházka a RPE: velká tlačítka palcem */
+  .att-r, .rpe-r { padding: 10px 0; gap: 8px; }
+  .att-n { min-width: 0; flex: 1 1 100%; font-size: 15px; }
+  .att-b { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .att-o { width: 100%; height: 44px; border-radius: 12px; font-size: 15px; }
+  .rpe-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; }
+  .rpe-b { width: 100%; height: 44px; border-radius: 12px; font-size: 16px; }
+  .rpe-min .inp { width: 84px; min-height: 44px; }
+
+  /* zápis série hráče / vlastní trénink */
+  .k-sets { gap: 8px; }
+  .k-sets .inp, .lf-r .inp, .k-set .inp { min-height: 48px !important; font-size: 17px !important; font-weight: 700; text-align: center; border-radius: 12px; }
+  .k-ex { border-radius: 18px; }
+
+  /* lepivé tlačítko uložení ve formulářových oknech */
+  .modal-f { position: sticky; bottom: 0; }
+  .modal-f .btn-primary { min-height: 50px; font-size: 16px; }
+}
+/* zvýraznění právě vyplňovaného pole */
+.inp:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.inp.just-saved { animation: savedPulse .9s var(--ease-out); }
+@keyframes savedPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@media (max-width: 900px) { body:has(.sess-h) .fab-w, body:has(.modal-bg) .fab-w { opacity: 0; pointer-events: none; transform: scale(.6); } }
+@media (max-width: 600px) { .form-grid > .field:has(input[type="url"]), .form-grid > .field:has(textarea), .form-grid > .field:has(.chips) { grid-column: 1 / -1; } }
+
+/* ---------- 39 · nápady a chyby ---------- */
+.fb-new { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 0; border-radius: 18px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; text-align: left; cursor: pointer; font: inherit; box-shadow: 0 12px 28px -14px var(--accent); transition: transform .2s var(--spring); }
+.fb-new:active { transform: scale(.97); }
+.fb-new .grow { display: flex; flex-direction: column; }
+.fb-new b { font-size: 16px; } .fb-new .small { opacity: .85; }
+.fb-new-i { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.18); display: grid; place-items: center; flex: none; }
+.fb-list { display: flex; flex-direction: column; gap: 8px; }
+.fb-t { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); text-align: left; cursor: pointer; color: var(--ink); font: inherit; animation: mRise .4s var(--ease-out) backwards; animation-delay: calc(var(--i) * .03s); transition: transform .18s var(--spring), border-color .2s; }
+.fb-t:active { transform: scale(.98); }
+.fb-t.unread { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: inset 3px 0 0 var(--accent); }
+.fb-t .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fb-tt { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fb-ic { font-size: 22px; width: 40px; height: 40px; border-radius: 12px; background: var(--surface2); display: grid; place-items: center; flex: none; }
+.fb-r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.fb-n { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.fb-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fb-adm { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--surface2); }
+.fb-body { white-space: pre-wrap; line-height: 1.5; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line2); background: var(--surface); }
+.fb-chat { max-height: none; min-height: 120px; }
+
+/* ---------- koláč kvalit ---------- */
+.qp { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.qp .flegend { flex: 1 1 200px; }
+.qd { position: relative; width: var(--s); height: var(--s); flex: none; margin: 0 auto; }
+.qd-svg { width: 100%; height: 100%; transform: rotate(0deg); }
+.qd-seg { transition: stroke-dasharray .6s var(--ease-out); animation: qdIn .9s var(--ease-out) backwards; animation-delay: calc(var(--i) * .08s); }
+@keyframes qdIn { from { stroke-dasharray: 0 100; } }
+.qd-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22%; }
+.qd-c b { font-family: var(--f-display); font-size: calc(var(--s) * .2); line-height: 1; }
+.qd-c span { font-size: 11px; color: var(--muted); font-weight: 600; line-height: 1.15; margin-top: 3px; }
+.flegend-i.zero { opacity: .45; }
+
+/* =============================================================
+   iOS + ANDROID — nativní chování
+   ============================================================= */
+/* plná výška bez poskakování lišty Safari / Chrome */
+.shell { min-height: 100dvh; }
+.modal { max-height: min(92dvh, var(--app-h, 100dvh)) !important; }
+.fbc-login { min-height: 100dvh; }
+/* tlačítka a navigace: žádné dlouhé podržení s nabídkou kopírování, žádné označování textu */
+button, .btn, .chip, .bnav-i, .nav-i, .tab, .seg-b, .fab, .menu-i, summary { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+img { -webkit-touch-callout: none; }
+/* iOS: vlastní vzhled datumu, času a výběrů (jinak je Safari zúží a šedí) */
+.ios input[type="date"].inp, .ios input[type="time"].inp { -webkit-appearance: none; appearance: none; text-align: left; display: flex; align-items: center; }
+.ios input[type="date"].inp::-webkit-date-and-time-value, .ios input[type="time"].inp::-webkit-date-and-time-value { text-align: left; }
+.ios select.inp { -webkit-appearance: none; appearance: none; }
+.ios .inp { -webkit-appearance: none; }
+/* iOS nainstalovaná aplikace: místo pod hodinami a Dynamic Island */
+.ios.standalone .top { padding-top: max(10px, env(safe-area-inset-top)); }
+/* Android: menší oblouky jako Material, ripple-like zvýraznění */
+.android .btn:active:not(:disabled), .android .chip:active { filter: brightness(1.12); }
+/* posuvníky skryté v mobilním rozložení, posouvání zůstává */
+@media (max-width: 900px) { .content ::-webkit-scrollbar { width: 0; height: 0; } }
+/* čekající na schválení */
+.appr-l { display: flex; flex-direction: column; gap: 10px; }
+.appr { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--warn) 6%, var(--surface)); animation: mRise .4s var(--ease-out) backwards; }
+.appr-h { display: flex; align-items: center; gap: 10px; }
+.appr-h .grow { display: flex; flex-direction: column; min-width: 0; }
+.appr-a { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.pend-banner .grow { text-align: left; }
+
+/* ---------- 40 · celá karta hráče ---------- */
+.ro-screen .mv-b { pointer-events: none; opacity: .9; }
+.ptests, .phist { display: flex; flex-direction: column; }
+.ptest { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line2); font-size: 14px; }
+.ptest:last-child, .phist-r:last-child { border-bottom: 0; }
+.ptest-d { min-width: 50px; color: var(--muted); font-size: 12.5px; }
+.phist-r { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line2); align-items: flex-start; }
+.phist-d { display: flex; flex-direction: column; gap: 4px; min-width: 58px; align-items: flex-start; }
+.phist-r .grow { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.phist-t { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- zdraví hráče ---------- */
+.hcase { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.hcase.act { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.hcase > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.hcase > summary::-webkit-details-marker { display: none; }
+.hcase > summary .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hcase-b { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+.hstage { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface2); }
+.hstage-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 4px; }
+.hstage-bar i { height: 8px; border-radius: 4px; background: var(--line); }
+.hstage-bar i.done { background: var(--ok); }
+.hstage-bar i.cur { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 30%, transparent); }
+.hplan { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--info) 10%, var(--surface)); }
+.hplan p { white-space: pre-wrap; margin-top: 4px; line-height: 1.5; }
+.hnotes { display: flex; flex-direction: column; gap: 6px; }
+.hnote { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+
+/* okna otevřená z horní lišty (zvoneček, hledání) se drží obrazovky, ne lišty */
+body:has(.top .modal-bg) .top, body:has(.top .menu) .top { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--surface) !important; z-index: 85 !important; }
+
+/* ---------- kalendář na telefonu: všechny dny + pruh dnů ---------- */
+.dstrip { display: none; }
+@media (max-width: 960px) {
+  .wday:has(.wday-empty):not(.is-today) { display: flex !important; }
+  .wday.is-empty { min-height: 0; opacity: .85; }
+  .wday.is-empty .wday-b { padding: 8px 10px; }
+  .wday { scroll-margin-top: 130px; border-radius: 16px; }
+  .wday.flash { animation: dayFlash 1s var(--ease-out); }
+  @keyframes dayFlash { 0% { box-shadow: 0 0 0 0 var(--accent); } 40% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 50%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .wday-add { width: 38px !important; height: 38px !important; border-radius: 12px !important; background: var(--surface2) !important; color: var(--accent) !important; }
+  .dstrip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 6; padding: 6px; margin: 0 -4px; border-radius: 18px; background: var(--glass); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px); border: 1px solid var(--line2); }
+  .dstrip-d { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; border: 0; border-radius: 13px; background: transparent; color: var(--ink2); font: inherit; cursor: pointer; transition: transform .2s var(--spring), background .2s; }
+  .dstrip-d:active { transform: scale(.92); background: var(--surface2); }
+  .dstrip-d span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .dstrip-d b { font-family: var(--f-display); font-size: 19px; line-height: 1; }
+  .dstrip-d i { display: flex; gap: 3px; height: 5px; }
+  .dstrip-d em { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .dstrip-d.today { background: var(--accent); color: #fff; box-shadow: 0 8px 20px -10px var(--accent); }
+  .dstrip-d.today span { color: rgba(255,255,255,.85); }
+  .dstrip-d.today em { background: #fff; }
+}
+
+/* ---------- zápis tréninku: přetažení = smazat, pauza, animace ---------- */
+.lf-sets, .lf-tbl, .lf-ex > div:has(> .lf-row) { overflow-x: hidden; }
+.lf-row:not(.lf-head) { position: relative; transition: transform .28s var(--spring), background .2s, opacity .2s; touch-action: pan-y; }
+.lf-row.swiping { transition: none; }
+.lf-del { position: absolute; top: 0; bottom: 0; right: 0; transform: translateX(100%); display: flex; align-items: center; justify-content: center; gap: 6px; width: 120px; border: 0; border-radius: 0 12px 12px 0; background: var(--bad); color: #fff; font: inherit; font-weight: 700; font-size: 13px; opacity: .85; }
+.lf-row.del-armed .lf-del { opacity: 1; }
+.lf-row.removing { transform: translateX(-110%) !important; opacity: 0; }
+@media (hover: hover) and (pointer: fine) { .lf-row:hover .lf-del { transform: none; width: 44px; position: absolute; right: -48px; border-radius: 10px; background: transparent; color: var(--bad); } .lf-row:hover .lf-del span { display: none; } }
+.lf-row.done { animation: setDone .45s var(--spring); }
+@keyframes setDone { 30% { transform: scale(1.015); } }
+.lf-chk { transition: transform .25s var(--spring), background .2s, color .2s; }
+.lf-chk.on { animation: chkPop .4s var(--spring); }
+@keyframes chkPop { 40% { transform: scale(1.25); } }
+.lf-rest { animation: mSheet .4s var(--ease-out); }
+.lf-rest b { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { body:has(.lf-chk) .fab-w { opacity: 0; pointer-events: none; transform: scale(.6); } }
+
+/* =============================================================
+   AAA VZHLED — hloubka, světlo, plynulost
+   ============================================================= */
+/* hlavní tlačítka: přechod barev, světelný okraj, záře */
+.btn-primary { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, var(--accent-2) 100%) !important; border-color: transparent !important; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 22px -12px var(--accent); }
+.btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 rgba(255,255,255,.15) inset, 0 4px 12px -8px var(--accent); }
+/* karty: jemný světelný přechod shora (skleněný dojem) */
+.card, .stat { background-image: linear-gradient(180deg, color-mix(in srgb, #fff 3.5%, transparent), transparent 60%); }
+@media (hover: hover) { .card, .stat, .dcard, .tpl-c, .fb-t, .clink { transition: transform .3s var(--ease-out), box-shadow .3s, border-color .2s; } .dcard:hover, .tpl-c:hover, .fb-t:hover, .clink:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(0,0,0,.5); } }
+/* nadpisy stránek: vjezd */
+.ph h1 { animation: titleIn .55s var(--ease-out) backwards; }
+.ph .eyebrow { animation: titleIn .5s var(--ease-out) backwards; }
+@keyframes titleIn { from { opacity: 0; transform: translateY(8px); letter-spacing: .02em; } }
+/* statistiky: čísla naskočí */
+.stat-v { animation: numIn .6s var(--spring) backwards; }
+.stats > :nth-child(2) .stat-v { animation-delay: .05s; } .stats > :nth-child(3) .stat-v { animation-delay: .1s; } .stats > :nth-child(4) .stat-v { animation-delay: .15s; }
+@keyframes numIn { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+/* hero: pomalé dýchání světla */
+.hero { background-size: 160% 160% !important; animation: heroGlow 14s ease-in-out infinite alternate; }
+@keyframes heroGlow { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+/* záložky: plynulý indikátor */
+.tab { transition: color .2s; }
+.tab.on::after { animation: tabIn .35s var(--spring); }
+@keyframes tabIn { from { transform: scaleX(.2); opacity: .3; } }
+/* segmenty: měkký přechod výběru */
+.seg-b { transition: background .25s var(--ease-out), color .2s, box-shadow .25s, transform .18s var(--spring); }
+/* zaškrtávací prvky */
+.switch-t { transition: background .25s var(--ease-out); }
+.switch-t::after { transition: transform .3s var(--spring); }
+/* toast: sklo */
+.toast { background: color-mix(in srgb, var(--ink) 88%, transparent) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+/* plynulá změna motivu */
+body, .card, .top, .bnav, .side, .modal { transition: background-color .35s ease, border-color .35s ease, color .35s ease; }
+@media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+
+/* =============================================================
+   HRÁČSKÁ APLIKACE NA TELEFONU — hlavička, Zpět a zavřít vždy po ruce
+   ============================================================= */
+@media (max-width: 900px) {
+  /* hlavička přilepená nahoře, pod hodinami a výřezem iPhonu */
+  .p-h { top: 0 !important; padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important; padding-bottom: 10px !important; z-index: 40 !important; background: var(--glass) !important; backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+  .p-h .logo { width: 36px !important; }
+  .p-h b { font-size: 17px; }
+  /* „Zpět" nahoře každé podstránky: přilepené pod hlavičkou, velké jako tlačítko */
+  .p-main .stack > .link:first-child, .p-main .route-anim > .stack > button.link:first-child, .page > .link:first-child, .crumbs {
+    position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 30; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px 8px 10px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border: 1px solid var(--line); box-shadow: 0 8px 20px -12px rgba(0,0,0,.45); color: var(--ink); font-weight: 700; text-decoration: none !important;
+  }
+  .page > .crumbs { top: calc(58px + env(safe-area-inset-top, 0px)); }
+  /* okna přes celou obrazovku: začínají pod hodinami, hlavička se zavíráním je vždy vidět */
+  .modal-full { height: calc(100dvh - env(safe-area-inset-top, 0px) - 6px) !important; max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 6px) !important; }
+  .modal { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px) !important; }
+  .modal-h { position: sticky; top: 0; z-index: 3; background: var(--surface); padding-top: 4px; }
+  .modal-h h2 { font-size: 19px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .modal-h .btn { width: 44px !important; min-height: 44px !important; border-radius: 50% !important; background: var(--surface2) !important; flex: none; }
+  .modal-b { overscroll-behavior: contain; }
+  /* vlákno v Nápadech: odpověď dole, obsah se posouvá mezi */
+  .modal-full .modal-b { padding-bottom: 12px; }
+  .modal-full .compose { position: sticky; bottom: 0; z-index: 3; }
+}
+
+/* =============================================================
+   ANIMACE — vlna, odhalení, přechody, grafy, rekordy, načítání
+   ============================================================= */
+/* vlna po klepnutí */
+.rpl-w { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
+
+.rpl { position: absolute; border-radius: 50%; background: currentColor; opacity: .16; transform: scale(0); pointer-events: none; animation: rpl .6s cubic-bezier(.2,.7,.3,1) forwards; }
+.btn-primary .rpl, .fb-new .rpl, .soc-b-main .rpl, .dstrip-d.today .rpl { background: #fff; opacity: .28; }
+@keyframes rpl { to { transform: scale(1); opacity: 0; } }
+
+/* odhalení při rolování */
+.rv { opacity: 0; transform: translateY(22px) scale(.985); }
+.rv.rv-in { opacity: 1; transform: none; transition: opacity .55s var(--ease-out), transform .65s var(--spring); }
+
+/* přechod stránek podle směru */
+html[data-nav="fwd"] .route-anim { animation: navFwd .45s var(--ease-out) backwards !important; }
+html[data-nav="back"] .route-anim { animation: navBack .45s var(--ease-out) backwards !important; }
+@keyframes navFwd { from { opacity: 0; transform: translateX(28px); } }
+@keyframes navBack { from { opacity: 0; transform: translateX(-28px); } }
+
+/* zvoneček: zatřesení */
+.bell-w.ring .ic, .bell-w.ring svg { animation: bellRing .9s ease-in-out; transform-origin: 50% 10%; }
+@keyframes bellRing { 0%,100% { transform: rotate(0); } 15% { transform: rotate(16deg); } 30% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+.bell-b, .nav-b, .bnav-n { animation: badgePulse 2.4s ease-in-out infinite; }
+@keyframes badgePulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+
+/* grafy a pruhy narostou */
+.bar { animation: barUp .8s var(--ease-out) backwards; transform-origin: bottom; }
+.bar-c:nth-child(2) .bar { animation-delay: .04s; } .bar-c:nth-child(3) .bar { animation-delay: .08s; } .bar-c:nth-child(4) .bar { animation-delay: .12s; } .bar-c:nth-child(n+5) .bar { animation-delay: .16s; }
+@keyframes barUp { from { transform: scaleY(0); } }
+.meter i, .pp-bar i { animation: meterIn .9s var(--ease-out) backwards; transform-origin: left; }
+@keyframes meterIn { from { transform: scaleX(0); } }
+.pp-bar i { transform-origin: bottom; animation-name: barUp; animation-delay: calc(var(--i, 0) * .05s); }
+.spark-l { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.2s var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.spark-e { animation: pop .5s .9s var(--spring) backwards; }
+
+/* rekordy: zlatý třpyt */
+.wb-r.first, .lf-row.pr, .pp-pr:first-child { position: relative; overflow: hidden; }
+.wb-r.first::after, .lf-row.pr::after, .pp-pr:first-child::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,215,120,.35) 50%, transparent 70%); transform: translateX(-120%); animation: shine 2.8s ease-in-out infinite; pointer-events: none; }
+@keyframes shine { 55%, 100% { transform: translateX(120%); } }
+.wb-badge, .pp-medal, .lf-prb { display: inline-block; animation: medal 3s ease-in-out infinite; }
+@keyframes medal { 0%,100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-8deg) scale(1.08); } }
+
+/* načítání: jemný lesk místo textu */
+.muted.small:only-child:is(p) { position: relative; }
+.empty-ic { animation: floaty 3.6s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-5px); } }
+.sync-busy .ic, .sync-busy svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* stav uloženo: krátké bliknutí */
+.sync-ok { animation: savedFlash .6s var(--ease-out); }
+@keyframes savedFlash { 0% { transform: scale(.9); opacity: .4; } }
+
+/* plovoucí + : jemné dýchání a otočení po stisku */
+.fab { animation: fabIn .5s .3s var(--spring) backwards; }
+@keyframes fabIn { from { transform: scale(0) rotate(-90deg); } }
+.fab:active svg { transform: rotate(90deg); transition: transform .25s var(--spring); }
+
+/* spodní navigace: ikona poskočí při výběru */
+.bnav-i.on svg { animation: navHop .45s var(--spring); }
+@keyframes navHop { 40% { transform: translateY(-5px) scale(1.15); } }
+
+/* boční menu: položky najíždějí postupně */
+.side.open .nav-i { animation: navSlide .4s var(--ease-out) backwards; }
+.side.open .nav-i:nth-child(2) { animation-delay: .03s; } .side.open .nav-i:nth-child(3) { animation-delay: .06s; } .side.open .nav-i:nth-child(4) { animation-delay: .09s; } .side.open .nav-i:nth-child(n+5) { animation-delay: .12s; }
+@keyframes navSlide { from { opacity: 0; transform: translateX(-14px); } }
+
+/* menu zespodu: položky postupně */
+.menu .menu-i { animation: mRise .35s var(--ease-out) backwards; }
+.menu .menu-i:nth-child(2) { animation-delay: .03s; } .menu .menu-i:nth-child(3) { animation-delay: .06s; } .menu .menu-i:nth-child(n+4) { animation-delay: .09s; }
+
+/* chipy a vybrané položky: měkký „pop" */
+.chip.on, .seg-b.on, .fchip.on { animation: chipOn .3s var(--spring); }
+@keyframes chipOn { 50% { transform: scale(1.06); } }
+
+/* přihlášení: logo a karta */
+.fbc-login-c .eb { animation: titleIn .6s .1s var(--ease-out) backwards; }
+.fbc-login-c h1 { animation: titleIn .6s .18s var(--ease-out) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1 !important; transform: none !important; }
+  .bell-b, .nav-b, .bnav-n, .wb-badge, .pp-medal, .lf-prb, .empty-ic, .wb-r.first::after, .lf-row.pr::after, .pp-pr:first-child::after { animation: none !important; }
+}
+
+/* záložky profilu hráče */
+.pp-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface2); border: 1px solid var(--line); position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 25; }
+.pp-tab { position: relative; border: 0; background: transparent; color: var(--ink2); font: inherit; font-weight: 700; font-size: 13px; min-height: 40px; border-radius: 12px; cursor: pointer; transition: background .25s var(--ease-out), color .2s, transform .18s var(--spring); }
+.pp-tab.on { background: var(--surface); color: var(--ink); box-shadow: 0 2px 10px -4px rgba(0,0,0,.4); }
+.pp-tab:active { transform: scale(.95); }
+.pp-tab b { position: absolute; top: 3px; right: 6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 10.5px; display: grid; place-items: center; padding: 0 4px; }
