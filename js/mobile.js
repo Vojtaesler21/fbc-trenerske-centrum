@@ -241,3 +241,44 @@
   document.addEventListener('pointerup', end);
   document.addEventListener('pointercancel', end);
 })();
+
+/* =============================================================
+   NOVÁ VERZE — aplikace na ploše telefonu se při návratu nenačte znovu,
+   takže by zůstala stará. Při návratu do aplikace (a každých 10 min)
+   porovná index.html na serveru; když se liší, nabídne „Aktualizovat“.
+   Pokud uživatel nic nepíše a aplikace byla schovaná, obnoví se sama.
+   ============================================================= */
+(function () {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol)) return;
+  const sig = (t) => (String(t).match(/<script[^>]+src="[^"]+"/g) || []).join('|') + '#' + String(t).length;
+  let base = null, shown = false, hiddenAt = 0;
+  const typing = () => { const a = document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); };
+  const busy = () => typing() || document.querySelector('.modal-bg') || (typeof S !== 'undefined' && (S.saving > 0 || S.outbox > 0));
+  const reload = () => { try { sessionStorage.setItem('fbc-upd', String(Date.now())); } catch {} location.reload(); };
+  const banner = () => {
+    if (shown) return; shown = true;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'upd-bar';
+    b.innerHTML = '<b>Je tu nová verze aplikace</b><span>Klepni pro aktualizaci</span>';
+    b.onclick = () => { if (typeof S !== 'undefined' && (S.saving > 0 || S.outbox > 0)) { b.querySelector('span').textContent = 'Dokončuji ukládání…'; setTimeout(reload, 1500); } else reload(); };
+    document.body.appendChild(b);
+  };
+  const check = async (fromHidden) => {
+    try {
+      const r = await fetch('/index.html?v=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const s = sig(await r.text());
+      if (base == null) { base = s; return; }
+      if (s === base) return;
+      if (fromHidden && !busy()) reload(); else banner();
+    } catch {}
+  };
+  addEventListener('load', () => setTimeout(() => check(false), 3000));
+  setInterval(() => { if (document.visibilityState === 'visible') check(false); }, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    check(hiddenAt && Date.now() - hiddenAt > 60 * 1000);
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) check(true); });
+})();
