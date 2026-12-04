@@ -14,6 +14,13 @@ function AccessRequests() {
     try { setRows(await window.fbcAccess.list()); setErr(null); } catch (e) { setErr('Seznam se nepodařilo načíst.'); }
   }, []);
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
+  const [uids, setUids] = useState({});
+  useEffect(() => {
+    if (!rows || !window.fbcAccess) return;
+    const need = rows.filter((r) => r.role === 'player' && r.status === 'approved' && !(r.email in uids));
+    if (!need.length) return;
+    Promise.all(need.map((r) => window.fbcAccess.uidOf(r.email).then((u) => [r.email, u || null], () => [r.email, null]))).then((l) => setUids((m) => ({ ...m, ...Object.fromEntries(l) })));
+  }, [rows]);
   if (!window.fbcAccess) return null;
 
   const act = async (email, fn, msg) => {
@@ -22,6 +29,7 @@ function AccessRequests() {
     setBusy('');
   };
   const me = window.fbcAccess.myEmail();
+  const linkOf = (r) => { const u = uids[r.email]; const x = u && S.d.px[u]; return x && x.pid ? x : null; };
   const list = rows || [];
   const pending = list.filter((r) => r.status === 'pending');
   const approved = list.filter((r) => r.status === 'approved');
@@ -37,8 +45,9 @@ function AccessRequests() {
       ${pending.length ? html`<div class="appr-l">${pending.map((r) => html`<${ApproveRow} key=${r.email} r=${r} who=${who} busy=${busy === r.email} onDone=${(fn, msg) => act(r.email, fn, msg)} />`)}</div>`
         : ""}
       <details class="howto" open><summary>Lidé v aplikaci (${approved.length})</summary><div class="list">
-        ${approved.map((r) => html`<div class="list-row wrap">${who(r)}<span class="pill ${r.role === 'player' ? 'pill-info' : 'pill-accent'}">${ACCESS_ROLES[r.role] || r.role}</span>
-          ${r.role !== 'owner' && r.email !== me && html`<div class="row gap-s wrap">${r.role === 'player' && html`<${LinkCardBtn} r=${r} onDone=${(fn, msg) => act(r.email, fn, msg)} />`}
+        ${approved.map((r) => html`<div class="list-row wrap">${who(r)}${r.role === 'player' && html`<span class="muted small">${linkOf(r) ? html`karta: <button type="button" class="link small" onClick=${() => go('h-' + linkOf(r).pid)}>${playerName(linkOf(r).pid) || 'smazaná karta'}</button>` : uids[r.email] !== undefined ? 'bez karty' : ''}</span>`}<span class="pill ${r.role === 'player' ? 'pill-info' : 'pill-accent'}">${ACCESS_ROLES[r.role] || r.role}</span>
+          ${r.role !== 'owner' && r.email !== me && html`<div class="row gap-s wrap">${r.role === 'player' && html`<${LinkCardBtn} r=${r} linked=${!!linkOf(r)} onDone=${(fn, msg) => act(r.email, fn, msg)} />`}
+            ${r.role === 'player' && linkOf(r) && html`<${ConfirmBtn} small kind="danger" icon="x" confirm="Odpojit účet od karty? Hráč přestane kartu vidět. Karta, testy a tréninky zůstanou." onConfirm=${() => unlinkPx(uids[r.email], r.name)}>Odpojit od karty<//>`}
             <${Btn} small disabled=${busy === r.email} onClick=${() => act(r.email, () => window.fbcAccess.decide(r.email, 'approved', r.role === 'player' ? 'editor' : 'player'), 'Role změněna')}>${r.role === 'player' ? 'Udělat trenérem' : 'Udělat hráčem'}<//>
             <${ConfirmBtn} small confirm="Odebrat přístup?" onConfirm=${() => act(r.email, () => window.fbcAccess.decide(r.email, 'rejected'), 'Přístup odebrán')}>Odebrat<//></div>`}
         </div>`)}</div></details>
@@ -129,7 +138,7 @@ function CardSelect({ cat, name, value, onChange }) {
   </select></label>`;
 }
 /* propojení už schváleného hráče s kartou */
-function LinkCardBtn({ r, onDone }) {
+function LinkCardBtn({ r, linked, onDone }) {
   const cats = categories();
   const [open, setOpen] = useState(false);
   const [cat, setCat] = useState(cats[0] ? cats[0].id : '');
@@ -142,9 +151,31 @@ function LinkCardBtn({ r, onDone }) {
     await DB.doc('px/' + u).set(jsonClean({ pid, ok: true, name, cat, at: Date.now(), code: '' }));
     setOpen(false);
   }, 'Účet propojen s kartou');
-  return html`<${Btn} small icon="link" onClick=${() => setOpen(true)}>Propojit s kartou<//>
+  return html`<${Btn} small icon="link" onClick=${() => setOpen(true)}>${linked ? 'Změnit kartu' : 'Propojit s kartou'}<//>
     ${open && html`<${Modal} title=${'Propojit · ' + (r.name || r.email)} onClose=${() => setOpen(false)} footer=${html`<${Btn} onClick=${() => setOpen(false)}>Zrušit<//><span class="grow"></span><${Btn} kind="primary" icon="check" onClick=${link}>Propojit<//>`}>
       <label class="field"><span class="field-l">Tým</span><select class="inp sel" value=${cat} onChange=${(e) => setCat(e.target.value)}>${cats.map((c) => html`<option value=${c.id}>${c.name}</option>`)}</select></label>
       <${CardSelect} cat=${cat} name=${r.name || r.email} value=${card} onChange=${setCard} />
     <//>`}`;
+}
+
+/* odpojení hráčského účtu od karty v soupisce — smaže propojení px/<uid>; karta i data trenérů zůstanou */
+function unlinkPx(uidv, label) {
+  del('px', uidv);
+  if (S.pxRm) delete S.pxRm[uidv];
+  toast((label ? label + ' · ' : '') + 'účet odpojen od karty');
+}
+const pxEntriesFor = (pid) => Object.entries(S.d.px || {}).filter(([, x]) => x && x.pid === pid);
+function AccountLinkCard({ pid }) {
+  if (!canManage()) return null;
+  const list = pxEntriesFor(pid);
+  useEffect(() => { if (list.length && typeof resolveProfiles === 'function') resolveProfiles(list.map(([id]) => id)); }, [list.length]);
+  const acct = (id) => (S.profiles && S.profiles[id] && (S.profiles[id].name || S.profiles[id].email)) || 'hráčský účet';
+  return html`<${Card} title="Účet hráče v aplikaci" eyebrow=${list.length ? 'Karta je propojená s účtem hráče' : 'Karta zatím není propojená s žádným účtem'}>
+    ${list.length ? html`<div class="list">${list.map(([id, x]) => html`<div class="list-row wrap">
+      <span class="grow"><b>${acct(id)}</b> <span class="muted small">${x.ok ? 'propojeno' : 'čeká na schválení'}${x.at ? ' · od ' + fmtTs(x.at) : ''}</span></span>
+      <${ConfirmBtn} small kind="danger" icon="x" confirm="Odpojit účet od této karty? Hráč přestane kartu vidět. Karta, testy a tréninky zůstanou." onConfirm=${() => unlinkPx(id, (S.d.players[pid] || {}).name)}>Odpojit<//>
+    </div>`)}</div>
+    <p class="muted small">Po odpojení můžeš účet propojit s jinou kartou v Nastavení → Lidé a přístupy → Propojit s kartou.</p>`
+    : html`<p class="muted small">Propojíš ho v Nastavení → Lidé a přístupy → u hráče „Propojit s kartou“.</p>`}
+  <//>`;
 }

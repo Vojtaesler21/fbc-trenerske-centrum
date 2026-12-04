@@ -88,7 +88,7 @@ function PlayerView({ id }) {
         <${Btn} onClick=${() => P('active')(p.active === false)}>${p.active === false ? 'Znovu aktivovat' : 'Označit jako neaktivního'}<//>
         <${ConfirmBtn} confirm="Smazat hráče natrvalo?" onConfirm=${() => { del('players', id); go('soupiska'); toast('Hráč smazán'); }}>Smazat hráče<//>
       </div>
-    <//>`}
+    <//><${AccountLinkCard} pid=${id} />`}
   </div>`;
 }
 

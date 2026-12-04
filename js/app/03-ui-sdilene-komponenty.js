@@ -118,7 +118,8 @@ function Modal({ title, onClose, children, wide, footer, full }) {
     document.addEventListener('keydown', k); document.body.classList.add('noscroll');
     return () => { document.removeEventListener('keydown', k); document.body.classList.remove('noscroll'); };
   }, []);
-  return html`<div class="modal-bg" onClick=${(e) => e.target === e.currentTarget && onClose()}>
+  const downOnBg = useRef(false);
+  return html`<div class="modal-bg" onPointerDown=${(e) => { downOnBg.current = e.target === e.currentTarget && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); }} onClick=${(e) => { if (e.target === e.currentTarget && downOnBg.current) onClose(); downOnBg.current = false; }}>
     <div class=${cls('modal', wide && 'modal-wide', full && 'modal-full')} role="dialog" aria-modal="true" aria-label=${title}>
       <header class="modal-h"><h2>${title}</h2><${Btn} icon="x" title="Zavřít" onClick=${onClose} /></header>
       <div class="modal-b">${children}</div>

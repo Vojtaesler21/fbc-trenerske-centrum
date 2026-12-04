@@ -5,6 +5,10 @@
 (function () {
   'use strict';
   const touch = matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  let kbLock = 0; // čas poslední změny klávesnice / fokusu – během ní neschovávat lištu
+  document.addEventListener('focusin', (e) => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) kbLock = Date.now(); });
+  document.addEventListener('focusout', () => { kbLock = Date.now(); });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* jemná haptická odezva (Android; iOS vibrace z webu nepodporuje) */
@@ -46,12 +50,13 @@
     const el = e.target;
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
     const im = el.getAttribute('inputmode');
-    if ((im === 'decimal' || im === 'numeric' || el.type === 'number') && el.value) setTimeout(() => { try { el.select(); } catch {} }, 30);
-    if (!touch) return;
+    if ((im === 'decimal' || im === 'numeric' || el.type === 'number') && el.value) setTimeout(() => { if (document.activeElement === el) { try { el.select(); } catch {} } }, 60);
+    if (!touch || ANDROID) return; // Android pole posune sám (interactive-widget=resizes-content) – vlastní posun dělal skoky
+    kbLock = Date.now();
     setTimeout(() => {
       const vv = window.visualViewport; const r = el.getBoundingClientRect();
       const visTop = vv ? vv.offsetTop : 0, visBot = vv ? vv.offsetTop + vv.height : innerHeight;
-      if (r.bottom > visBot - 90 || r.top < visTop + 70) el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      if (document.activeElement === el && (r.bottom > visBot - 90 || r.top < visTop + 70)) el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     }, 320);
   });
 
@@ -77,24 +82,44 @@
     const sc = document.querySelector('.scrim'); if (sc) { sc.click(); return true; }
     return false;
   };
-  let layerPushed = false;
-  new MutationObserver(() => {
+  /* Jedna položka v historii na otevřenou vrstvu. Zavření se potvrzuje se zpožděním, aby krátké
+     překreslení (klávesnice, psaní) nespustilo history.back() – to dřív zavíralo okno nebo celou aplikaci. */
+  let layerPushed = false, layerRaf = 0, backTimer = 0, selfBack = 0;
+  const syncLayer = () => {
+    layerRaf = 0;
     const has = !!openLayer();
-    if (has && !layerPushed) { history.pushState({ fbcLayer: 1 }, '', location.href); layerPushed = true; }
-    else if (!has && layerPushed) { layerPushed = false; if (history.state && history.state.fbcLayer) history.back(); }
-  }).observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    if (has) { clearTimeout(backTimer); backTimer = 0; if (!layerPushed) { history.pushState({ fbcLayer: 1 }, '', location.href); layerPushed = true; } }
+    else if (layerPushed && !backTimer) {
+      backTimer = setTimeout(() => {
+        backTimer = 0;
+        if (openLayer() || !layerPushed) return;
+        layerPushed = false;
+        if (history.state && history.state.fbcLayer) { selfBack = Date.now(); history.back(); }
+      }, 450);
+    }
+  };
+  new MutationObserver(() => { if (!layerRaf) layerRaf = setTimeout(syncLayer, 30); })
+    .observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   addEventListener('popstate', (e) => {
-    if (layerPushed) { layerPushed = false; if (openLayer()) closeLayer(); return; }
-    /* prázdný záznam po zavřeném okně/menu (např. přechod na jinou sekci z menu „Více“) přeskočit,
-       aby tlačítko Zpět hned vrátilo na předchozí obrazovku a nemuselo se mačkat dvakrát */
-    if (e.state && e.state.fbcLayer && !openLayer()) history.back();
+    if (Date.now() - selfBack < 1500) { selfBack = 0; return; } // náš vlastní krok zpět
+    if (!layerPushed) {
+      /* prázdný záznam po zavřeném okně/menu (např. přechod z menu „Více“) přeskočit, aby Zpět nešlo mačkat dvakrát */
+      if (e.state && e.state.fbcLayer && !openLayer()) history.back();
+      return;
+    }
+    layerPushed = false; clearTimeout(backTimer); backTimer = 0;
+    // Zpět při otevřené klávesnici: jen schovat klávesnici, okno nechat otevřené
+    const a = document.activeElement;
+    if (a && /INPUT|TEXTAREA/.test(a.tagName) && document.body.classList.contains('kb')) { a.blur(); history.pushState({ fbcLayer: 1 }, '', location.href); layerPushed = true; return; }
+    if (openLayer()) closeLayer();
   });
 
   /* ---------- iOS: skutečná výška obrazovky (lišta Safari) ---------- */
-  const setVh = () => document.documentElement.style.setProperty('--app-h', (window.visualViewport ? visualViewport.height : innerHeight) + 'px');
-  setVh(); addEventListener('resize', setVh); if (window.visualViewport) visualViewport.addEventListener('resize', setVh);
+  let vhRaf = 0;
+  const setVh = () => { if (vhRaf) return; vhRaf = requestAnimationFrame(() => { vhRaf = 0; document.documentElement.style.setProperty('--app-h', Math.round(window.visualViewport ? visualViewport.height : innerHeight) + 'px'); }); };
+  setVh(); addEventListener('resize', () => { kbLock = Date.now(); setVh(); }); if (window.visualViewport) visualViewport.addEventListener('resize', setVh);
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
-  if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
+  if (ANDROID) document.documentElement.classList.add('android');
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('standalone');
 
   /* ---------- přetažení řádku série doleva = smazat (jako iOS / Android) ---------- */
@@ -141,6 +166,8 @@
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       const y = scrollY, d = y - lastY;
+      const typing = Date.now() - kbLock < 700 || document.body.classList.contains('kb');
+      if (typing) { lastY = y; ticking = false; return; }
       if (Math.abs(d) > 6) lastY = y; // lišta zůstává stále viditelná (dřív se schovávala a nešlo přepínat)
       if (y < 40) document.body.classList.remove('nav-hide');
       ticking = false;
@@ -152,7 +179,8 @@
     const base = { h: innerHeight };
     const onVV = () => {
       const kb = visualViewport.height < base.h * 0.78 && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-      document.body.classList.toggle('kb', !!kb);
+      kbLock = Date.now();
+      if (document.body.classList.contains('kb') !== !!kb) document.body.classList.toggle('kb', !!kb);
       if (!kb) base.h = Math.max(base.h, visualViewport.height);
     };
     visualViewport.addEventListener('resize', onVV);

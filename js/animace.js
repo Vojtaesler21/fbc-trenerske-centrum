@@ -11,7 +11,7 @@
   const RIP = '.btn, .chip, .bnav-i, .nav-i, .start-i, .srow, .list-i, .tday-b, .dcard, .own-cta, .own-new, .tpl-c, .fb-t, .fb-new, .pa-tile, .menu-i, .soc-b, .dstrip-d, .exp-i, .gym-eq-i, .lf-chk, .att-o, .rpe-b, .schip, .ftr-r';
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(RIP);
-    if (!el || el.disabled || e.button > 0) return;
+    if (!el || el.disabled || e.button > 0 || e.target.closest('input, textarea, select, [contenteditable]')) return;
     const r = el.getBoundingClientRect();
     const d = Math.max(r.width, r.height) * 2.2;
     const s = document.createElement('span');
