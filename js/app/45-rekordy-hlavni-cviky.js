@@ -1,19 +1,18 @@
 "use strict";
 /* ============================================================
-   45 · REKORDY V HLAVNÍCH CVICÍCH — Deadlift, Rack Pull, Deficit, Box dřep
-   Pro každý cvik: nejtěžší zvednutá váha (absolutně) + přepočet na tělesnou
+   45 · REKORDY — Lower body a Upper body
+   Pro každého: cvik, ve kterém zvedl nejvíc kg (spodní / horní část těla), nejtěžší zvednutá váha (absolutně) + přepočet na tělesnou
    hmotnost (kg / BW) a dvě pořadí – absolutní a na váhu.
    Zdroje: odcvičené série (výsledky), vlastní tréninky hráčů (px.in.f) a silové testy.
    Hráčům se tabulka zveřejní do pub/_rec (jen jméno, tým, váha) – vidí stejné pořadí.
    ============================================================ */
-const REC_SKIP = /speed|rychlost|–|gum|řetěz|band|chain|jump|skok/i;
+const REC_SKIP = /speed|rychlost|–|gum|řetěz|band|chain|jump|skok|hod|throw|med ?ball|medicinbal/i;
 const REC_LIFTS = [
-  { id: 'dl', name: 'Deadlift', sub: 'klasický i sumo', re: /\b(conventional\s+|sumo\s+)?deadlift\b|mrtv[ýy]\s+tah/i, no: /deficit|romanian|rdl|stiff|trap|hex|snatch|jefferson|zercher|axle|suitcase|paused|block|rack|single|jednonož|jednoruč|rumun/i },
-  { id: 'rp', name: 'Rack Pull', sub: 'i Block Pull', re: /rack\s*pull|block\s*pull|tah\s+z\s+(bloků|stojanu)/i, no: /x/ },
-  { id: 'def', name: 'Deficit Deadlift', sub: 'tah z vyvýšení', re: /deficit\s+(sumo\s+)?(deadlift|pull)|mrtv[ýy]\s+tah\s+z\s+deficitu/i, no: /x/ },
-  { id: 'box', name: 'Box dřep', sub: 'Box Squat', re: /box\s*squat|box\s*dřep|dřep\s+na\s+bed/i, no: /front|zercher|safety|ssb|cambered|čeln/i },
+  { id: 'lower', name: 'Lower body', sub: 'všechny cviky na spodní část těla' },
+  { id: 'upper', name: 'Upper body', sub: 'všechny cviky na horní část těla' },
 ];
-const recLiftOf = (name) => { const n = String(name || ''); if (!n || REC_SKIP.test(n)) return null; const l = REC_LIFTS.find((x) => x.re.test(n) && !x.no.test(n)); return l ? l.id : null; };
+/* do které kolonky cvik patří: lower / upper (trup, mobilita a rychlostní varianty se nepočítají) */
+const recLiftOf = (name) => { const n = String(name || '').trim(); if (!n || REC_SKIP.test(n)) return null; let b = 'lower'; try { b = exBody({ name: n }); } catch {} return b === 'lower' || b === 'upper' ? b : null; };
 
 /* nejlepší zvednutá váha v každém hlavním cviku pro jednoho člověka */
 function recBests(pid) {
@@ -62,19 +61,19 @@ function syncRec() {
   if (S.mode !== 'cloud' || !S.loaded.results || !S.loaded.players || !S.loaded.pub) return;
   if (!myStaff() || myStaff().role === 'pending') return;
   const t = recTables();
-  const lifts = Object.fromEntries(Object.entries(t).map(([k, rows]) => [k, rows.map((r) => [r.pid, r.coach ? r.n : pubName(S.d.players[r.pid] || { name: r.n }), r.cat, r.kg, r.reps, r.date, r.bw, r.coach ? 1 : 0])]));
+  const lifts = Object.fromEntries(Object.entries(t).map(([k, rows]) => [k, rows.map((r) => [r.pid, r.coach ? r.n : pubName(S.d.players[r.pid] || { name: r.n }), r.cat, r.kg, r.reps, r.date, r.bw, r.coach ? 1 : 0, r.ex || ''])]));
   const prev = S.d.pub._rec;
   if (prev && stableStr(prev.lifts) === stableStr(lifts)) return;
   put('pub', '_rec', { lifts, at: Date.now() });
 }
 function recFromPub() {
   const l = ((S.d.pub || {})._rec || {}).lifts || {};
-  return Object.fromEntries(REC_LIFTS.map((x) => [x.id, (l[x.id] || []).map(([pid, n, cat, kg, reps, date, bw, coach]) => ({ pid, n, cat, kg: num(kg), reps: num(reps), date, bw: num(bw), coach: !!coach }))]));
+  return Object.fromEntries(REC_LIFTS.map((x) => [x.id, (l[x.id] || []).map(([pid, n, cat, kg, reps, date, bw, coach, ex]) => ({ pid, n, cat, kg: num(kg), reps: num(reps), date, bw: num(bw), coach: !!coach, ex: ex || '' }))]));
 }
 
 /* ---------- zobrazení ---------- */
 function LiftRecords({ portal, me, compact }) {
-  const [lift, setLift] = useState(() => pref.get('rec-lift', 'dl'));
+  const [lift, setLift] = useState(() => { const v = pref.get('rec-lift', 'lower'); return REC_LIFTS.some((x) => x.id === v) ? v : 'lower'; });
   const [sort, setSort] = useState(() => pref.get('rec-sort', 'abs'));
   const [cat, setCat] = useState('');
   const data = useMemo(() => (portal ? recFromPub() : recTables()), [portal, S.d.results, S.d.tests, S.d.players, S.d.px, S.d.pub]);
@@ -86,7 +85,7 @@ function LiftRecords({ portal, me, compact }) {
   const noBw = sort === 'rel' ? rows.filter((r) => !r.rel).length : 0;
   const L = REC_LIFTS.find((x) => x.id === lift) || REC_LIFTS[0];
   const medal = (i) => (i <= 3 ? ['', '🥇', '🥈', '🥉'][i] : String(i));
-  return html`<${Card} title="Rekordy v hlavních cvicích" eyebrow="Absolutně i na tělesnou váhu">
+  return html`<${Card} title="Rekordy · Lower a Upper body" eyebrow="Absolutně i na tělesnou váhu">
     <div class="rec-lifts">${REC_LIFTS.map((x) => html`<button type="button" class=${cls('chip', lift === x.id && 'on')} onClick=${() => setL(x.id)}>${x.name}${(data[x.id] || []).length ? html`<span class="chip-n">${data[x.id].length}</span>` : ''}</button>`)}</div>
     <div class="row gap-s wrap rec-tools">
       <${Seg} value=${sort} onChange=${setS} options=${[['abs', 'Pořadí: kg'], ['rel', 'Pořadí: na váhu']]} />
@@ -95,13 +94,13 @@ function LiftRecords({ portal, me, compact }) {
     ${shown.length ? html`<ol class="rec-l">${shown.map((r) => { const rank = sort === 'rel' ? r.rr : r.ra; const mine = me && r.pid === me;
       return html`<li class=${cls('rec-r', rank === 1 && 'first', mine && 'me')}>
         <span class="rec-m">${medal(rank)}</span>
-        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? 'trenér' : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex && r.ex !== L.name ? r.ex : ''].filter(Boolean).join(' · ')}</em></span>
+        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? 'trenér' : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex || ''].filter(Boolean).join(' · ')}</em></span>
         <span class="rec-v"><b class="tnum">${fmtNum(r.kg, 1)} kg</b><em>${r.reps > 1 ? '× ' + r.reps + ' · ' : ''}#${r.ra} abs.</em></span>
         <span class="rec-v rec-rel"><b class="tnum">${r.rel ? fmtNum(r.rel, 2) + '× BW' : '—'}</b><em>${r.rel ? '#' + r.rr + ' na váhu' : r.bw ? '' : 'chybí váha'}</em></span>
       </li>`; })}</ol>`
-      : html`<p class="muted small">${L.name}: zatím žádný zápis. Rekord se objeví, jakmile někdo odcvičí sérii (váha × opakování).</p>`}
+      : html`<p class="muted small">${L.name}: zatím žádný zápis. Rekord se objeví, jakmile někdo odcvičí sérii s váhou.</p>`}
     ${noBw > 0 && html`<p class="muted small">${plural(noBw, 'člověk nemá', 'lidé nemají', 'lidí nemá')} zapsanou tělesnou váhu, proto nejsou v pořadí na váhu.${portal ? ' Váhu si zapíšeš v Profilu.' : ' Doplníš ji v kartě hráče (Údaje nebo Růst).'}</p>`}
-    <p class="wb-f">Nejtěžší odcvičená série v cviku (${L.sub}). Na váhu = zvednutá váha ÷ tělesná hmotnost. Varianty s gumami, řetězy a rychlostní série se nepočítají.</p>
+    <p class="wb-f">${L.name}: u každého cvik, ve kterém zvedl nejvíc kg (${L.sub}). Na váhu = zvednutá váha ÷ tělesná hmotnost. Varianty s gumami, řetězy a rychlostní série se nepočítají.</p>
   <//>`;
 }
 

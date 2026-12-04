@@ -16,6 +16,8 @@ function exBody(e) {
   if (j) return ['shoulder', 'elbow', 'wrist', 'cervical'].includes(j) ? 'upper' : ['spine', 'thoracic'].includes(j) ? 'core' : 'lower';
   const nm = e.name || '';
   if (/nordic|hamstring|leg curl|zakop|copenhagen|hip thrust|calf|lýtk|lytk|tibialis/i.test(nm)) return 'lower';
+  // „pull“ / „press“ u tahů a nohou neznamená horní část těla (Rack Pull, Block Pull, Leg Press…)
+  if (/squat|dřep|drep|deadlift|rdl|(rack|block|deficit|sumo|conventional|trap bar|clean|snatch|sled|mid-thigh|hang clean)\s*pull|pull-through|leg press|hack|lunge|výpad|vypad|step-?up|good morning|glute|hip/i.test(nm) && !/high pull|pull-?up|pulldown|face pull/i.test(nm)) return 'lower';
   if (/pallof|plank|dead bug|bird dog|ab wheel|leg raise|farmer|suitcase|carry|anti.?rot/i.test(nm)) return 'core';
   if (RE_CORE.test(n) && !RE_LOWER.test(nm) && !RE_UPPER.test(nm)) return 'core';
   if (RE_UPPER.test(e.name || '')) return 'upper';
