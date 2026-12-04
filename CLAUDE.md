@@ -1,0 +1,20 @@
+# FBC Strakonice · Trenérské centrum
+
+Uživatel píše česky, odpovídej česky a stručně. Chce šetřit tokeny: **nečti celé soubory, hledej v `MAPA.md`** (`grep -n jméno MAPA.md`), pak čti jen konkrétní řádky (Read s offset/limit, nebo `sed -n`). Soubory v `js/app` mají dlouhé řádky — při grepu používej `cut -c1-250`.
+
+## Aplikace
+- Preact + htm, **bez build kroku**. Klasické skripty `js/app/01…47-*.js` načítané v `index.html` sdílí globální jména (žádné moduly). Pozdější soubor může přepsat dřívější `function X` přes `X = function`. Nikdy nedeklaruj stejné top-level `const` ve dvou souborech.
+- `js/backend.js`: `window.claude` nad Supabase (tabulka `docs`: path `kolekce/id`, data jsonb; `doc_patch`; Realtime). `window.fbcSupabase` = klient.
+- Store (`02`): `S.d.<kolekce>`, `put/patch/del` → fronta → cloud. `S.mode`: `cloud` (trenér) | `portal` (hráč, data v `px/<uid>`, tréninky z `pub/*`) | `local` (demo).
+- Hráčská aplikace: `30`, `41`, `23` (`hydratePortal`, `portalWrite`). Trenérská navigace: `13`. Rekordy: `45`. Katalog cviků: `16` + `43` + `46` (`EXERCISE_SEED`). Oznámení do telefonu: `47` + `sw.js` + `supabase/07-oznameni-push.sql` + `supabase/functions/push/index.ts`.
+- CSS: `css/app.css` (základ), `mobile.css` (telefon), `btp-trenink.css`, `animace.css` (načítá se poslední; úpravy pro telefon dávej sem).
+
+## Po každé změně (bez ptaní)
+1. `node --check` změněných JS; ověř v náhledu (preview `fbc`, port 5173; cookie `fbc-local=1` = demo bez databáze; hráče simuluj: `S.d.px.local={ok:true,pid,card:{…}}; S.me.id='local'; S.mode='portal'; hydratePortal(); notify()`). V skrytém panelu neběží rAF → v testech `setTimeout`.
+2. Commit jako Vojtaesler21 (nastaveno v repo configu), zpráva česky, končí `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. `git push` na `main` → Vercel nasadí sám (`npx --yes vercel@latest ls` = stav).
+3. SQL / Edge Function: přes Supabase dashboard ve vestavěném prohlížeči (přihlášeno): SQL editor → `monaco.editor.getModels()[0].setValue(...)`, porovnej hash s lokálním souborem, Run (potvrď dialog „destructive“). Testy dat dělej v `do $$ … raise exception …$$` (vše se vrátí zpět).
+4. Po větších změnách: `node tools/mapa.mjs` (obnoví `MAPA.md`).
+
+## Nikdy
+- Nezadávej hesla, klíče ani tokeny; `service_role` klíč nikdy neukládej. Necommituj `.vercel`, `.claude/settings.local.json`, `*zaloha*.json` (osobní data).
+- Oznámení posílá jen databáze těm, koho se týkají — při změnách chatu/tréninků zkontroluj spouštěč `docs_push`.
