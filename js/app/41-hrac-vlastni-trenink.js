@@ -39,7 +39,7 @@ function PlayerOwnFlow({ pid, onClose }) {
     <button type="button" class="link" onClick=${onClose}><${Icon} n="chevL" /> Zpět</button>
     <h2 class="pa-h">Vlastní trénink</h2>
     <${PairInvites} onJoin=${(ev) => { const id = 'own' + uid(); create(id, ev); setSid(id); }} />
-    <${OwnWorkout} startFlow=${(x) => setSid(x.id)} onCreate=${create} />
+    <${OwnWorkout} open startFlow=${(x) => setSid(x.id)} onCreate=${create} />
     <${ProgressPanel} pid=${pid} title="Moje zlepšení" />
   </div>`;
 }

@@ -64,16 +64,16 @@ function ExPickSheet({ onPick, onClose }) {
       <${Btn} icon="plus" onClick=${() => setNw({ name: q, fields: ['kg', 'reps', 'eff'], effort: 'rpe' })}>Cvik tu není? Vytvořit nový<//></div>`}
   <//>`;
 }
-function OwnWorkout({ startFlow, onCreate }) {
+function OwnWorkout({ startFlow, onCreate, open }) {
   const info = (S.d.pub && S.d.pub._info) || {}; const tpls = onCreate ? Object.entries(S.d.gymtpl || {}).filter(([, t]) => t && t.active !== false && (t.blocks || []).some((b) => (b.exercises || []).length)).map(([id, t]) => ({ id, title: t.title || 'Trénink', desc: t.desc || '', level: t.level || '', blocks: pubBlocks(t.blocks) })) : info.gymTpl || [];
-  const [st, setSt] = useState(null); // null | {step:'pick'} | {step:'build', title, blocks, tpl}
+  const [st, setSt] = useState(open ? { step: 'pick' } : null); // null | {step:'pick'} | {step:'build', title, blocks, tpl}
   const [pickFor, setPickFor] = useState(null);
   const letters = 'ABCDEFGH';
   if (!st) return html`<button type="button" class="own-cta" onClick=${() => setSt({ step: 'pick' })}><span class="own-cta-i"><${Icon} n="play" size=${20} /></span><span class="grow"><b>Zahájit vlastní trénink</b><span class="small">${tpls.length ? 'Připravené tréninky od trenéra, nebo si poskládej svůj' : 'Poskládej si trénink z cviků A / B / C'}</span></span><${Icon} n="chevR" /></button>`;
   const fresh = () => setSt({ step: 'build', title: 'Vlastní trénink', blocks: ['A', 'B', 'C'].map(() => ({ id: uid(), title: '', exercises: [] })) });
   const useTpl = (t) => setSt({ step: 'build', title: t.title, tpl: t.id, blocks: (t.blocks || []).map((b) => ({ id: uid(), title: b.title, exercises: (b.exercises || []).map((e) => ({ ...e, id: 'e' + uid(), sets: (e.sets || []).map((x) => ({ reps: x.reps || '', pct: x.pct || '', seconds: x.seconds || '' })) })) })) });
   if (st.step === 'pick') return html`<section class="own">
-    <header class="own-h"><b class="grow">Vlastní trénink</b><button type="button" class="link" onClick=${() => setSt(null)}>Zavřít</button></header>
+    ${!open && html`<header class="own-h"><b class="grow">Vlastní trénink</b><button type="button" class="link" onClick=${() => setSt(null)}>Zavřít</button></header>`}
     <${PlanFileOpen} onPlan=${(p) => setSt({ step: 'build', title: p.title || 'Trénink', blocks: (p.blocks || [{ title: '', exs: p.exs || [] }]).map((b) => ({ id: uid(), title: b.title || '', exercises: (b.exs || []).map((e) => ({ ...ownEx({ name: e.name, fields: e.fields, effort: e.effort }), sets: (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ reps: x.reps || '', pct: '', seconds: x.sec || '', weightKg: x.kg || '' })) })) })) })} />
     <button type="button" class="own-new" onClick=${fresh}><${Icon} n="plus" size=${18} /><span class="grow"><b>Poskládat si sám</b><span class="muted small">Vybereš cviky do bloků A / B / C</span></span><${Icon} n="chevR" /></button>
     ${tpls.length > 0 && html`<div class="eyebrow">Připravené tréninky</div><div class="tpl-grid">${tpls.map((t, i) => html`<button type="button" class="tpl-c" style=${`--i:${i}`} onClick=${() => useTpl(t)}><b>${t.title}</b>${(t.level || t.desc) && html`<span class="muted small">${[t.level, t.desc].filter(Boolean).join(' · ')}</span>`}<span class="abc">${(t.blocks || []).map((b, bi) => html`<i title=${b.title}><b>${letters[bi]}</b>${(b.exercises || []).length}</i>`)}</span></button>`)}</div>`}
@@ -91,7 +91,7 @@ function OwnWorkout({ startFlow, onCreate }) {
     setSt(null); const s = S.d.sessions[id]; if (s) startFlow({ ...s, id }); else toast('Trénink uložen, najdeš ho v seznamu', 'ok');
   };
   return html`<section class="own">
-    <header class="own-h"><button type="button" class="link" onClick=${() => setSt({ step: 'pick' })}><${Icon} n="chevL" /> Zpět</button><span class="grow"></span><span class="muted small">${n} cviků</span></header>
+    <header class="own-h"><button type="button" class="link" onClick=${() => setSt({ step: 'pick' })}><${Icon} n="chevL" /> ${open ? 'Jiný trénink' : 'Zpět'}</button><span class="grow"></span><span class="muted small">${plural(n, 'cvik', 'cviky', 'cviků')}</span></header>
     <input class="inp own-t" value=${st.title} aria-label="Název tréninku" onInput=${(ev) => setSt({ ...st, title: ev.target.value })} />
     ${st.blocks.map((b, bi) => html`<div class="own-b" key=${b.id}>
       <div class="own-bh"><span class="gblock-l">${letters[bi]}</span><input class="inp own-bt" value=${b.title} placeholder=${`Blok ${letters[bi]}`} onInput=${(ev) => setBlocks(st.blocks.map((x, i) => (i === bi ? { ...x, title: ev.target.value } : x)))} /></div>

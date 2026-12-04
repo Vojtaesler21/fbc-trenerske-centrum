@@ -99,7 +99,7 @@ function LiftRecords({ portal, me, compact }) {
       const top = sort === 'rel' ? Math.max(...shown.map((x) => x.rel || 0)) : Math.max(...shown.map((x) => x.kg)); const p = top ? Math.round(((sort === 'rel' ? r.rel || 0 : r.kg) / top) * 100) : 0;
       return html`<li class=${cls('rec-r', rank === 1 && 'first', mine && 'me')} style=${`--j:${Math.min(j, 12)}`}>
         <span class="rec-m">${medal(rank)}</span>
-        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? 'trenér' : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex || ''].filter(Boolean).join(' · ')}</em><span class="rec-bar"><i style=${`--p:${p}%;--j:${Math.min(j, 12)}`}></i></span></span>
+        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? (/trenér/.test(r.n) ? '' : 'trenér') : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex || ''].filter(Boolean).join(' · ')}</em><span class="rec-bar"><i style=${`--p:${p}%;--j:${Math.min(j, 12)}`}></i></span></span>
         <span class="rec-v"><b class="tnum">${fmtNum(r.kg, 1)} kg</b><em>${r.reps > 1 ? '× ' + r.reps + ' · ' : ''}#${r.ra} abs.</em></span>
         <span class="rec-v rec-rel"><b class="tnum">${r.rel ? fmtNum(r.rel, 2) + '× BW' : '—'}</b><em>${r.rel ? '#' + r.rr + ' na váhu' : r.bw ? '' : 'chybí váha'}</em></span>
       </li>`; })}</ol>`
