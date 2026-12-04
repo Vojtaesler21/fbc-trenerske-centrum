@@ -127,6 +127,20 @@ function Modal({ title, onClose, children, wide, footer, full }) {
     </div>
   </div>`;
 }
+/* Pojistka: chyba v jedné obrazovce neshodí celou aplikaci – ukáže hlášku a dá se pokračovat */
+function ErrorGuard({ children }) {
+  const [err, reset] = window.htmPreact.useErrorBoundary((e) => {
+    console.error('[ErrorGuard]', e);
+    try { localStorage.setItem('fbc-last-err', JSON.stringify({ at: new Date().toISOString(), hash: location.hash, msg: String((e && e.message) || e), stack: String((e && e.stack) || '').slice(0, 1500) })); } catch {}
+  });
+  if (err) return html`<div class="card stack-s" style="margin:12px 0">
+    <b>Tahle obrazovka narazila na chybu</b>
+    <p class="muted small">Nic se neztratilo – zapsaná data jsou uložená. Zkus to znovu, případně se vrať na přehled.</p>
+    <code class="small" style="white-space:pre-wrap;word-break:break-word;opacity:.7">${String((err && err.message) || err).slice(0, 300)}</code>
+    <div class="row gap-s wrap"><${Btn} kind="primary" icon="check" onClick=${reset}>Zkusit znovu<//><${Btn} onClick=${() => { reset(); if (S.mode !== 'portal') go('prehled'); }}>Na přehled<//></div>
+  </div>`;
+  return children;
+}
 /* Dvoukrokové potvrzení (confirm() v artefaktu nefunguje) */
 function ConfirmBtn({ children = 'Smazat', confirm = 'Opravdu smazat?', onConfirm, icon = 'trash', small, kind = 'danger' }) {
   const [arm, setArm] = useState(false);

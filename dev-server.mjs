@@ -11,6 +11,11 @@ const port = Number(process.env.PORT) || 5173;
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/') p = '/index.html';
+  // jen lokální náhled: cookie fbc-local=1 → prázdná konfigurace = ukázkový režim bez Supabase
+  if (p === '/js/config.js' && /(?:^|;\s*)fbc-local=1/.test(req.headers.cookie || '')) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('window.FBC_CONFIG = {};'); return;
+  }
   const file = path.resolve(path.join(root, p));
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   fs.readFile(file, (err, buf) => {

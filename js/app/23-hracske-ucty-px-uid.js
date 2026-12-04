@@ -61,6 +61,8 @@ function hydratePortal() {
     ses[sid] = { type: 'gym', date: w.date || '', title: w.title || 'Vlastní trénink', self: true, status: 'done', blocks: [{ id: 'b0', title: '', exercises: exs.map((e, i) => ({ id: 'e' + i, name: e.name, track: e.track, sets: (e.sets || []).map((x) => ({ reps: x.reps != null ? String(x.reps) : '' })) })) }], rpe: w.rpe != null ? { [pid]: { rpe: w.rpe, min: w.min } } : {}, attendance: {} };
     res[`${sid}_${pid}`] = { sessionId: sid, pid, date: w.date, status: 'done', log: Object.fromEntries(exs.map((e, i) => ['e' + i, (e.sets || []).map((x) => ({ ...x, done: true }))])) };
   }
+  // rozpracovaný vlastní trénink hráče (jen v zařízení) nesmí při obnově dat zmizet – dřív to „shodilo“ trénink při každém zápisu
+  for (const [sid, v] of Object.entries(S.d.sessions || {})) if (v && (v.src === 'pself' || v.local) && !ses[sid]) ses[sid] = v;
   S.d.sessions = ses;
 }
 

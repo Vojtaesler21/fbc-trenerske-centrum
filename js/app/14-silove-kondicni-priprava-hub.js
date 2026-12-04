@@ -3,7 +3,7 @@
    14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
    ============================================================ */
 const SC_TYPES = ['gym', 'pohyb', 'kondice', 'fyzio', 'regen'];
-const KEY_LIFTS = ['Trap Bar Deadlift', 'Deadlift', 'Back Squat', 'Front Squat', 'Bench Press', 'Rack Pull'];
+const KEY_LIFTS = ['Trap Bar Deadlift', 'Deadlift', 'Back Squat', 'Front Squat', 'Bench Press', 'Rack Pull', 'Deficit Deadlift', 'Box Squat'];
 
 const KONDICE_GROUPS = { prehled: ['prehled'], pripravenost: ['dnes', 'zatez', 'dochazka'], treninky: ['treninky', 'programy', 'sablony'], vykon: ['maxima', 'tym'], hraci: ['karty', 'rust'], cviky: ['cviky', 'gymy'], rekordy: ['rekordy'], pohybovka: ['pohybovka'] };
 const KONDICE_SUB = { dnes: 'Připravenost dnes', zatez: 'Zátěž', dochazka: 'Docházka', treninky: 'Tréninky', programy: 'Programy', sablony: 'Šablony pro hráče', maxima: 'Maxima a testy', tym: 'Týmová nástěnka', karty: 'Kondiční karty', rust: 'Růst a PHV', cviky: 'Zásobník cviků', gymy: 'Gymy a vybavení', rekordy: 'Rekordy a žebříček' };

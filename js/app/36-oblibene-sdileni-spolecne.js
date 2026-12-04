@@ -15,12 +15,19 @@ const normCodeIn = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''
 const socialOk = () => !!(DB && S.me.id && S.mode !== 'local');
 const myDisplayName = () => (S.mode === 'portal' ? (myPx() && myPx().name) || S.me.name : staffName(S.me.id)) || S.me.name || 'Já';
 
+/* co se u cviku zapisuje – jen známá pole (sdílený plán může mít „eff“, „m“… z jiné obrazovky) */
+function cleanTrack(e) {
+  const t = e && Array.isArray(e.track) ? e.track.filter((k) => TRACK[k]) : [];
+  if (t.length) return t;
+  if (e && Array.isArray(e.fields) && e.fields.length) { const f = trackForFbc(new Set(e.fields), e.effort); if (f.length) return f; }
+  return ['kg', 'reps'];
+}
 /* plán = název + cviky s plánovanými sériemi (bez zapsaných hodnot) */
 function planFromW(w) {
-  return { title: String(w.title || 'Trénink').slice(0, 80), exs: (w.exs || []).filter((e) => e.name && e.name.trim()).slice(0, 25).map((e) => ({ name: e.name.trim().slice(0, 60), track: e.track || ['kg', 'reps'], plan: e.plan || '', sets: (e.sets || []).slice(0, 12).map((x) => ({ kg: x.kg || '', reps: x.reps || '', sec: x.sec || '' })) })) };
+  return { title: String(w.title || 'Trénink').slice(0, 80), exs: (w.exs || []).filter((e) => e.name && e.name.trim()).slice(0, 25).map((e) => ({ name: e.name.trim().slice(0, 60), track: cleanTrack(e), plan: e.plan || '', sets: (e.sets || []).slice(0, 12).map((x) => ({ kg: x.kg || '', reps: x.reps || '', sec: x.sec || '' })) })) };
 }
 function planToW(plan) {
-  return { date: today(), title: plan.title || 'Trénink', exs: (plan.exs || []).map((e) => ({ name: e.name, track: e.track || ['kg', 'reps'], plan: e.plan || '', sets: (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: x.kg || '', reps: x.reps || '', sec: x.sec || '', done: false })) })) };
+  return { date: today(), title: plan.title || 'Trénink', exs: (plan.exs || []).filter((e) => e && typeof e.name === 'string').map((e) => ({ name: e.name, track: cleanTrack(e), plan: e.plan || '', sets: (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: x.kg || '', reps: x.reps || '', sec: x.sec || '', done: false })) })) };
 }
 async function dbGet(path) { try { const s = await DB.doc(path).get(); return s.exists ? s.data() : null; } catch { return null; } }
 async function dbSet(path, data) { await DB.doc(path).set(jsonClean(data)); }

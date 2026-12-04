@@ -108,7 +108,7 @@ function SelfWorkout({ pid, init, onClose }) {
   const [pick, setPick] = useState(null); // index cviku, kterému vybírám z knihovny (-1 = nový cvik)
   const names = useMemo(() => [...new Set([...KEY_LIFTS, ...STRENGTH_LIFTS.upper, ...((S.d.pub._lib && S.d.pub._lib.names) || []), ...Object.values(S.d.pub).flatMap((v) => (v && v.blocks ? v.blocks.flatMap((b) => (b.exercises || []).map((e) => e.name)) : []))].filter(Boolean))].sort(czSort), []);
   const setEx = (i, f) => setW({ ...w, exs: w.exs.map((e, k) => (k === i ? { ...e, ...f } : e)) });
-  const exE = (e) => ({ name: e.name, track: e.track || ['kg', 'reps'], method: e.method, targetRpe: e.targetRpe, targetRir: e.targetRir, targetVel: e.targetVel, restSeconds: e.restSeconds, sets: e.planSets });
+  const exE = (e) => ({ name: e.name, track: cleanTrack(e), method: e.method, targetRpe: e.targetRpe, targetRir: e.targetRir, targetVel: e.targetVel, restSeconds: e.restSeconds, sets: e.planSets });
   const hist = (name) => (name && name.trim() ? perfHistory(pid, name, 'self_' + fid) : []);
   const setSet = (i, j, f) => {
     const e = w.exs[i]; const arr = e.sets.map((x, k) => (k === j ? { ...x, ...f } : x));
@@ -148,7 +148,7 @@ function SelfWorkout({ pid, init, onClose }) {
           <${Btn} small icon="x" title="Odebrat cvik" onClick=${() => setW({ ...w, exs: w.exs.filter((_, k) => k !== i) })} /></header>
         ${e.plan && html`<p class="muted small">${e.plan}</p>`}
         ${e.name.trim() && html`<${ProgressHint} hist=${hist(e.name)} tgt=${progressTarget(exE(e), hist(e.name))} />`}
-        <details class="sl-track"><summary>Co zapisuju: ${(e.track || ['kg', 'reps']).map((k) => TRACK[k].l).join(', ')}</summary><${TrackChips} small value=${e.track || ['kg', 'reps']} onChange=${(v) => setEx(i, { track: v })} /></details>
+        <details class="sl-track"><summary>Co zapisuju: ${cleanTrack(e).map((k) => TRACK[k].l).join(', ')}</summary><${TrackChips} small value=${cleanTrack(e)} onChange=${(v) => setEx(i, { track: v })} /></details>
         <div class="k-sets">${e.sets.map((x, j) => html`<${SetLog} e=${exE(e)} x=${x} plan=${(e.planSets || [])[j]} k=${j} rm=${best1RM(pid, e.name)} prev=${(hist(e.name)[0] || { sets: [] }).sets[j]} tgt=${progressTarget(exE(e), hist(e.name))} onChange=${(f) => setSet(i, j, f)} />`)}</div>
         <div class="row gap-s"><${Btn} small icon="plus" onClick=${() => setEx(i, { sets: [...e.sets, { ...(e.sets[e.sets.length - 1] || {}), done: false }] })}>Série<//>${e.sets.length > 1 && html`<${Btn} small icon="x" onClick=${() => setEx(i, { sets: e.sets.slice(0, -1) })}>Ubrat sérii<//>`}</div>
       </section>`)}
@@ -180,6 +180,7 @@ function PlayerTraining({ pid, cat, onOpen }) {
     <h2 class="pa-h">Moje odcvičené</h2>
     ${mine.length ? html`<div class="slist">${mine.slice(0, 30).map((w) => html`<button type="button" class="srow" onClick=${() => onOpen({ fid: w.fid })}><span class="srow-d"><b>${relDay(w.date)}</b><span>${w.min ? w.min + ' min' : ''}</span></span><span class="srow-t"><b>${w.title || 'Vlastní trénink'}</b><span class="muted">${(w.exs || []).map((e) => e.name).join(', ')}</span></span>${w.rpe != null && html`<${Pill} tone="mute">RPE ${w.rpe}<//>`}</button>`)}</div>`
       : html`<p class="muted small">Zatím nic. Až odcvičíš vlastní trénink, objeví se tady i u trenéra.</p>`}
+    ${typeof LiftRecords === 'function' && S.d.pub && S.d.pub._rec && html`<${LiftRecords} portal me=${pid} />`}
   </div>`;
 }
 
@@ -263,7 +264,7 @@ function PlayerApp() {
     : html`<${PlayerProfile} pid=${pid} c=${c} />`;
   return html`<div class="portal">
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${SyncBadge} /></header>
-    <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}>${body}</div></main>
+    <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
     ${!fs && !well && !self && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Plán', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
   </div>`;

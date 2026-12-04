@@ -11,7 +11,8 @@ function pselfCreate(pid, id, ev) {
 }
 function PlayerOwnFlow({ pid, onClose }) {
   const [sid, setSid] = useState(() => pref.get('pself-sid', null));
-  const s = sid && S.d.sessions[sid];
+  const saved = sid ? pref.get('pself-s', null) : null;
+  const s = sid && (S.d.sessions[sid] || (saved && saved.id === sid ? saved.s : null));
   // rozpracovaný trénink přežije obnovení stránky
   useEffect(() => { if (sid && !S.d.sessions[sid]) { const saved = pref.get('pself-s', null); if (saved && saved.id === sid) { S.d.sessions = { ...S.d.sessions, [sid]: saved.s }; notify(); } else { setSid(null); pref.set('pself-sid', null); } } }, []);
   const create = (id, ev) => pselfCreate(pid, id, ev);

@@ -207,7 +207,7 @@ function App() {
       ${S.mode === 'local' && html`<div class="banner">Ukázkový režim: aplikace není připojená k databázi, data (ukázková) zůstávají jen v tomto prohlížeči.</div>`}
       ${pendingMe && html`<div class="banner banner-warn">Čekáš na přidělení role od šéftrenéra.${myStaff() && myStaff().code ? html` Pošli mu kód <b class="req-code">${myStaff().code}</b>.` : ''} Zatím vidíš základní přehled.</div>`}
       ${S.stale && S.mode === 'cloud' && html`<div class="banner banner-warn">Data klubu se zatím nepodařilo načíst. Zobrazený stav může být neúplný.</div>`}
-      <main class="content"><div class="route-anim" key=${r}>${routeView(r)}</div></main>
+      <main class="content"><div class="route-anim" key=${r}><${ErrorGuard}>${routeView(r)}<//></div></main>
     </div>
     <nav class="bnav">${MOBILE_NAV.map((id) => { const n = NAV.find((x) => x[0] === id); return html`<a href=${'#' + id} class=${cls('bnav-i', navActive(r, id) && 'on')}><${Icon} n=${n[2]} size=${20} /><span>${n[1]}</span></a>`; })}
       <button type="button" class=${cls('bnav-i', drawer && 'on')} onClick=${() => setDrawer(!drawer)}><${Icon} n="menu" size=${20} /><span>Více</span></button></nav>

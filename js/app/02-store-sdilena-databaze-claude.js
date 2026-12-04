@@ -347,7 +347,14 @@ function subscribeAll(cols) {
     q.onSnapshot((snap) => {
       const m = {};
       snap.docs.forEach((d) => { m[d.id] = d.data(); });
-      // zachovej lokální neuložené změny (pending) — snapshot je zahrnuje díky latency compensation
+      // zachovej lokální neuložené změny: server může poslat starší verzi, než co je právě rozepsané
+      for (const pth of outboxPaths()) {
+        const parts = pth.split('/'); if (parts.length !== 2 || parts[0] !== c) continue;
+        const op = mergeOps(inflight[pth] && clone(inflight[pth]), pending[pth] && clone(pending[pth])); if (!op) continue;
+        if (op.type === 'delete') delete m[parts[1]];
+        else if (op.type === 'set') m[parts[1]] = clone(op.data);
+        else m[parts[1]] = deepMerge(clone(m[parts[1]] || {}), clone(op.data));
+      }
       S.d[c] = m;
       if (!snap.metadata.fromCache) S.loaded[c] = true;
       if (cols.every((x) => S.loaded[x])) { S.stale = false; clearTimeout(staleTimer); }
@@ -355,6 +362,7 @@ function subscribeAll(cols) {
       if (S.mode === 'portal') hydratePortal();
       if (['px', 'tests', 'results', 'players', 'wellness'].includes(c)) schedulePx();
       if (S.mode === 'cloud' && ['players', 'cfg', 'pub', 'gymex'].includes(c) && S.loaded.players && S.loaded.cfg && S.loaded.pub && myStaff() && myStaff().role !== 'pending') { clearTimeout(pubTimers._roster); pubTimers._roster = setTimeout(syncRoster, 2500); if (S.loaded.gymex) { clearTimeout(pubTimers._lib); pubTimers._lib = setTimeout(syncLib, 4000); } }
+      if (S.mode === 'cloud' && ['results', 'players', 'tests', 'px', 'pub'].includes(c) && typeof scheduleRecSync === 'function') scheduleRecSync();
       if (c === 'events') { onEventsSnapshot(); if (S.loaded.events) pruneEvents(); }
       notify();
     }, (e) => {
