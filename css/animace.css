@@ -1,0 +1,89 @@
+/* =============================================================
+   ANIMACE A DOTYK — posuvník záložek a přepínačů, odezva na stisk,
+   větší plocha pro klepnutí, grafika rekordů. Načítá se po mobile.css.
+   Vše vypnuté při „Omezit pohyb“.
+   ============================================================= */
+:root { --spring2: cubic-bezier(.34, 1.4, .5, 1); --ease-o2: cubic-bezier(.16, 1, .3, 1); }
+
+/* ---------- posuvník pod vybranou záložkou (nastavuje js/animace.js) ---------- */
+.tabs.ink { position: relative; }
+.tabs.ink .tab.on { border-bottom-color: transparent; }
+.tabs.ink::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  width: var(--ink-w, 0); transform: translateX(var(--ink-x, 0));
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ff8a3d));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  transition: transform .42s var(--spring2), width .42s var(--spring2);
+  pointer-events: none;
+}
+.tabs.ink.ink-now::after { transition: none; }
+.tab { transition: color .25s; }
+.tab.on { animation: tabPop .35s var(--spring2); }
+@keyframes tabPop { 0% { transform: scale(.94); } 100% { transform: none; } }
+
+/* ---------- posuvný „palec“ u přepínačů (Seg) ---------- */
+.seg.ink { position: relative; isolation: isolate; }
+.seg.ink::before {
+  content: ''; position: absolute; z-index: -1; left: 0; top: 0; border-radius: 6px;
+  width: var(--sk-w, 0); height: var(--sk-h, 0); transform: translate(var(--sk-x, 0), var(--sk-y, 0));
+  background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .18), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: transform .4s var(--spring2), width .4s var(--spring2), height .3s;
+}
+.seg.ink.ink-now::before { transition: none; }
+.seg.ink .seg-b.on { background: transparent; box-shadow: none; }
+.seg-b { transition: color .25s, transform .15s; }
+.seg-b:active { transform: scale(.95); }
+
+/* ---------- odezva na stisk (telefon) ---------- */
+@media (hover: none) {
+  .pa-tile, .srow, .list-row.link-row, .tpl-c, .own-new, .own-cta, .dcard, .gapchip, .stat, .wb-r, .rec-r, .fb-t, .clink, .soc-fav > button, .exp-i, .req-r, .appr {
+    transition: transform .18s var(--ease-o2), box-shadow .2s, background-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pa-tile:active, .srow:active, .list-row.link-row:active, .tpl-c:active, .own-new:active, .own-cta:active, .dcard:active, .fb-t:active, .clink:active, .soc-fav > button:active, .exp-i:active { transform: scale(.97); }
+  .btn:active:not(:disabled) { transform: scale(.95); }
+  .chip:active { transform: scale(.93); }
+  .bnav-i:active .bnav-ic { transform: scale(.86); }
+  .bnav-ic { transition: transform .2s var(--spring2); }
+
+  /* větší plocha pro klepnutí – vzhled zůstává stejný */
+  .link { min-height: 36px; }
+  .crumbs .link, .p-main .stack > .link:first-child { min-height: 40px; padding-right: 10px; }
+  .info-b { position: relative; }
+  .info-b::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+  .gapchip { min-height: 34px; padding: 6px 12px; }
+  .seg-b { min-height: 36px; }
+  .tab { min-height: 44px; }
+  .btn-icon { flex: none; min-width: 36px; }
+}
+
+/* ---------- rekordy: grafický pruh síly + nástup řádků ---------- */
+.rec-n { position: relative; }
+.rec-bar { display: block; height: 4px; margin-top: 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink, #fff) 10%, transparent); overflow: hidden; }
+.rec-bar i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: linear-gradient(90deg, var(--accent), #ff9a3d); transform-origin: left; animation: recGrow .9s var(--ease-o2) both; animation-delay: calc(var(--j, 0) * 55ms + 150ms); }
+.rec-r.first .rec-bar i { background: linear-gradient(90deg, #f5c542, #ffe08a, #f5c542); background-size: 200% 100%; animation: recGrow .9s var(--ease-o2) both, recShine 2.4s linear 1s infinite; }
+.rec-r { animation: recIn .45s var(--ease-o2) both; animation-delay: calc(var(--j, 0) * 45ms); }
+.rec-r.first .rec-m { display: inline-block; animation: recMedal 1s var(--spring2) .25s both; }
+.rec-l.swap .rec-r { animation: recIn .4s var(--ease-o2) both; animation-delay: calc(var(--j, 0) * 35ms); }
+@keyframes recIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes recGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes recShine { to { background-position: -200% 0; } }
+@keyframes recMedal { 0% { transform: scale(.3) rotate(-30deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+
+/* ---------- karty a statistiky: jemný lesk při nástupu ---------- */
+.stat { position: relative; overflow: hidden; }
+.stat::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .09) 50%, transparent 65%); transform: translateX(-120%); animation: statSheen 1.4s var(--ease-o2) .35s 1 both; pointer-events: none; }
+@keyframes statSheen { to { transform: translateX(120%); } }
+
+/* ---------- načítání: pulzující logo ---------- */
+.boot-l { animation: bootPulse 1.6s ease-in-out infinite; }
+@keyframes bootPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 60%, transparent)); } }
+
+/* ---------- obsah po přepnutí záložky jemně najede ---------- */
+.tabs + * { animation: tabContent .38s var(--ease-o2) backwards; }
+@keyframes tabContent { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs.ink::after, .seg.ink::before { transition: none; }
+  .rec-r, .rec-bar i, .rec-r.first .rec-m, .stat::after, .boot-l, .tabs + *, .tab.on { animation: none !important; }
+}

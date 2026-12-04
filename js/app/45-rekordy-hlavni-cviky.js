@@ -91,10 +91,11 @@ function LiftRecords({ portal, me, compact }) {
       <${Seg} value=${sort} onChange=${setS} options=${[['abs', 'Pořadí: kg'], ['rel', 'Pořadí: na váhu']]} />
       ${!compact && cats.length > 1 && html`<select class="inp sel rec-cat" value=${cat} aria-label="Tým" onChange=${(e) => setCat(e.target.value)}><option value="">Všechny týmy</option>${cats.map((c) => html`<option value=${c}>${catById(c).name || c}</option>`)}<option value="_c">Trenéři</option></select>`}
     </div>
-    ${shown.length ? html`<ol class="rec-l">${shown.map((r) => { const rank = sort === 'rel' ? r.rr : r.ra; const mine = me && r.pid === me;
-      return html`<li class=${cls('rec-r', rank === 1 && 'first', mine && 'me')}>
+    ${shown.length ? html`<ol class="rec-l" key=${lift + sort + cat}>${shown.map((r, j) => { const rank = sort === 'rel' ? r.rr : r.ra; const mine = me && r.pid === me;
+      const top = sort === 'rel' ? Math.max(...shown.map((x) => x.rel || 0)) : Math.max(...shown.map((x) => x.kg)); const p = top ? Math.round(((sort === 'rel' ? r.rel || 0 : r.kg) / top) * 100) : 0;
+      return html`<li class=${cls('rec-r', rank === 1 && 'first', mine && 'me')} style=${`--j:${Math.min(j, 12)}`}>
         <span class="rec-m">${medal(rank)}</span>
-        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? 'trenér' : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex || ''].filter(Boolean).join(' · ')}</em></span>
+        <span class="rec-n"><b>${r.n}</b><em>${[r.coach ? 'trenér' : r.cat && catById(r.cat).name, r.date && fmtShort(r.date), r.ex || ''].filter(Boolean).join(' · ')}</em><span class="rec-bar"><i style=${`--p:${p}%;--j:${Math.min(j, 12)}`}></i></span></span>
         <span class="rec-v"><b class="tnum">${fmtNum(r.kg, 1)} kg</b><em>${r.reps > 1 ? '× ' + r.reps + ' · ' : ''}#${r.ra} abs.</em></span>
         <span class="rec-v rec-rel"><b class="tnum">${r.rel ? fmtNum(r.rel, 2) + '× BW' : '—'}</b><em>${r.rel ? '#' + r.rr + ' na váhu' : r.bw ? '' : 'chybí váha'}</em></span>
       </li>`; })}</ol>`

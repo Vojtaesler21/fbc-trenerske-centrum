@@ -74,6 +74,32 @@
     clearTimeout(root.__navT); root.__navT = setTimeout(() => { delete root.dataset.nav; }, 600);
   });
 
+  /* ---------- posuvník pod vybranou záložkou a „palec“ přepínače ----------
+     Jen CSS proměnné na rodiči – do obsahu, který kreslí aplikace, nic nevkládá. */
+  const placeInk = (box, sel, vars, first) => {
+    const on = box.querySelector(sel);
+    if (!on) { box.classList.remove('ink'); return; }
+    if (box.classList.contains('seg') && /(av-|gs-)/.test(on.className)) { box.classList.remove('ink'); return; } // barevné přepínače nechat
+    const x = on.offsetLeft, y = on.offsetTop, w = on.offsetWidth, h = on.offsetHeight;
+    const key = x + ',' + y + ',' + w + ',' + h; if (box.__ink === key) return;
+    const firstTime = !box.__ink; box.__ink = key;
+    if (firstTime || first) box.classList.add('ink-now');
+    box.style.setProperty(vars[0], x + 'px'); box.style.setProperty(vars[1], w + 'px');
+    if (vars[2]) { box.style.setProperty(vars[2], y + 'px'); box.style.setProperty(vars[3], h + 'px'); }
+    box.classList.add('ink');
+    if (firstTime || first) setTimeout(() => box.classList.remove('ink-now'), 60);
+  };
+  const inkAll = (first) => {
+    document.querySelectorAll('.tabs').forEach((t) => placeInk(t, '.tab.on', ['--ink-x', '--ink-w'], first));
+    document.querySelectorAll('.seg').forEach((t) => placeInk(t, '.seg-b.on', ['--sk-x', '--sk-w', '--sk-y', '--sk-h'], first));
+  };
+  let inkT = 0;
+  const inkSoon = () => { if (inkT) return; inkT = setTimeout(() => { inkT = 0; inkAll(false); }, 20); };
+  new MutationObserver(inkSoon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', () => { document.querySelectorAll('.tabs, .seg').forEach((b) => { b.__ink = ''; }); inkAll(true); });
+  addEventListener('load', () => inkAll(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('.tabs, .seg').forEach((b) => { b.__ink = ''; }); inkAll(true); });
+
   /* ---------- zvoneček: zatřese při novém oznámení ---------- */
   let lastBell = '';
   setInterval(() => {
