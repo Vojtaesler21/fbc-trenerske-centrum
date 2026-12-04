@@ -76,12 +76,16 @@ function LiftRecords({ portal, me, compact }) {
   const [lift, setLift] = useState(() => { const v = pref.get('rec-lift', 'lower'); return REC_LIFTS.some((x) => x.id === v) ? v : 'lower'; });
   const [sort, setSort] = useState(() => pref.get('rec-sort', 'abs'));
   const [cat, setCat] = useState('');
+  const [lim, setLim] = useState(5);
+  useEffect(() => setLim(5), [lift, sort, cat]);
   const data = useMemo(() => (portal ? recFromPub() : recTables()), [portal, S.d.results, S.d.tests, S.d.players, S.d.px, S.d.pub]);
   const setL = (v) => { setLift(v); pref.set('rec-lift', v); };
   const setS = (v) => { setSort(v); pref.set('rec-sort', v); };
   const cats = [...new Set((data[lift] || []).map((r) => r.cat).filter(Boolean))];
   const rows = recRank((data[lift] || []).filter((r) => !cat || r.cat === cat || (cat === '_c' && r.coach)));
-  const shown = (sort === 'rel' ? rows.filter((r) => r.rel).sort((a, b) => a.rr - b.rr) : rows.sort((a, b) => a.ra - b.ra)).slice(0, compact ? 5 : 100);
+  const all = sort === 'rel' ? rows.filter((r) => r.rel).sort((a, b) => a.rr - b.rr) : rows.sort((a, b) => a.ra - b.ra);
+  const shown = all.slice(0, lim);
+  const rest = all.length - shown.length;
   const noBw = sort === 'rel' ? rows.filter((r) => !r.rel).length : 0;
   const L = REC_LIFTS.find((x) => x.id === lift) || REC_LIFTS[0];
   const medal = (i) => (i <= 3 ? ['', '🥇', '🥈', '🥉'][i] : String(i));
@@ -99,7 +103,9 @@ function LiftRecords({ portal, me, compact }) {
         <span class="rec-v"><b class="tnum">${fmtNum(r.kg, 1)} kg</b><em>${r.reps > 1 ? '× ' + r.reps + ' · ' : ''}#${r.ra} abs.</em></span>
         <span class="rec-v rec-rel"><b class="tnum">${r.rel ? fmtNum(r.rel, 2) + '× BW' : '—'}</b><em>${r.rel ? '#' + r.rr + ' na váhu' : r.bw ? '' : 'chybí váha'}</em></span>
       </li>`; })}</ol>`
-      : html`<p class="muted small">${L.name}: zatím žádný zápis. Rekord se objeví, jakmile někdo odcvičí sérii s váhou.</p>`}
+      : null}
+    ${shown.length > 0 && (rest > 0 || lim > 5) && html`<div class="row gap-s rec-more">${rest > 0 && html`<${Btn} small kind="ghost" icon="down" onClick=${() => setLim(lim + 10)}>Zobrazit další (${rest})<//>`}${lim > 5 && html`<${Btn} small kind="ghost" icon="up" onClick=${() => setLim(5)}>Jen top 5<//>`}</div>`}
+    ${!shown.length && html`<p class="muted small">${L.name}: zatím žádný zápis. Rekord se objeví, jakmile někdo odcvičí sérii s váhou.</p>`}
     ${noBw > 0 && html`<p class="muted small">${plural(noBw, 'člověk nemá', 'lidé nemají', 'lidí nemá')} zapsanou tělesnou váhu, proto nejsou v pořadí na váhu.${portal ? ' Váhu si zapíšeš v Profilu.' : ' Doplníš ji v kartě hráče (Údaje nebo Růst).'}</p>`}
     <p class="wb-f">${L.name}: u každého cvik, ve kterém zvedl nejvíc kg (${L.sub}). Na váhu = zvednutá váha ÷ tělesná hmotnost. Varianty s gumami, řetězy a rychlostní série se nepočítají.</p>
   <//>`;

@@ -87,3 +87,4 @@
   .tabs.ink::after, .seg.ink::before { transition: none; }
   .rec-r, .rec-bar i, .rec-r.first .rec-m, .stat::after, .boot-l, .tabs + *, .tab.on { animation: none !important; }
 }
+.rec-more { justify-content: center; margin-top: 4px; }
