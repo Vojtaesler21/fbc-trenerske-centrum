@@ -160,6 +160,7 @@ function NotifySettings() {
         : html`E-maily zatím nerozesílá nikdo. Aplikace sama e-mail odeslat neumí — rozesílání zapne vlastník aplikace (potřebuje napojení na e-mailovou službu). Vaše nastavení se už ukládá a začne platit hned po zapnutí.`}</div></div>
     <//>
 ` : canManage() ? html`<p class="muted small">E-mailová upozornění nejsou zapnutá — aplikace sama e-maily posílat neumí, potřebuje napojení na e-mailovou službu. Ozvěte se, pokud je chcete.</p>` : null}
+    ${typeof PushCard === 'function' && html`<${PushCard} />`}
     <${Card} title="Na tomto zařízení">
       <div class="row gap-s wrap"><${Btn} icon="bell" onClick=${askBrowser}>${p.browser ? 'Systémová upozornění zapnutá' : 'Zapnout systémová upozornění'}<//>${p.browser && html`<${Btn} small onClick=${() => { pref.set('notif-browser', false); notify(); }}>Vypnout<//>`}</div>
       <p class="muted small">Toast v aplikaci se ukáže vždy, když je aplikace otevřená. Systémové upozornění funguje jen tam, kde to prohlížeč dovolí.</p>

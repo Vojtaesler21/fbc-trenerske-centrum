@@ -217,7 +217,7 @@ function PlayerProfile({ pid, c }) {
     <//>
     <${ProgressList} pid=${pid} c=${c} />
     <${PlayerCardView} pid=${pid} c=${c} />
-
+    ${typeof PushCard === 'function' && html`<${PushCard} />`}
   </div>`;
 }
 
@@ -237,6 +237,8 @@ function PlayerApp() {
   useEffect(() => { if (!hasW && pid && pref.get('well-auto', '') !== t) { pref.set('well-auto', t); setTimeout(() => setWell(true), 350); } }, [pid, t]);
   const st = (s) => { const r = S.d.results[`${s.id}_${pid}`] || {}; const rp = s.rpe && s.rpe[pid] && s.rpe[pid].rpe != null; return hasStrength(s) ? (r.status === 'done' && rp ? 'done' : r.status ? 'half' : '') : rp ? 'done' : ''; };
   const fs = flow && S.d.sessions[flow.sid];
+  // klepnutí na oznámení v telefonu → správná záložka
+  if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } });
   useEffect(() => { if (!fs && !self) stopRest(); }, [!!fs, !!self]);
   const unread = playerUnread();
   const cat = c.cat || (S.d.players[pid] || {}).cat;
@@ -249,6 +251,7 @@ function PlayerApp() {
     : tab === 'dnes' ? html`<div class="stack">
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
+        ${typeof PushCard === 'function' && html`<${PushCard} compact />`}
         ${deloadActive() && html`<div class="alert alert-info"><${Icon} n="pulse" /><div><b>Máš lehčí týden</b> (do ${fmtShort(c.deload)}). Méně váhy, víc kvality — tělo se zregeneruje a pak poroste. <${Info} k="deload" /></div></div>`}
         <h2 class="pa-h">Týmové tréninky</h2>
         ${now.map((s) => { const x = st(s); return html`<button type="button" class=${cls('pa-tile', x === 'done' && 'done')} onClick=${() => setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' })}>
