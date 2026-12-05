@@ -258,6 +258,8 @@ function PlayerApp() {
           <${TypeTag} type=${s.type} small /><div class="grow"><b>${sessionTitle(s)}</b><span class="muted small">${relDay(s.date)}${s.start ? ' · ' + s.start : ''}${x === 'done' ? ' · hotovo' : x === 'half' ? ' · rozcvičeno' : ''}</span></div>
           <span class="btn btn-primary btn-sm">${x === 'done' ? 'Upravit' : hasStrength(s) ? 'Začít' : 'Zapsat RPE'}</span></button>`; })}
         ${!now.length && html`<p class="muted small">Dnes ani zítra nemáš týmový trénink. Celý týden najdeš v záložce Plán.</p>`}
+        ${typeof OwnIllnessCard === 'function' && html`<${OwnIllnessCard} />`}
+        ${typeof OpenGymCard === 'function' && html`<${OpenGymCard} />`}
         <${TeamChallenge} pid=${pid} cat=${cat} />
         <button type="button" class="pa-tile pa-start" onClick=${() => setTab('trenink')}><${Icon} n="dumbbell" /><div class="grow"><b>Trénuješ sám?</b><span class="muted small">Začni vlastní trénink nebo si vyber trénink od trenéra</span></div><${Icon} n="chevR" /></button>
       </div>`
@@ -269,6 +271,7 @@ function PlayerApp() {
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${SyncBadge} /></header>
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
+    ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
     ${!fs && !well && !self && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Plán', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
   </div>`;
 }

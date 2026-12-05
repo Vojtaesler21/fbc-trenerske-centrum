@@ -82,7 +82,7 @@ function PlayerReport({ pid, audience }) {
   const ls = loadSummary(pid);
   const hist = wellnessHistory(pid, 28).filter((h) => h.score != null);
   const wAvg = hist.length ? hist.reduce((a, h) => a + h.score, 0) / hist.length : null;
-  const cases = Object.values(S.d.med).filter((c) => c.pid === pid).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const cases = Object.values(S.d.med).filter((c) => c.pid === pid && c.kind !== 'nemoc').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const auto = autoProfile(pid);
   const goals = p.goals || [];
   const lim = (() => { const mv = (S.d.cards[pid] || {}).movement || {}; return JOINTS.map((j) => ({ j, ...jointStatus(mv, j) })).filter((x) => x.status === 'pain' || x.status === 'limited'); })();
@@ -94,16 +94,17 @@ function PlayerReport({ pid, audience }) {
       <div><b>${wAvg != null ? fmtNum(wAvg, 1) + ' / 5' : '—'}</b><span>Průměrná připravenost 28 dní</span></div>
       ${showLoad && html`<div><b>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</b><span>Poměr zátěže ACWR (0,8–1,3)</span></div>`}
     </div>
-    ${(auto.strengths.length || auto.weaknesses.length || (p.strengths || []).length || (p.weaknesses || []).length) && html`<${PSec} title="Silné stránky a na čem pracujeme"><div class="pdf-2">
+    ${typeof PdfCondition === 'function' && html`<${PdfCondition} pid=${pid} audience=${audience} />`}
+    ${!!(auto.strengths.length || auto.weaknesses.length || (p.strengths || []).length || (p.weaknesses || []).length) && html`<${PSec} title="Silné stránky a na čem pracujeme"><div class="pdf-2">
       <ul>${[...(p.strengths || []).map((x) => x.text), ...auto.strengths].slice(0, 8).map((t) => html`<li>${t}</li>`)}</ul>
       <ul>${[...(p.weaknesses || []).map((x) => x.text), ...auto.weaknesses].slice(0, 8).map((t) => html`<li>${t}</li>`)}</ul></div><//>`}
     ${goals.length > 0 && html`<${PSec} title="Individuální cíle"><ul>${goals.map((g) => html`<li>${g.done ? '✓ ' : ''}${g.text}<span class="pdf-m"> · ${g.area || ''} · od ${fmtShort(g.date)}</span></li>`)}</ul><//>`}
-    ${(tests.length > 0 || lower.rel || upper.rel) && html`<${PSec} title="Testy"><table class="pdf-t"><thead><tr><th>Test</th><th>Poslední</th><th>Nejlepší</th><th>Datum</th></tr></thead><tbody>
+    ${false && (tests.length > 0 || lower.rel || upper.rel) && html`<${PSec} title="Testy"><table class="pdf-t"><thead><tr><th>Test</th><th>Poslední</th><th>Nejlepší</th><th>Datum</th></tr></thead><tbody>
       ${lower.rel && html`<tr><td>Relativní síla · dolní (${lower.entry.exercise})</td><td>${fmtNum(lower.rel, 2)} × BW</td><td>${fmtNum(lower.rm, 1)} kg</td><td>${fmtShort(lower.entry.date)}</td></tr>`}
       ${upper.rel && html`<tr><td>Relativní síla · horní (${upper.entry.exercise})</td><td>${fmtNum(upper.rel, 2)} × BW</td><td>${fmtNum(upper.rm, 1)} kg</td><td>${fmtShort(upper.entry.date)}</td></tr>`}
       ${tests.map(({ d, l, b }) => html`<tr><td>${d.name}</td><td>${fmtNum(num(l.value), 2)} ${d.unit}</td><td>${fmtNum(b, 2)} ${d.unit}</td><td>${fmtShort(l.date)}</td></tr>`)}
     </tbody></table><//>`}
-    ${m && (m.h || m.mo != null) && html`<${PSec} title="Růst a dospívání"><p>Výška ${m.h ? fmtNum(m.h, 1) + ' cm' : '—'}${m.gv ? ` · rychlost růstu ${fmtNum(m.gv.cmYr, 1)} cm/rok` : ''}${m.mo != null ? ` · ${MAT_STATUS[m.status][1]} (odhad ${m.mo > 0 ? '+' : ''}${fmtNum(m.mo, 1)} roku, ${m.method})` : ''}.</p>
+    ${false && m && (m.h || m.mo != null) && html`<${PSec} title="Růst a dospívání"><p>Výška ${m.h ? fmtNum(m.h, 1) + ' cm' : '—'}${m.gv ? ` · rychlost růstu ${fmtNum(m.gv.cmYr, 1)} cm/rok` : ''}${m.mo != null ? ` · ${MAT_STATUS[m.status][1]} (odhad ${m.mo > 0 ? '+' : ''}${fmtNum(m.mo, 1)} roku, ${m.method})` : ''}.</p>
       ${m.risk && html`<p><b>Doporučení pro období růstu:</b></p><ul>${PHV_ADVICE.slice(0, 4).map((a) => html`<li>${a}</li>`)}</ul>`}<//>`}
     ${med && cases.length > 0 && html`<${PSec} title="Zdravotní záznamy">${cases.slice(0, audience === 'doctor' ? 10 : 3).map((c) => html`<div class="pdf-case">
       <b>${fmtDate(c.date, { year: true })} · ${c.area}${c.side ? ' ' + c.side : ''} — ${c.diagnosis || c.type}</b>
@@ -112,7 +113,8 @@ function PlayerReport({ pid, audience }) {
       ${c.plan && audience !== 'parents' && html`<div>Plán: ${c.plan}</div>`}
       ${c.status !== 'closed' && audience === 'parents' && c.availNote && html`<div>Omezení: ${c.availNote}</div>`}
     </div>`)}<//>`}
-    ${med && audience === 'doctor' && lim.length > 0 && html`<${PSec} title="Pohybové vyšetření — omezení"><ul>${lim.map((x) => html`<li><b>${x.j.label}:</b> ${[...x.pain, ...x.limited.filter((k) => !x.pain.includes(k))].map((k) => moveLabel(k).replace(x.j.label + ' ', '') + (x.pain.includes(k) ? ' (bolest)' : '')).join(', ')}</li>`)}</ul><//>`}
+    ${audience !== 'coach' && typeof illList === 'function' && illList(pid).length > 0 && html`<${PSec} title="Nemoci">${illList(pid).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, audience === 'doctor' ? 10 : 3).map((c) => html`<div class="pdf-case"><b>${fmtDate(c.date, { year: true })} · ${c.name}</b><div class="pdf-m">${c.status === 'closed' ? `Uzdraven ${fmtShort(c.closedAt)} · ${illDays(c)} dní mimo` : `Nemocný${c.back ? ' · předpokládaný návrat ' + fmtShort(c.back) : ''}`}</div>${audience === 'doctor' && c.note && html`<div>${c.note}</div>`}</div>`)}<//>`}
+    ${false && med && audience === 'doctor' && lim.length > 0 && html`<${PSec} title="Pohybové vyšetření — omezení"><ul>${lim.map((x) => html`<li><b>${x.j.label}:</b> ${[...x.pain, ...x.limited.filter((k) => !x.pain.includes(k))].map((k) => moveLabel(k).replace(x.j.label + ' ', '') + (x.pain.includes(k) ? ' (bolest)' : '')).join(', ')}</li>`)}</ul><//>`}
     ${audience === 'parents' && html`<p class="pdf-note pdf-blk">Zprávu připravil trenérský tým ${cfg().name || 'FBC Strakonice'}. Hodnoty testů a připravenosti slouží k plánování tréninku, nejsou lékařským posudkem. S dotazy se obraťte na trenéra kategorie.</p>`}
   </div>`;
 }
@@ -132,7 +134,7 @@ function CaseReport({ id }) {
 }
 function PhysioReport({ from, to }) {
   const ps = olderInScope(); const pids = ps.map((p) => p.id);
-  const cases = Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => pids.includes(m.pid));
+  const cases = Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => pids.includes(m.pid) && m.kind !== 'nemoc');
   const active = cases.filter((m) => m.status !== 'closed').sort((a, b) => (a.stage || 1) - (b.stage || 1));
   const newIn = cases.filter((m) => m.date >= from && m.date <= to);
   const closedIn = cases.filter((m) => m.status === 'closed' && m.closedAt >= from && m.closedAt <= to);

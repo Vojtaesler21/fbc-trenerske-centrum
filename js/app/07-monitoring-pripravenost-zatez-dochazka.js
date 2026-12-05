@@ -44,8 +44,8 @@ function LoadTable({ ps }) {
   });
   const teamDaily = Array.from({ length: days }, (_, i) => { const d = addDays(start, i); const v = ps.reduce((a, p) => a + loadEntries(p.id).filter((e) => e.date === d).reduce((x, e) => x + e.min * e.rpe, 0), 0); const withData = ps.filter((p) => loadEntries(p.id).some((e) => e.date === d)).length; return { label: range === 'week' ? DAYS[i] : fromISO(d).getDate(), v: withData ? v / withData : 0, title: fmtDate(d) }; });
   const csv = () => {
-    const head = ['Hráč', 'Kategorie', 'Záznamy', 'Minuty', 'Průměrné RPE', 'Zátěž AU', 'Akutní 7d', 'Chronická 28d/4', 'ACWR'];
-    const lines = rows.map((r) => [r.p.name, catById(r.p.cat).name, r.n, r.mins, r.avg == null ? '' : round(r.avg, 1), Math.round(r.load), Math.round(r.ls.acute), Math.round(r.ls.chronic), r.ls.acwr == null ? '' : round(r.ls.acwr, 2)]);
+    const head = ['Hráč', 'Kategorie', 'Záznamy', 'Průměrné RPE', 'Zátěž AU', 'Akutní 7d', 'Chronická 28d/4', 'ACWR'];
+    const lines = rows.map((r) => [r.p.name, catById(r.p.cat).name, r.n, r.avg == null ? '' : round(r.avg, 1), Math.round(r.load), Math.round(r.ls.acute), Math.round(r.ls.chronic), r.ls.acwr == null ? '' : round(r.ls.acwr, 2)]);
     offerDownload(`zatez-${start}-${end}.csv`, [head, ...lines].map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
   };
   return html`<div class="stack">
@@ -53,9 +53,9 @@ function LoadTable({ ps }) {
       <div class="row gap-s"><${Btn} icon="chevL" title="Předchozí" onClick=${() => setRef(addDays(ref, -days))} /><b>${fmtShort(start)} – ${fmtShort(end)}</b><${Btn} icon="chevR" title="Další" onClick=${() => setRef(addDays(ref, days))} /></div>
       <div class="row gap-s wrap"><${Seg} small value=${range} onChange=${setRange} options=${[['week', 'Týden'], ['month', '28 dní']]} /><${Btn} small icon="plus" onClick=${() => setAdd(true)}>Samostatná zátěž<//><${Btn} small icon="download" onClick=${csv}>CSV<//></div>
     </div>
-    <${Card} title="Průměrná denní zátěž hráče" eyebrow="AU = minuty × RPE"><${Bars} data=${teamDaily} hgt=${100} labelEvery=${range === 'week' ? 1 : 3} /><//>
-    <div class="tbl-w"><table class="tbl"><thead><tr><th>Hráč</th><th>Záznamy</th><th>Minuty</th><th>Ø RPE</th><th>Zátěž · AU</th><th>ACWR</th><th>28 dní</th></tr></thead><tbody>
-      ${rows.map((r) => html`<tr><td><button type="button" class="link" onClick=${() => go('h-' + r.p.id)}>${r.p.name}</button></td><td class="tnum">${r.n || '—'}</td><td class="tnum">${r.mins || '—'}</td><td class="tnum">${fmtNum(r.avg, 1)}</td><td class="tnum"><b>${r.load ? fmtNum(r.load, 0) : '—'}</b></td>
+    <${Card} title="Průměrná denní zátěž hráče" eyebrow="AU = délka tréninku nebo zápasu × RPE"><${Bars} data=${teamDaily} hgt=${100} labelEvery=${range === 'week' ? 1 : 3} /><//>
+    <div class="tbl-w"><table class="tbl"><thead><tr><th>Hráč</th><th>Záznamy</th><th>Ø RPE</th><th>Zátěž · AU</th><th>ACWR</th><th>28 dní</th></tr></thead><tbody>
+      ${rows.map((r) => html`<tr><td><button type="button" class="link" onClick=${() => go('h-' + r.p.id)}>${r.p.name}</button></td><td class="tnum">${r.n || '—'}</td><td class="tnum">${fmtNum(r.avg, 1)}</td><td class="tnum"><b>${r.load ? fmtNum(r.load, 0) : '—'}</b></td>
         <td><span class=${'pill pill-' + acwrTone(r.ls.acwr)}>${r.ls.acwr ? fmtNum(r.ls.acwr, 2) : '—'}</span></td><td><${Spark} values=${r.daily} w=${110} hgt=${24} /></td></tr>`)}
     </tbody></table></div>
     <p class="muted small">ACWR = akutní zátěž (7 dní) ÷ průměrná týdenní zátěž za 28 dní. Počítá se od 6 záznamů. Nad 1,5 roste riziko přetížení, pod 0,8 hráč nemusí být připravený na nárůst.</p>
@@ -155,17 +155,18 @@ function saveCase(id, data, { syncAvail = true } = {}) {
     if (!p.avail || p.avail.status !== worst || (worst === 'ok' && p.avail.note)) patch('players', c.pid, { avail: { status: worst, note, updatedAt: Date.now(), by: S.me.id } });
   }
 }
-function PhysioCases({ tabs }) {
+function PhysioCases({ tabs, embedded }) {
   const [form, setForm] = useState(null);
   const [showClosed, setShowClosed] = useState(false);
   if (!canMed()) return html`<div class="page"><${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér">Stav hráčů (k dispozici / omezeně / mimo trénink) vidíte na soupisce a v tréninku.<//></div>`;
   const ps = olderInScope();
   const pids = new Set(ps.map((p) => p.id));
-  const cases = Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => pids.has(m.pid));
+  const cases = Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => pids.has(m.pid) && m.kind !== 'nemoc');
   const active = cases.filter((m) => m.status !== 'closed').sort((a, b) => (a.stage || 1) - (b.stage || 1));
   const closed = cases.filter((m) => m.status === 'closed').sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || ''));
-  return html`<div class="page">
-    <${PageHead} eyebrow="Zdraví hráčů" title="Fyzio" sub="Zranění, návrat do hry a dostupnost hráčů pro trenéry." actions=${html`<${Btn} icon="download" onClick=${() => exportPhysioPdf(addDays(today(), -6), today())}>Týdenní zpráva PDF<//><${Btn} kind="primary" icon="plus" onClick=${() => setForm({ pid: ps[0] && ps[0].id, date: today(), status: 'active', stage: 1, side: '', area: BODY_AREAS[0], type: INJURY_TYPES[0], notes: [] })}>Nový případ<//>`} />
+  const acts = html`<${Btn} icon="download" onClick=${() => exportPhysioPdf(addDays(today(), -6), today())}>Týdenní zpráva PDF<//><${Btn} kind="primary" icon="plus" onClick=${() => setForm({ pid: ps[0] && ps[0].id, date: today(), status: 'active', stage: 1, side: '', area: BODY_AREAS[0], type: INJURY_TYPES[0], notes: [] })}>Nový případ<//>`;
+  return html`<div class=${embedded ? 'stack' : 'page'}>
+    ${embedded ? html`<div class="row gap-s wrap end">${acts}</div>` : html`<${PageHead} eyebrow="Zdraví hráčů" title="Fyzio" sub="Zranění, návrat do hry a dostupnost hráčů pro trenéry." actions=${acts} />`}
     ${tabs}
     <p class="muted small"><${Icon} n="lock" size=${13} /> Detail vidí jen fyzio, šéftrenér a kondiční trenér. Ostatní trenéři vidí pouze stav dostupnosti a krátkou poznámku pro trenéry.</p>
     <div class="stats"><${Stat} label="Aktivní případy" value=${active.length} tone=${active.length ? 'warn' : null} /><${Stat} label="Mimo trénink" value=${ps.filter((p) => availability(p.id) === 'out').length} tone="bad" /><${Stat} label="Omezeně" value=${ps.filter((p) => availability(p.id) === 'limited').length} tone="warn" /></div>
@@ -306,7 +307,7 @@ function CaseForm({ init, onClose }) {
 }
 function PlayerPhysio({ id }) {
   const [form, setForm] = useState(null);
-  const cases = Object.entries(S.d.med).map(([cid, m]) => ({ ...m, id: cid })).filter((m) => m.pid === id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const cases = Object.entries(S.d.med).map(([cid, m]) => ({ ...m, id: cid })).filter((m) => m.pid === id && m.kind !== 'nemoc').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   return html`<div class="stack">
     <div class="row between"><span class="muted small"><${Icon} n="lock" size=${13} /> Vidí jen fyzio, šéftrenér a kondiční trenér.</span><${Btn} kind="primary" icon="plus" onClick=${() => setForm({ pid: id, date: today(), status: 'active', stage: 1, area: BODY_AREAS[0], type: INJURY_TYPES[0], notes: [] })}>Nový případ<//></div>
     <${HealthLinks} pid=${id} onCase=${(area) => setForm({ pid: id, date: today(), status: 'active', stage: 1, area, type: INJURY_TYPES[0], notes: [] })} />

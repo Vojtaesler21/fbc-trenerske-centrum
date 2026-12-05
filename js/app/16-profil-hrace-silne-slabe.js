@@ -45,7 +45,6 @@ function autoProfile(pid) {
     else if (s.status === 'limited') wk.push(`${j.label}: omezený rozsah (${s.limited.map(moveLabel).map((x) => x.replace(j.label + ' ', '')).slice(0, 3).join(', ')})`);
     else if (s.status === 'ok' && moveKeys(j).filter((k) => mv[k] && mv[k].range === 'Super').length >= 2) st.push(`${j.label}: výborný rozsah`);
   }
-  for (const f of GOAL_STATUS_FIELDS) { const v = (c.goalStatus || {})[f.id]; if (goalOptimal(v)) st.push(`${f.label}: odpovídá cíli`); else if (v === 'Ne' || v === 'Spíše ne') wk.push(`${f.label}: pod cílem`); }
   for (const body of ['lower', 'upper']) {
     const r = relStrength(pid, body); const lab = body === 'lower' ? 'dolní' : 'horní';
     if (r.rel != null) { if (r.rel >= 2) st.push(`Relativní síla ${lab} ${fmtNum(r.rel, 2)}× BW`); else if (r.rel < 1.5) wk.push(`Relativní síla ${lab} ${fmtNum(r.rel, 2)}× BW`); }

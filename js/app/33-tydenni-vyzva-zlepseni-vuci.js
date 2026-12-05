@@ -195,5 +195,11 @@ function RolesEditor() {
   <//>`;
 }
 
-render(html`<${App} />`, document.getElementById('app'));
-boot().then(() => { if (S.ui.cat !== 'all' && !myCats().includes(S.ui.cat)) S.ui.cat = 'all'; notify(); });
+/* vykreslit až po načtení VŠECH souborů aplikace (pozdější soubory přepisují komponenty,
+   jinak přímý odkaz např. #muj-trenink spadne na „X is not defined“) */
+function startApp() {
+  if (window.__fbcStarted) return; window.__fbcStarted = true;
+  render(html`<${App} />`, document.getElementById('app'));
+  boot().then(() => { if (S.ui.cat !== 'all' && !myCats().includes(S.ui.cat)) S.ui.cat = 'all'; notify(); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp); else setTimeout(startApp, 0);

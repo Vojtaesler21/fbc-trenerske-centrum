@@ -76,7 +76,6 @@ function PlayerGrowth({ id, p }) {
       <div class="form-grid">
         <${Field} label="Datum"><input type="date" class="inp" value=${f.date} onChange=${(e) => setF({ ...f, date: e.target.value })} /><//>
         <${Field} label="Výška · cm"><input class="inp" inputMode="decimal" value=${f.heightCm} onInput=${(e) => setF({ ...f, heightCm: e.target.value })} /><//>
-        <${Field} label="Výška vsedě · cm" hint="Od podložky k temeni, volitelné (přesnější výpočet)"><input class="inp" inputMode="decimal" value=${f.sitCm} onInput=${(e) => setF({ ...f, sitCm: e.target.value })} /><//>
         <${Field} label="Hmotnost · kg"><input class="inp" inputMode="decimal" value=${f.weightKg} onInput=${(e) => setF({ ...f, weightKg: e.target.value })} /><//>
       </div>
       <${Btn} kind="primary" icon="plus" onClick=${add}>Uložit měření<//>
@@ -128,11 +127,10 @@ function BulkGrowthForm({ ps, onClose }) {
   };
   return html`<${Modal} wide title="Hromadné měření růstu" onClose=${onClose} footer=${html`<${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" onClick=${save}>Uložit<//>`}>
     <${Field} label="Datum měření"><input type="date" class="inp" value=${date} onChange=${(e) => setDate(e.target.value)} /><//>
-    <div class="tbl-w"><table class="tbl tbl-s"><thead><tr><th>Hráč</th><th>Narozen</th><th>Výška</th><th>Vsedě</th><th>kg</th></tr></thead><tbody>
+    <div class="tbl-w"><table class="tbl tbl-s"><thead><tr><th>Hráč</th><th>Narozen</th><th>Výška</th><th>kg</th></tr></thead><tbody>
       ${ps.map((p) => { const r = rows[p.id]; return html`<tr><td>${p.name}</td>
         <td><input type="date" class="inp" value=${r.birth} aria-label=${p.name + ' datum narození'} onChange=${(e) => upd(p.id, { birth: e.target.value })} /></td>
         <td><input class="inp inp-xs" inputMode="decimal" value=${r.h} aria-label=${p.name + ' výška'} onInput=${(e) => upd(p.id, { h: e.target.value })} /></td>
-        <td><input class="inp inp-xs" inputMode="decimal" value=${r.sh} aria-label=${p.name + ' výška vsedě'} onInput=${(e) => upd(p.id, { sh: e.target.value })} /></td>
         <td><input class="inp inp-xs" inputMode="decimal" value=${r.w} aria-label=${p.name + ' hmotnost'} onInput=${(e) => upd(p.id, { w: e.target.value })} /></td></tr>`; })}
     </tbody></table></div>
   <//>`;

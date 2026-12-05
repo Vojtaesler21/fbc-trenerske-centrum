@@ -23,7 +23,8 @@ function recBests(pid) {
     const b = best[id];
     if (!b || kg > b.kg + 0.01 || (Math.abs(kg - b.kg) < 0.01 && reps > b.reps)) best[id] = { kg, reps, date: date || '', ex: String(name).trim() };
   };
-  try { for (const e of liftEvents(pid)) add(e.name, e.kg, e.reps, e.date); } catch {}
+  /* Dynamic Effort (rychlost) se do rekordů nepočítá */
+  try { for (const e of liftEvents(pid)) if (e.m !== 'de') add(e.name, e.kg, e.reps, e.date); } catch {}
   for (const e of (S.d.tests[pid] && S.d.tests[pid].entries) || []) if (e && e.mode === 'strength') add(e.exercise, e.loadKg, e.reps || 1, e.date);
   // vlastní tréninky hráče z jeho aplikace (trenér je vidí přes px)
   if (S.mode !== 'portal') for (const x of Object.values(S.d.px || {})) {

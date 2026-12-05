@@ -5,33 +5,38 @@
 const SC_TYPES = ['gym', 'pohyb', 'kondice', 'fyzio', 'regen'];
 const KEY_LIFTS = ['Trap Bar Deadlift', 'Deadlift', 'Back Squat', 'Front Squat', 'Bench Press', 'Rack Pull', 'Deficit Deadlift', 'Box Squat'];
 
-const KONDICE_GROUPS = { prehled: ['prehled'], pripravenost: ['dnes', 'zatez', 'dochazka'], treninky: ['treninky', 'programy', 'sablony'], vykon: ['maxima', 'tym'], hraci: ['karty', 'rust'], cviky: ['cviky', 'gymy'], rekordy: ['rekordy'], pohybovka: ['pohybovka'] };
-const KONDICE_SUB = { dnes: 'Připravenost dnes', zatez: 'Zátěž', dochazka: 'Docházka', treninky: 'Tréninky', programy: 'Programy', sablony: 'Šablony pro hráče', maxima: 'Maxima a testy', tym: 'Týmová nástěnka', karty: 'Kondiční karty', rust: 'Růst a PHV', cviky: 'Zásobník cviků', gymy: 'Gymy a vybavení', rekordy: 'Rekordy a žebříček' };
+/* pořadí podle důležitosti: denně → týdně → dlouhodobě → knihovny */
+const KONDICE_GROUPS = { prehled: ['prehled'], pripravenost: ['dnes', 'zatez', 'dochazka'], zdravi: ['zraneni', 'nemoc', 'diagnostika'], treninky: ['treninky', 'programy', 'sablony', 'obsah'], vykon: ['bodb', 'rekordy', 'maxima'], hraci: ['karty'], cviky: ['cviky', 'gymy'], pohybovka: ['pohybovka'] };
+const KONDICE_SUB = { dnes: 'Dnes', zatez: 'Zátěž', dochazka: 'Odevzdávání', zraneni: 'Zranění', nemoc: 'Nemoc', diagnostika: 'Diagnostika', treninky: 'Tréninky', programy: 'Programy', sablony: 'Šablony', obsah: 'Co trénujeme', bodb: 'Bod B', rekordy: 'Rekordy', maxima: 'Maximálky a váha', tym: 'Nástěnka', karty: 'Kondiční karty', rust: 'Růst a PHV', cviky: 'Cviky', gymy: 'Gymy' };
 function KondiceView({ sub }) {
   const cur = sub || 'prehled';
   const grp = Object.keys(KONDICE_GROUPS).find((g) => KONDICE_GROUPS[g].includes(cur)) || 'prehled';
   const subs = KONDICE_GROUPS[grp];
   const young = myCats().some(isYoung) && (S.ui.cat === 'all' || isYoung(S.ui.cat));
   const flagged = playersInScope().filter((p) => { const f = readinessFlag(p.id); return f.tone === 'bad' || (f.w && f.w.pain && f.w.pain.areas && f.w.pain.areas.length); }).length;
-  const tabs = [['prehled', 'Přehled'], ['pripravenost', 'Připravenost a zátěž', flagged || null], ['treninky', 'Tréninky a programy'], ['vykon', 'Výkon a testy'], ['hraci', 'Karty a růst'], ['cviky', 'Cviky a gymy'], ['rekordy', 'Rekordy'], young && ['pohybovka', 'Pohybovka ME–MŽ']];
+  const tabs = [['prehled', 'Přehled'], ['pripravenost', 'Připravenost', flagged || null], ['zdravi', 'Zdraví', (canMed() && activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length) || null], ['treninky', 'Tréninky'], ['vykon', 'Výkon'], ['hraci', 'Hráči'], young && ['pohybovka', 'Pohybovka']];
   return html`<div class="page">
-    <${PageHead} eyebrow="Kondice a monitoring" title="Kondice" sub="Připravenost a zátěž hráčů, gym, programy, testy a kondiční karty."
+    <${PageHead} eyebrow="Silově kondiční příprava" title="Kondice a fyzio" sub="Jak na tom tým dnes je, zdraví, co trénuje a jak se zlepšuje."
       actions=${html`<${Btn} icon="edit" onClick=${() => { S.ui.quick = true; notify(); }}>Rychlý zápis<//><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today())}>Gym trénink<//>`} />
     <${Tabs} value=${grp} onChange=${(t) => go('kondice-' + KONDICE_GROUPS[t][0])} tabs=${tabs} />
     ${subs.length > 1 && html`<${Seg} value=${cur} onChange=${(v) => go('kondice-' + v)} options=${subs.map((k) => [k, KONDICE_SUB[k] + (k === 'cviky' && Object.keys(S.d.gymex).length ? ' · ' + Object.keys(S.d.gymex).length : k === 'gymy' && Object.keys(S.d.gyms).length ? ' · ' + Object.keys(S.d.gyms).length : '') + (k === 'programy' && Object.keys(S.d.programs).length ? ' · ' + Object.keys(S.d.programs).length : k === 'sablony' && sessionsList().filter((x) => x.tpl).length ? ' · ' + sessionsList().filter((x) => x.tpl).length : '')])} />`}
-    ${cur === 'prehled' && html`<div class="stack"><${ContentCard} /><${FocusCard} /><${ScOverview} /></div>`}
-    ${cur === 'dnes' && html`<${ReadinessBoard} ps=${playersInScope()} />`}
+    ${cur === 'prehled' && (typeof KondiceHome === 'function' ? html`<${KondiceHome} />` : html`<${ScOverview} />`)}
+    ${cur === 'dnes' && html`<div class="stack">${typeof KondiceHome === 'function' && html`<${AttentionCard} />`}<${ReadinessBoard} ps=${playersInScope()} /></div>`}
     ${cur === 'zatez' && html`<${LoadTable} ps=${playersInScope()} />`}
-    ${cur === 'dochazka' && html`<${AttendanceTable} ps=${playersInScope()} />`}
+    ${cur === 'obsah' && typeof KondiceHome === 'function' && html`<div class="stack"><${ContentCard} /><${FocusCard} /></div>`}
+    ${cur === 'zraneni' && html`<${PhysioCases} embedded />`}
+    ${cur === 'diagnostika' && (canMed() ? html`<${DiagnosticsView} />` : html`<${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér" />`)}
+    ${cur === 'nemoc' && (typeof IllnessView === 'function' ? html`<${IllnessView} />` : null)}
+    ${cur === 'bodb' && (typeof BodBView === 'function' ? html`<${BodBView} />` : null)}
+    ${cur === 'dochazka' && html`<div class="stack">${typeof KondiceHome === 'function' && html`<${MissingCard} />`}<${AttendanceTable} ps=${playersInScope()} /></div>`}
     ${cur === 'programy' && html`<${ProgramsView} />`}
-    ${cur === 'treninky' && html`<${ScSessions} />`}
-    ${cur === 'maxima' && html`<div class="stack"><${MaxBoard} /><${TeamTests} ps=${playersInScope()} /></div>`}
-    ${cur === 'tym' && html`<${TeamBoard} />`}
+    ${cur === 'treninky' && html`<div class="stack"><${ScSessions} />${typeof KondiceHome === 'function' && html`<${GymWeekCard} />`}</div>`}
+    ${cur === 'maxima' && html`<${TeamTests} ps=${playersInScope()} />`}
     ${cur === 'karty' && html`<${CardsOverview} />`}
     ${cur === 'rust' && html`<${GrowthTeam} />`}
     ${cur === 'cviky' && html`<${GymLibrary} />`}
     ${cur === 'gymy' && html`<${GymsView} />`}
-    ${cur === 'rekordy' && html`<${RecordsTab} />`}
+    ${cur === 'rekordy' && html`<div class="stack"><${RecordsTab} /></div>`}
     ${cur === 'sablony' && html`<${PlayerTemplates} />`}
     ${cur === 'pohybovka' && html`<${DrillLibrary} domain="pohyb" />`}
   </div>`;

@@ -55,7 +55,6 @@ function Dashboard() {
 
     <${DashRecords} />
 
-    <${ContentCard} />
 
     <div class="grid2 grid-dash">
       <${Card} title="Dnes" eyebrow=${todays.length ? plural(todays.length, 'jednotka', 'jednotky', 'jednotek') : 'Volný den'} actions=${html`<${Btn} small onClick=${() => go('kalendar')}>Kalendář<//>`}>
@@ -94,10 +93,10 @@ function Dashboard() {
 }
 
 const NAV_GROUPS = [
-  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal']]],
-  ['Florbal', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Knihovna', 'book']]],
-  ['Kondice a zdraví', [['kondice', 'Kondice', 'dumbbell'], ['muj-trenink', 'Můj trénink', 'play'], ['fyzio', 'Fyzio', 'cross']]],
-  ['Tým', [['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['soupiska', 'Hráči', 'users'], ['nastaveni', 'Tým a nastavení', 'gear']]],
+  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play']]],
+  ['Florbal', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Florbalová cvičení', 'book']]],
+  ['Silově kondiční příprava', [['kondice', 'Kondice a fyzio', 'dumbbell'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
+  ['Tým', [['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
 ];
 const NAV = NAV_GROUPS.flatMap(([, items]) => items);
 const MOBILE_NAV = ['prehled', 'kalendar', 'kondice', 'soupiska'];
@@ -110,7 +109,7 @@ function useRoute() {
 function routeView(r) {
   if (r.startsWith('t-')) return html`<${SessionView} id=${r.slice(2)} key=${r} />`;
   if (r.startsWith('h-')) return html`<${PlayerView} id=${r.slice(2)} key=${r} />`;
-  if (r === 'knihovna-gym') return html`<${KondiceView} sub="cviky" />`;
+  if (r === 'knihovna-gym' || r === 'kondice-cviky' || r === 'kondice-gymy') return typeof GymLibraryPage === 'function' ? html`<${GymLibraryPage} sub=${r === 'kondice-gymy' ? 'gymy' : null} />` : html`<${KondiceView} sub="cviky" />`;
   if (r.startsWith('knihovna')) return html`<${LibraryView} sub=${r.split('-')[1]} />`;
   if (r.startsWith('kondice')) return html`<${KondiceView} sub=${r.split('-')[1]} />`;
   switch (r) {
@@ -123,7 +122,7 @@ function routeView(r) {
     case 'kalendar': return html`<${CalendarView} />`;
     case 'soupiska': return html`<${RosterView} />`;
     case 'monitoring': return html`<${KondiceView} sub="dnes" />`;
-    case 'fyzio': return html`<${PhysioView} />`;
+    case 'fyzio': return html`<${KondiceView} sub=${pref.get('fyztab', 'cases') === 'diag' ? 'diagnostika' : 'zraneni'} />`;
     case 'obdobi': pref.set('calmode', 'obdobi'); return html`<${CalendarView} />`;
     case 'sestavy': return html`<${LineupsView} />`;
     case 'satna': return html`<${ChatView} />`;
@@ -133,7 +132,7 @@ function routeView(r) {
     default: return html`<${Dashboard} />`;
   }
 }
-const navActive = (r, id) => r === id || (id === 'chat' && r === 'satna') || (id === 'kalendar' && r.startsWith('t-')) || (id === 'soupiska' && r.startsWith('h-')) || (id === 'knihovna-cviceni' && r.startsWith('knihovna') && r !== 'knihovna-gym') || (id === 'materialy' && r === 'knihovna-materialy') || (id === 'kondice' && (r.startsWith('kondice') || r === 'knihovna-gym' || r === 'monitoring')) || (id === 'kalendar' && r === 'obdobi');
+const navActive = (r, id) => r === id || (id === 'chat' && r === 'satna') || (id === 'kalendar' && r.startsWith('t-')) || (id === 'soupiska' && r.startsWith('h-')) || (id === 'knihovna-cviceni' && r.startsWith('knihovna') && r !== 'knihovna-gym') || (id === 'materialy' && r === 'knihovna-materialy') || (id === 'kondice' && r.startsWith('kondice') && r !== 'kondice-cviky' && r !== 'kondice-gymy') || (id === 'kondice' && r === 'monitoring') || (id === 'knihovna-gym' && (r === 'kondice-cviky' || r === 'kondice-gymy')) || (id === 'kalendar' && r === 'obdobi');
 
 function SyncBadge() {
   if (S.mode === 'local') return html`<span class="sync sync-local" title="Data jsou jen v tomto prohlížeči"><${Icon} n="cloud" size=${15} />Ukázka</span>`;
@@ -179,8 +178,12 @@ function App() {
   const r = useRoute();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
-  useEffect(() => setDrawer(false), [r]);
+  const [menuQ, setMenuQ] = useState('');
+  const mq = menuQ.trim().toLowerCase();
+  useEffect(() => { setDrawer(false); setMenuQ(''); }, [r]);
   useEffect(() => { const t = setTimeout(() => autoBackup(), 20000); return () => clearTimeout(t); }, [S.phase]);
+  useEffect(() => { if (typeof syncMatchFeed === 'function') syncMatchFeed(); }, [S.d.cfg && S.d.cfg.zapasy, S.loaded.sessions]);
+  useEffect(() => { if (typeof syncPxIllness === 'function') syncPxIllness(); }, [S.d.px, S.loaded.med]);
   if (S.phase !== 'ready') return html`<div class="boot"><div><div class="boot-l"><${Logo} size=${72} /></div><p>Načítám klub…</p></div></div>`;
   if (S.fatal) return html`<div class="boot"><${Empty} icon="lock" title=${S.fatal} /></div>`;
   if (S.mode === 'portal') return html`${myPx() && myPx().ok && S.d.players[myPx().pid] ? html`<${PlayerApp} />` : html`<${PortalApp} />`}<${Toasts} />`;
@@ -190,7 +193,14 @@ function App() {
   return html`<div class="shell">
     <aside class=${cls('side', drawer && 'open')}>
       <div class="brand"><${Logo} /><div><b>${cfg().name || 'FBC Strakonice'}</b><span>Trenérské centrum</span></div></div>
-      <nav class="nav">${NAV_GROUPS.map(([g, items]) => html`<div class="nav-g">${g && html`<div class="nav-gl">${g}</div>`}${items.map(([id, label, icon]) => { const inj = id === 'fyzio' && canMed() ? activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length : id === 'chat' && r !== 'chat' ? chatUnread() + allPlayerUnread() : 0; return html`<a href=${'#' + id} class=${cls('nav-i', navActive(r, id) && 'on')}><${Icon} n=${icon} />${label}${inj > 0 && html`<span class="nav-b">${inj}</span>`}</a>`; })}</div>`)}</nav>
+      <div class="menu-q"><${Icon} n="search" size=${16} /><input type="search" placeholder="Hledat v menu…" value=${menuQ} onInput=${(e) => setMenuQ(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && mq.length >= 2) setSearch(menuQ); }} /></div>
+      ${!mq && html`<div class="menu-qa">
+        <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('florbal', today()); }}><${Icon} n="plus" size=${18} /><span>Nový trénink</span></button>
+        <button type="button" class="qa-b" onClick=${() => { setDrawer(false); S.ui.quick = true; notify(); }}><${Icon} n="edit" size=${18} /><span>Rychlý zápis</span></button>
+        <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('zapas', today()); }}><${Icon} n="flag" size=${18} /><span>Zápas</span></button>
+      </div>`}
+      <nav class="nav">${NAV_GROUPS.map(([g, all]) => { const items = mq ? all.filter(([, label]) => label.toLowerCase().includes(mq) || (g || '').toLowerCase().includes(mq)) : all; return items.length ? html`<div class="nav-g">${g && html`<div class="nav-gl">${g}</div>`}${items.map(([id, label, icon]) => { const inj = id === 'kondice' && canMed() ? activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length : id === 'chat' && r !== 'chat' ? chatUnread() + allPlayerUnread() : 0; return html`<a href=${'#' + id} class=${cls('nav-i', navActive(r, id) && 'on')}><${Icon} n=${icon} />${label}${inj > 0 && html`<span class="nav-b">${inj}</span>`}</a>`; })}</div>` : null; })}
+        ${mq.length >= 2 && html`<button type="button" class="nav-i menu-all" onClick=${() => setSearch(menuQ)}><${Icon} n="search" />Hledat „${menuQ.trim()}“ v hráčích, trénincích…</button>`}</nav>
       <${ThemeSwitch} />
       <div class="side-me"><${Avatar} name=${staffName(S.me.id) || 'Ty'} size=${30} /><div><b>${S.mode === 'local' ? 'Ukázkový režim' : staffName(S.me.id)}</b><span>${myRoles().map((k) => roleDef(k).label).join(' · ')}</span></div>${window.fbcSignOut && html`<button type="button" class="btn btn-sm" style="margin-left:auto" title="Odhlásit se" onClick=${() => window.fbcSignOut()}>Odhlásit</button>`}</div>
     </aside>
@@ -212,8 +222,9 @@ function App() {
     <nav class="bnav">${MOBILE_NAV.map((id) => { const n = NAV.find((x) => x[0] === id); return html`<a href=${'#' + id} class=${cls('bnav-i', navActive(r, id) && 'on')}><${Icon} n=${n[2]} size=${20} /><span>${n[1]}</span></a>`; })}
       <button type="button" class=${cls('bnav-i', drawer && 'on')} onClick=${() => setDrawer(!drawer)}><${Icon} n="menu" size=${20} /><span>Více</span></button></nav>
     <${Fab} onSearch=${() => setSearch(true)} />
-    ${search && html`<${SearchModal} onClose=${() => setSearch(false)} />`}
+    ${search && html`<${SearchModal} initial=${typeof search === 'string' ? search : ''} onClose=${() => setSearch(false)} />`}
     <${PdfHost} />
+    ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
     ${S.ui.quick && html`<${QuickLog} onClose=${() => { S.ui.quick = false; notify(); }} />`}
     <${Toasts} />
   </div>`;

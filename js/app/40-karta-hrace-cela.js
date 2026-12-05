@@ -70,7 +70,7 @@ const __buildCardFull = buildCard;
 buildCard = function (pid) {
   const base = __buildCardFull(pid);
   const p = S.d.players[pid] || {};
-  const med = Object.entries(S.d.med || {}).map(([id, m]) => ({ ...m, id })).filter((m) => m.pid === pid)
+  const med = Object.entries(S.d.med || {}).map(([id, m]) => ({ ...m, id })).filter((m) => m.pid === pid && m.kind !== 'nemoc')
     .sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 20)
     .map((m) => ({ id: m.id, d: m.date || '', area: m.area || '', side: m.side || '', type: m.type || '', dg: m.diagnosis || '', sev: m.severity || '', st: m.status || 'active', stage: m.stage || null, ret: m.expectedReturn || '', closed: m.closedAt || '', plan: (m.plan || '').slice(0, 1500), mech: m.mechanism || '',
       notes: (m.notes || []).slice(-12).map((n) => ({ d: n.date || '', t: (n.text || '').slice(0, 500), pain: n.pain ?? null })) }));

@@ -176,7 +176,7 @@ function liftEvents(pid) {
     const date = r.date || (s && s.date) || '';
     for (const e of exs) {
       const nm = ((effectiveEx(e, pid) || e).name || '').trim(); if (!nm) continue;
-      for (const x of r.log[e.id] || []) { if (!x || !x.done) continue; const kg = num(x.kg), reps = num(x.reps); if (!kg || !reps) continue; out.push({ date, at: r.doneAt || 0, sid: r.sessionId, name: nm, key: nm.toLowerCase(), kg, reps, e1: e1rm(kg, reps) || kg }); }
+      for (const x of r.log[e.id] || []) { if (!x || !x.done) continue; const kg = num(x.kg), reps = num(x.reps); if (!kg || !reps) continue; out.push({ m: methodOf(effectiveEx(e, pid) || e), date, at: r.doneAt || 0, sid: r.sessionId, name: nm, key: nm.toLowerCase(), kg, reps, e1: e1rm(kg, reps) || kg }); }
     }
   }
   if (S.mode === 'portal') { const have = new Set(out.map((e) => e.sid)); for (const row of (((S.d.pub || {})._info || {}).lev || [])) { const [date, sid, name, kg, reps] = row || []; if (!sid || have.has(sid) || !num(kg) || !num(reps)) continue; out.push({ date, at: 0, sid, name, key: String(name).toLowerCase(), kg: num(kg), reps: num(reps), e1: e1rm(kg, reps) || num(kg) }); } }
@@ -377,6 +377,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
           ${(log[e.id] || []).some((x) => x.done && x.pr) && html`<span class="lf-pr">PR</span>`}<button type="button" class="lf-dots" aria-label="Možnosti cviku" onClick=${() => setMenu(e.id)}>•••</button></header>
         ${isOpen && html`<div class="lf-body">
           ${(e.notes || e.modNote) && html`<p class="lf-notes">${[e.modNote, e.notes].filter(Boolean).join(' · ')}</p>`}
+          ${typeof MaxCycleHint === 'function' && html`<${MaxCycleHint} pid=${pid} e=${e} />`}
           ${(adj[e.id] || {}).notes && adj[e.id].notes.length > 0 && html`<p class="lf-adj"><${Icon} n="pulse" size=${14} />${adj[e.id].notes.join(' · ')}</p>`}
           <div class="lf-meta">${num(e.restSeconds) ? html`<span class="lf-rt"><${Icon} n="clock" size=${15} />Pauza ${e.restSeconds >= 60 ? fmtNum(e.restSeconds / 60, 1) + ' min' : e.restSeconds + ' s'}</span>` : ''}${e.tempo && html`<span>Tempo ${e.tempo}</span>`}${rms[e.id] ? html`<span>1RM ${fmtNum(rms[e.id], 1)} kg</span>` : ''}${safeUrl(e.videoUrl) && html`<a href=${safeUrl(e.videoUrl)} target="_blank" rel="noopener"><${Icon} n="play" size=${14} />Video</a>`}</div>
           ${focusOf(libEx(e.name) || e) === 'me' && html`<${MePrGoal} b=${bests[e.id]} sets=${sets} />`}
@@ -432,16 +433,18 @@ function MyTrainingView() {
 function KioskRpe({ pid, s, sid, onSaved }) {
   const cur = (s.rpe && s.rpe[pid]) || {};
   const [v, setV] = useState(cur.rpe ?? null);
+  /* minuty na hřišti měříme jen u zápasu; u tréninku se bere délka tréninku */
+  const isMatch = s.type === 'zapas';
   const [min, setMin] = useState(cur.min ?? s.duration ?? 60);
   const save = () => {
-    patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: num(min), at: Date.now(), self: true } } });
-    const rid = `${sid}_${pid}`; if (S.d.results[rid]) patch('results', rid, { rpe: v, min: num(min) });
+    const m = null; /* minuty nikdo neměří → AU = délka tréninku / zápasu × RPE */
+    patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: m, at: Date.now(), self: true } } });
+    const rid = `${sid}_${pid}`; if (S.d.results[rid]) patch('results', rid, { rpe: v, min: m });
     toast('Uloženo. Dobrá práce!'); onSaved();
   };
   return html`<div class="k-form">
-    <h3 class="k-q">Jak náročný byl celý trénink?</h3>
+    <h3 class="k-q">${isMatch ? 'Jak náročný byl zápas?' : 'Jak náročný byl celý trénink?'}</h3>
     <div class="k-rpe">${RPE_SCALE.map(([n, l]) => html`<button type="button" class=${cls('k-rpe-b', 'rpe-' + n, v === n && 'on')} onClick=${() => setV(n)}><b>${n}</b><span>${l}</span></button>`)}</div>
-    <div class="k-q-r"><div class="k-q-l"><b>Kolik minut jsi trénoval?</b></div><input class="inp k-inp" inputMode="numeric" value=${min} onInput=${(e) => setMin(e.target.value)} aria-label="Minuty" /></div>
     <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
   </div>`;
 }

@@ -279,7 +279,7 @@ function pubView(s) {
   if (s.type === 'gym' || (s.blocks && s.blocks.length)) {
     v.blocks = (s.blocks || []).map((b) => ({
       title: b.title || '', notes: b.notes || '',
-      exercises: (b.exercises || []).map((e) => ({ id: e.id, name: e.name, notes: e.notes || '', videoUrl: videoFor(e) || '', track: trackOf(e), targetRir: e.targetRir ?? null, tempo: e.tempo || '', restSeconds: e.restSeconds || null, targetRpe: e.targetRpe || null, targetVel: e.vbt ? e.targetVel || null : null, sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '', distanceM: x.distanceM || '', label: x.label || '' })), method: methodOf(e), accom: e.accom || '' })),
+      exercises: (b.exercises || []).map((e) => ({ id: e.id, name: e.name, method: methodOf(e) || '', bulg: e.bulg && e.bulg.on ? e.bulg : null, notes: e.notes || '', videoUrl: videoFor(e) || '', track: trackOf(e), targetRir: e.targetRir ?? null, tempo: e.tempo || '', restSeconds: e.restSeconds || null, targetRpe: e.targetRpe || null, targetVel: e.vbt ? e.targetVel || null : null, sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '', distanceM: x.distanceM || '', label: x.label || '' })), method: methodOf(e), accom: e.accom || '' })),
     }));
     // individuální zátěž z %1RM
     const loads = {}, mods = {};
@@ -398,7 +398,9 @@ function saveLocal() {
 const cfg = () => S.d.cfg.club || {};
 const categories = () => (cfg().categories && cfg().categories.length ? cfg().categories : DEFAULT_CATEGORIES);
 const catById = (id) => categories().find((c) => c.id === id) || { id, name: id || 'Celý klub', short: id ? id.toUpperCase() : 'KLUB' };
-const testDefs = () => (cfg().tests && cfg().tests.length ? cfg().tests : DEFAULT_TESTS);
+/* měříme jen maximálku, rychlost na čince (Metric), diagnostiku a váhu → terénní testy skryté */
+const UNMEASURED_TESTS = ['cmj', 'broad', 'sp5', 'sp10', 'sp20', 'cod505', 'yoyo'];
+const testDefs = () => (cfg().tests && cfg().tests.length ? cfg().tests : DEFAULT_TESTS).filter((d) => !UNMEASURED_TESTS.includes(d.id));
 const myStaff = () => (S.me.id ? S.d.staff[S.me.id] : null);
 function myRole() {
   if (S.mode === 'local') return 'head';
@@ -549,7 +551,7 @@ function best1RM(pid, exName) {
   return best;
 }
 function activeInjuries(pid) {
-  return Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => (!pid || m.pid === pid) && m.status !== 'closed');
+  return Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => (!pid || m.pid === pid) && m.status !== 'closed' && m.kind !== 'nemoc');
 }
 function availability(pid) {
   const p = S.d.players[pid];

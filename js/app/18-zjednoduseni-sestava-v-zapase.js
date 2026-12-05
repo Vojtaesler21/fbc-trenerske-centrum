@@ -42,8 +42,8 @@ function repeatLast(cat) {
 }
 
 /* hledání přes celou aplikaci */
-function SearchModal({ onClose }) {
-  const [q, setQ] = useState('');
+function SearchModal({ onClose, initial }) {
+  const [q, setQ] = useState(initial || '');
   const n = q.trim().toLowerCase();
   const hit = (txt) => n.length >= 2 && (txt || '').toLowerCase().includes(n);
   const groups = n.length < 2 ? [] : [

@@ -63,9 +63,10 @@ function PlayerView({ id }) {
       </div>
       <${Btn} icon="download" onClick=${() => exportPlayerPdf(id, 'parents')}>PDF zpráva<//>
     </header>
-    <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Testy a maxima'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], ['growth', 'Růst'], ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
+    <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], ['cal', 'Kalendář'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Maximálky'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
     ${tab === 'overview' && html`<${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} />`}
     ${tab === 'card' && html`<${StrengthsCard} pid=${id} compact /><${ConditionCard} id=${id} p=${p} />`}
+    ${tab === 'cal' && typeof PlayerCalendar === 'function' && html`<${PlayerCalendar} pid=${id} />`}
     ${tab === 'tests' && html`<${PlayerTests} id=${id} p=${p} />`}
     ${tab === 'hist' && html`<${ExerciseHistory} pid=${id} key=${id} />`}
     ${tab === 'physio' && canMed() && html`<${PlayerPhysio} id=${id} p=${p} />`}
@@ -135,23 +136,15 @@ function useCard(id) {
 }
 function ConditionCard({ id, p }) {
   const [c, save] = useCard(id);
-  const [sub, setSub] = useState('base');
-  const filled = Object.keys(c.movement || {}).filter((k) => c.movement[k] && (c.movement[k].range || (c.movement[k].sensations || []).length)).length;
+  /* jedna kondiční karta: Bod B (spočítaný z dat) → cíle (Point B) → poznámka. Pohybové vyšetření je ve Fyziu. */
   return html`<div class="stack">
     <p class="muted small"><${Icon} n="lock" size=${13} /> Interní karta pro trenéry. Hráči ji nevidí.</p>
-    <${Seg} value=${sub} onChange=${setSub} options=${[['base', 'Základ a cíle'], ['move', `Pohybové vyšetření · ${filled}/${ALL_MOVE_KEYS.length}`], ['pointb', 'Point B']]} />
-    ${sub === 'base' && html`
-      <${Card} title="Stav vůči cíli" eyebrow="Hodnocení trenéra">
-        <div class="gs">${GOAL_STATUS_FIELDS.map((f) => html`<div class="gs-r"><div><b>${f.label}</b><span class="muted small"> · ${f.en}</span></div>
-          <div class="seg seg-sm">${GOAL_STATUS_VALUES.map((v, i) => html`<button type="button" class=${cls('seg-b', (c.goalStatus || {})[f.id] === v && 'on', 'gs-' + i)} onClick=${() => save({ goalStatus: { [f.id]: (c.goalStatus || {})[f.id] === v ? '' : v } })}>${v}</button>`)}</div></div>`)}</div>
-      <//>
-      <${Card} title="Souhrnná poznámka kondičního trenéra"><${TF} multiline rows=${5} value=${c.note} placeholder="Silné stránky, limity, priority na období…" onCommit=${(v) => save({ note: v })} /><//>
-      ${c.legacyCells && Object.keys(c.legacyCells).length > 0 && html`<details class="card"><summary class="card-t">Původní údaje z Excelu (${Object.keys(c.legacyCells).length})</summary><div class="tbl-w"><table class="tbl tbl-s"><tbody>${Object.entries(c.legacyCells).map(([k, v]) => html`<tr><td class="muted tnum">${k}</td><td>${String(v)}</td></tr>`)}</tbody></table></div></details>`}
-    `}
-    ${sub === 'move' && html`<${Reassessment} pid=${id} /><${MovementScreen} c=${c} save=${save} />`}
-    ${sub === 'pointb' && html`<${Card} title="Point B" eyebrow="Kam hráče chceme dostat">
+    ${typeof PlayerBodB === 'function' && html`<${PlayerBodB} pid=${id} />`}
+    <details class="card pb-d"><summary class="card-t">Cíle · Point B <span class="muted small">kam hráče chceme dostat</span></summary>
       ${POINT_B.map((g) => html`<div class="pb-g"><h3 class="pb-h">${g.group}</h3>${g.qs.map(([ref, q]) => html`<${Field} label=${q} wide><${TF} multiline rows=${2} value=${(c.pointB || {})[ref]} onCommit=${(v) => save({ pointB: { [ref]: v } })} /><//>`)}</div>`)}
-    <//>`}
+    </details>
+    <${Card} title="Souhrnná poznámka kondičního trenéra"><${TF} multiline rows=${5} value=${c.note} placeholder="Silné stránky, limity, priority na období…" onCommit=${(v) => save({ note: v })} /><//>
+    ${c.legacyCells && Object.keys(c.legacyCells).length > 0 && html`<details class="card"><summary class="card-t">Původní údaje z Excelu (${Object.keys(c.legacyCells).length})</summary><div class="tbl-w"><table class="tbl tbl-s"><tbody>${Object.entries(c.legacyCells).map(([k, v]) => html`<tr><td class="muted tnum">${k}</td><td>${String(v)}</td></tr>`)}</tbody></table></div></details>`}
   </div>`;
 }
 function MovementScreen({ c, save }) {
@@ -259,21 +252,21 @@ function TestForm({ pid, form: init, onClose }) {
   const u = (k) => (e) => setF({ ...f, [k]: e && e.target ? e.target.value : e });
   const defs = testDefs();
   const save = () => {
-    const e = { ...f, loadKg: num(f.loadKg), reps: num(f.reps), bodyWeightKg: num(f.bodyWeightKg), speedMps: num(f.speedMps), value: num(f.value), uid: S.me.id };
+    const e = { ...f, testId: f.mode === 'field' ? 'bw' : f.testId, loadKg: num(f.loadKg), reps: num(f.reps), bodyWeightKg: num(f.bodyWeightKg), speedMps: num(f.speedMps), value: num(f.value), uid: S.me.id };
     if (e.mode === 'strength' && !e.loadKg) { toast('Doplňte zvednutou váhu.', 'warn'); return; }
     if (e.mode === 'field' && e.value == null) { toast('Doplňte naměřenou hodnotu.', 'warn'); return; }
     saveTestEntry(pid, e); if (e.mode === 'field' && e.testId === 'bw' && e.value) patch('players', pid, { weight: e.value }); if (e.mode === 'strength' && e.bodyWeightKg && e.bodyWeightKg !== num((S.d.players[pid] || {}).weight) && (e.date || '') >= today().slice(0, 7)) patch('players', pid, { weight: e.bodyWeightKg });
-    toast('Test uložen'); onClose();
+    toast('Uloženo'); onClose();
   };
-  return html`<${Modal} title="Záznam testu" onClose=${onClose} footer=${html`${(testEntries(pid).some((x) => x.id === f.id)) && html`<${ConfirmBtn} onConfirm=${() => { removeTestEntry(pid, f.id); onClose(); }}>Smazat<//>`}<span class="grow"></span><${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" onClick=${save}>Uložit<//>`}>
+  return html`<${Modal} title=${f.mode === 'strength' ? 'Maximálka' : f.mode === 'de' ? 'Rychlost (DE)' : 'Váha'} onClose=${onClose} footer=${html`${(testEntries(pid).some((x) => x.id === f.id)) && html`<${ConfirmBtn} onConfirm=${() => { removeTestEntry(pid, f.id); onClose(); }}>Smazat<//>`}<span class="grow"></span><${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" onClick=${save}>Uložit<//>`}>
     <div class="form-grid">
       <${Field} label="Datum"><input type="date" class="inp" value=${f.date} onChange=${u('date')} /><//>
-      <${Field} label="Druh"><${Sel} value=${f.mode} onChange=${u('mode')} options=${[['strength', 'Síla (1RM / opakování)'], ['de', 'Dynamic Effort (m/s)'], ['field', 'Terénní test']]} /><//>
+      <${Field} label="Druh"><${Sel} value=${f.mode} onChange=${u('mode')} options=${[['strength', 'Maximálka (kg × opakování)'], ['de', 'Rychlost DE (m/s)'], ['field', 'Váha']]} /><//>
       ${f.mode !== 'field' && html`<${Field} label="Část těla"><${Sel} value=${f.body} onChange=${u('body')} options=${[['lower', 'Spodní'], ['upper', 'Horní']]} /><//>
         <${Field} label="Cvik"><input class="inp" list="lifts" value=${f.exercise} onChange=${u('exercise')} /><datalist id="lifts">${[...STRENGTH_LIFTS.lower, ...STRENGTH_LIFTS.upper].map((x) => html`<option value=${x} />`)}</datalist><//>`}
       ${f.mode === 'strength' && html`<${Field} label="Zátěž · kg"><input class="inp" inputMode="decimal" value=${f.loadKg} onInput=${u('loadKg')} /><//><${Field} label="Opakování"><input class="inp" inputMode="numeric" value=${f.reps} onInput=${u('reps')} /><//><${Field} label="Hmotnost hráče · kg"><input class="inp" inputMode="decimal" value=${f.bodyWeightKg} onInput=${u('bodyWeightKg')} /><//>`}
       ${f.mode === 'de' && html`<${Field} label="Zátěž · kg" hint="Pro profil zátěž–rychlost"><input class="inp" inputMode="decimal" value=${f.loadKg || ''} onInput=${u('loadKg')} /><//><${Field} label="Rychlost · m/s"><input class="inp" inputMode="decimal" value=${f.speedMps} onInput=${u('speedMps')} /><//>`}
-      ${f.mode === 'field' && html`<${Field} label="Test"><${Sel} value=${f.testId} onChange=${u('testId')} options=${defs.map((d) => [d.id, `${d.name} (${d.unit})`])} /><//><${Field} label="Hodnota"><input class="inp" inputMode="decimal" value=${f.value} onInput=${u('value')} /><//>`}
+      ${f.mode === 'field' && html`<${Field} label="Váha · kg"><input class="inp" inputMode="decimal" value=${f.value} onInput=${u('value')} /><//>`}
     </div>
     ${f.mode === 'strength' && num(f.loadKg) && (() => { const rm = e1rm(f.loadKg, f.reps || 1); const bw = num(f.bodyWeightKg) || playerBW(pid); const rel = rm && bw ? rm / bw : null; const band = relBand(rel); return html`<div class="relbox"><span>1RM ${num(f.reps) > 1 ? '(odhad)' : ''} <b>${fmtNum(rm, 1)} kg</b></span><span>BW <b>${bw ? fmtNum(bw, 1) + ' kg' : 'chybí'}</b></span><span>Relativní síla ${rel ? html`<b class=${'pill pill-' + band.tone}>${fmtNum(rel, 2)}× BW</b>` : '—'}</span></div>`; })()}
     <${Field} label="Poznámka" wide><input class="inp" value=${f.note || ''} onInput=${u('note')} /><//>

@@ -77,7 +77,7 @@ function CalendarView() {
       const d = addDays(ws, i); const items = byDate[d] || [];
       return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty')}>
         <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => newSession(pref.get('lasttype', 'florbal'), d)}><${Icon} n="plus" size=${14} /></button></div>
-        <div class="wday-b">${items.map((s) => html`<${SessionChip} s=${s} />`)}${!items.length && html`<span class="wday-empty">Volno</span>`}</div>
+        <div class="wday-b">${items.map((s) => html`<${SessionChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
       </div>`;
     })}</div>`;
   } else if (mode === 'month') {
@@ -443,6 +443,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
     ${open && html`<div class="gex-b">
       <div class="row gap-s wrap"><input class="inp" style="max-width:180px" placeholder="4x5@75% · 3x8@0.5bw" value=${quick} onInput=${(ev) => setQuick(ev.target.value)} onKeyDown=${(ev) => ev.key === 'Enter' && applyQuick()} aria-label="Rychlé nastavení sérií" /><${Btn} small onClick=${applyQuick}>Nastavit série<//></div>
       <${MethodPicker} e=${e} onChange=${onChange} />
+      ${typeof ExSbExtras === 'function' && html`<${ExSbExtras} e=${e} players=${players} onChange=${onChange} />`}
       <div class="gex-opt"><span class="field-l">Hráč zapisuje <${Info} k="track" /></span><${TrackChips} small value=${trackOf(e)} onChange=${(v) => onChange({ track: v })} /></div>
       <div class="gex-opt"><span class="field-l">Vybavení <${Info} k="equip" /></span><${EquipChips} value=${equipFor(e)} auto=${!Array.isArray(e.equip) && !(libEx(e.name) || {}).equip} onChange=${(v) => onChange({ equip: v })} /></div>
       <div class="sets">
