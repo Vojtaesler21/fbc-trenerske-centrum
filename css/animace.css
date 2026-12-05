@@ -364,3 +364,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .page .card, .kt, .sbp-r, .bulg-day, .ill-r, .ccx, .bb-s, .liga-wrap, .slist > *, .mch, .sbx, .bulg-d, .chip.on, .pill { animation: none !important; }
 }
+
+/* individuální tréninky sloučené */
+.schip-indiv{border-style:dashed}

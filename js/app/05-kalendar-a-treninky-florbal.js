@@ -72,12 +72,12 @@ function CalendarView() {
   let body;
   if (mode === 'week') {
     const jump = (d) => { const el = document.getElementById('wd-' + d); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } };
-    body = html`<div class="dstrip" role="tablist" aria-label="Dny v týdnu">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const n = (byDate[d] || []).length; return html`<button type="button" class=${cls('dstrip-d', d === today() && 'today')} onClick=${() => jump(d)}><span>${DAYS[i]}</span><b>${fromISO(d).getDate()}</b><i>${Array.from({ length: Math.min(n, 3) }, () => html`<em></em>`)}</i></button>`; })}</div>
+    body = html`<div class="dstrip" role="tablist" aria-label="Dny v týdnu">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const n = indivGroup(byDate[d] || []).length; return html`<button type="button" class=${cls('dstrip-d', d === today() && 'today')} onClick=${() => jump(d)}><span>${DAYS[i]}</span><b>${fromISO(d).getDate()}</b><i>${Array.from({ length: Math.min(n, 3) }, () => html`<em></em>`)}</i></button>`; })}</div>
     <div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = addDays(ws, i); const items = byDate[d] || [];
       return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty')}>
         <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => newSession(pref.get('lasttype', 'florbal'), d)}><${Icon} n="plus" size=${14} /></button></div>
-        <div class="wday-b">${items.map((s) => html`<${SessionChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
+        <div class="wday-b">${indivGroup(items).map((s) => html`<${CalChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
       </div>`;
     })}</div>`;
   } else if (mode === 'month') {
@@ -87,11 +87,11 @@ function CalendarView() {
     body = html`<div class="month"><div class="month-h">${DAYS.map((d) => html`<span>${d}</span>`)}</div><div class="month-g">${cells.map((d) => {
       const items = byDate[d] || []; const out = fromISO(d).getMonth() !== d0.getMonth();
       return html`<div class=${cls('mday', out && 'is-out', d === today() && 'is-today')}><button type="button" class="mday-n" onClick=${() => { setAnchor(d); setM('week'); }}>${fromISO(d).getDate()}</button>
-        ${items.slice(0, 3).map((s) => html`<button type="button" class="mchip" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`} onClick=${() => go('t-' + s.id)}>${s.start ? s.start + ' ' : ''}${sessionTitle(s)}</button>`)}
-        ${items.length > 3 && html`<span class="mmore">+${items.length - 3}</span>`}</div>`;
+        ${indivGroup(items).slice(0, 3).map((s) => html`<button type="button" class="mchip" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`} onClick=${() => s.indiv ? openIndiv(s) : go('t-' + s.id)}>${s.start ? s.start + ' ' : ''}${s.indiv ? `Individuální · ${s.list.length}×` : sessionTitle(s)}</button>`)}
+        ${indivGroup(items).length > 3 && html`<span class="mmore">+${indivGroup(items).length - 3}</span>`}</div>`;
     })}</div></div>`;
   } else {
-    const up = list.filter((s) => s.date && s.date >= addDays(today(), -14)).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
+    const up = list.filter((s) => !isIndiv(s) && s.date && s.date >= addDays(today(), -14)).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
     body = html`<div class="slist">${up.map((s) => html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
       <span class="srow-d"><b>${relDay(s.date)}</b><span>${s.start || ''}</span></span>
       <${TypeTag} type=${s.type} small />

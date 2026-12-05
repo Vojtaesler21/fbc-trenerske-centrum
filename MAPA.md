@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (91 ř.)
+## `index.html` (92 ř.)
 
 _(bez globálních jmen)_
 
@@ -242,6 +242,10 @@ SB_WIN:11 SB_SPEED_WEEKS:12 BULG_GAP:13 BULG_DAY:14 sbBody:16 sbEx:17 meEvents:2
 55 · 28DENNÍ CYKLUS MAXKA A RYCHLOSTI, KALENDÁŘ HRÁČE (+ bulharská metoda),
 CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 MaxCycleHint:46 BulgWeek:56 PlayerCalendar:66 CoachOwnCard:78 _MyTrainingView:92 MyTrainingView:93
 
+## `js/app/56-individualni-trenink.js` (51 ř.)
+56 · INDIVIDUÁLNÍ TRÉNINKY V KALENDÁŘI
+isIndiv:8 indivGroup:11 indivWho:18 openIndiv:20 IndivHost:21 CalChip:35
+
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
 SB_URL:9 SB_KEY:10 SUBJECT:11 enc:12 b64u:14 unb64u:19 cat:23 rpc:25 vapidKeys:36 jwtCache:46 vapidAuth:47 hmac:59 encrypt:63 merge:83 running:97
@@ -270,10 +274,13 @@ gym_res:5 gym_res: read:16 gym_reserve:19 gym_cancel:37
 ## `supabase/09-pripominka-rpe.sql`
 push_rpe_reminder:5
 
+## `supabase/10-liga-tabulka.sql`
+
+
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (367 ř.)
+## `css/animace.css` (370 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):349
 
 ## `css/app.css` (1252 ř.)
