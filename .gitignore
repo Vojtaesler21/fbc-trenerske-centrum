@@ -7,3 +7,6 @@ node_modules/
 Thumbs.db
 # zálohy dat klubu (osobní údaje) se nikdy nenahrávají
 *zaloha*.json
+
+# Graphify (mapa kódu, obnov: graphify update .)
+graphify-out/
