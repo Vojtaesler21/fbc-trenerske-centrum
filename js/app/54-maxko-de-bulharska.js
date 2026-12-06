@@ -5,7 +5,7 @@
 
    Aktuální maximálka se propisuje SAMA z KAŽDÉ odcvičené série compound
    (vícekloubového) cviku na Lower / Upper body – je jedno, jestli je cvik
-   Max Effort, hypertrofie nebo cokoliv jiného. Jakmile odhad 1RM ze série
+   Max Effort, hypertrofie nebo cokoliv jiného. Bere se SKUTEČNĚ zvednutá váha (150×5 = 150 kg, žádný odhad 1RM). Jakmile váha ze série
    přeskočí aktuální maximálku, přepíše ji.
    Zdroje: trénink (i přidané cviky), vlastní tréninky z hráčské aplikace (px.in.f),
    ruční zápis maximálky. Snížit ji umí jen RUČNÍ ZÁPIS TÉHOŽ cviku, ze kterého je
@@ -36,7 +36,7 @@ function meEvents(pid) {
   const add = (o) => { const body = o.body || sbBody(o.ex); if (!body || !o.rm || o.rm > 500) return; if (!o.manual && !isCompoundLift(o.ex)) return; out.push({ ...o, body }); };
   for (const e of testEntries(pid)) {
     if (e.mode !== 'strength' || !num(e.loadKg)) continue;
-    const rm = num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1);
+    const rm = num(e.loadKg);
     add({ date: e.date || '', at: 0, body: e.body, ex: e.exercise, kg: num(e.loadKg), reps: num(e.reps) || 1, rm, src: 'ruční zápis', manual: true });
   }
   /* všechny odcvičené série z tréninků (i přidané cviky), kromě Dynamic Effort */
@@ -48,19 +48,19 @@ function meEvents(pid) {
     for (const e0 of exs) {
       const e = sbEx(e0, pid); if (!e || !e.name) continue; const m = methodOf(e); if (m === 'de') continue;
       const body = (e.body === 'lower' || e.body === 'upper') ? e.body : null;
-      for (const x of r.log[e0.id] || []) { if (!x || !x.done || !num(x.kg)) continue; const rm = e1rmLog(x); if (rm) add({ date, at: r.doneAt || 0, body, ex: e.name, kg: num(x.kg), reps: num(x.reps), rm, pct: num(x.pct), me: m === 'me', src: m === 'me' ? 'trénink (ME)' : 'trénink' }); }
+      for (const x of r.log[e0.id] || []) { if (!x || !x.done || !num(x.kg)) continue; const rm = num(x.kg); if (rm) add({ date, at: r.doneAt || 0, body, ex: e.name, kg: num(x.kg), reps: num(x.reps), rm, pct: num(x.pct), me: m === 'me', src: m === 'me' ? 'trénink (ME)' : 'trénink' }); }
     }
   }
   /* hráč v aplikaci: odcvičené série z veřejného přehledu (pub/_info.lev), pokud výsledek není přímo k dispozici */
   if (S.mode === 'portal') {
     const have = new Set(Object.values(S.d.results || {}).filter((r) => r && r.pid === pid).map((r) => r.sessionId));
-    for (const row of (((S.d.pub || {})._info || {}).lev || [])) { const [date, sid, name, kg, reps] = row || []; if (!sid || have.has(sid) || !num(kg)) continue; add({ date: date || '', at: 0, ex: name, kg: num(kg), reps: num(reps) || 1, rm: e1rm(kg, num(reps) || 1), src: 'trénink' }); }
+    for (const row of (((S.d.pub || {})._info || {}).lev || [])) { const [date, sid, name, kg, reps] = row || []; if (!sid || have.has(sid) || !num(kg)) continue; add({ date: date || '', at: 0, ex: name, kg: num(kg), reps: num(reps) || 1, rm: num(kg), src: 'trénink' }); }
   }
   /* vlastní tréninky z hráčské aplikace (Moje odcvičené) */
   const pxs = S.mode === 'portal' ? [typeof myPx === 'function' && myPx()].filter(Boolean) : Object.values(S.d.px || {}).filter((x) => x && x.ok && x.pid === pid);
   for (const x of pxs) for (const w of Object.values((x.in && x.in.f) || {})) {
     if (!w || !w.done || w.deleted) continue;
-    for (const ex of w.exs || []) for (const st of ex.sets || []) { if (!st || st.done === false || !num(st.kg)) continue; add({ date: w.date || '', at: w.at || 0, ex: ex.name, kg: num(st.kg), reps: num(st.reps) || 1, rm: e1rmLog(st), src: 'vlastní trénink' }); }
+    for (const ex of w.exs || []) for (const st of ex.sets || []) { if (!st || st.done === false || !num(st.kg)) continue; add({ date: w.date || '', at: w.at || 0, ex: ex.name, kg: num(st.kg), reps: num(st.reps) || 1, rm: num(st.kg), src: 'vlastní trénink' }); }
   }
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
 }
