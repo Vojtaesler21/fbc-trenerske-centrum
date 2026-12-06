@@ -3,10 +3,14 @@
    54 · AKTUÁLNÍ MAXIMÁLKA A RYCHLOST, ME / DE, DOPORUČENÍ PODLE BODU B,
         BULHARSKÁ METODA (izometrie 2–3× denně po 6 h)
 
-   Aktuální maximálka = nejlepší odhad 1RM z POSLEDNÍHO měření (okno 6 dní),
-   ne nejlepší v historii. Září 100 kg, říjen 80 kg → maximálka 80 kg.
-   Zdroje: ruční zápis maximálky + série z tréninku u cviku s metodou Max Effort.
-   Dynamic Effort se do maximálky NIKDY nepočítá → jde jen do rychlosti (m/s).
+   Aktuální maximálka se propisuje SAMA z KAŽDÉ odcvičené série compound
+   (vícekloubového) cviku na Lower / Upper body – je jedno, jestli je cvik
+   Max Effort, hypertrofie nebo cokoliv jiného. Jakmile odhad 1RM ze série
+   přeskočí aktuální maximálku, přepíše ji.
+   Zdroje: trénink (i přidané cviky), vlastní tréninky z hráčské aplikace (px.in.f),
+   ruční zápis maximálky. Snížit ji umí jen RUČNÍ ZÁPIS TÉHOŽ cviku, ze kterého je
+   současná maximálka (Dřep 100 v září, ruční Dřep 80 v říjnu → 80); jiný cvik ji jen zvedne.
+   Dynamic Effort (rychlost), gumy / řetězy a izolované cviky se do maximálky nepočítají.
    ============================================================ */
 const SB_WIN = 6;           /* dní: sety v jednom „měření“ */
 const SB_SPEED_WEEKS = 16;  /* rychlost starší než 16 týdnů se nebere */
@@ -17,32 +21,60 @@ const sbBody = (name) => { try { const b = exBody({ name }); return b === 'lower
 const sbEx = (e0, pid) => (typeof effectiveEx === 'function' && effectiveEx(e0, pid)) || e0;
 
 /* ---------- maximálka ---------- */
+/* compound = vícekloubový cvik. Cvik z databáze (46) má příznak, u vlastních názvů rozhodne seznam izolovaných cviků. */
+const SB_SKIP = /speed|rychlost|gum|řetěz|band|chain|jump|skok|hod|throw|med ?ball|medicinbal/i;
+const SB_ISO = /curl|zakop|extension|extenze|raise|upaž|rozpaž|fly|flye|kickback|pushdown|shrug|calf|lýtk|lytk|výpon|vypon|adduk|abduk|adductor|abductor|wrist|zápěst|zapest|pec deck|face pull|pullover|concentration|preacher|nordic|tibialis|copenhagen/i;
+let SB_COMP = null;
+function isCompoundLift(name) {
+  const n = String(name || '').trim(); if (!n || SB_SKIP.test(n)) return false;
+  if (!SB_COMP) SB_COMP = new Map(typeof DB_EX !== 'undefined' ? DB_EX.map((r) => [String(r[0]).toLowerCase(), !!r[6]]) : []);
+  const k = n.toLowerCase(); if (SB_COMP.has(k)) return SB_COMP.get(k);
+  return !SB_ISO.test(n);
+}
 function meEvents(pid) {
   const out = [];
+  const add = (o) => { const body = o.body || sbBody(o.ex); if (!body || !o.rm || o.rm > 500) return; if (!o.manual && !isCompoundLift(o.ex)) return; out.push({ ...o, body }); };
   for (const e of testEntries(pid)) {
     if (e.mode !== 'strength' || !num(e.loadKg)) continue;
-    const rm = num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1); const body = e.body || sbBody(e.exercise);
-    if (rm && body) out.push({ date: e.date || '', body, ex: e.exercise, kg: num(e.loadKg), reps: num(e.reps) || 1, rm, src: 'ruční zápis' });
+    const rm = num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1);
+    add({ date: e.date || '', at: 0, body: e.body, ex: e.exercise, kg: num(e.loadKg), reps: num(e.reps) || 1, rm, src: 'ruční zápis', manual: true });
   }
+  /* všechny odcvičené série z tréninků (i přidané cviky), kromě Dynamic Effort */
   for (const r of Object.values(S.d.results || {})) {
     if (!r || r.pid !== pid || !r.log) continue;
-    const s = S.d.sessions[r.sessionId]; if (!s) continue;
-    const date = r.date || s.date || '';
-    for (const b of s.blocks || []) for (const e0 of b.exercises || []) {
-      const e = sbEx(e0, pid); if (!e || methodOf(e) !== 'me') continue;
-      const body = (e.body === 'lower' || e.body === 'upper') ? e.body : sbBody(e.name); if (!body) continue;
-      for (const x of r.log[e0.id] || []) { if (!x || !x.done) continue; const rm = e1rmLog(x); if (rm) out.push({ date, body, ex: e.name, kg: num(x.kg), reps: num(x.reps), rm, pct: num(x.pct), src: 'trénink (ME)' }); }
+    const s = S.d.sessions[r.sessionId];
+    const date = r.date || (s && s.date) || '';
+    const exs = [...((s && s.blocks) || []).flatMap((b) => b.exercises || []), ...(r.extra || [])];
+    for (const e0 of exs) {
+      const e = sbEx(e0, pid); if (!e || !e.name) continue; const m = methodOf(e); if (m === 'de') continue;
+      const body = (e.body === 'lower' || e.body === 'upper') ? e.body : null;
+      for (const x of r.log[e0.id] || []) { if (!x || !x.done || !num(x.kg)) continue; const rm = e1rmLog(x); if (rm) add({ date, at: r.doneAt || 0, body, ex: e.name, kg: num(x.kg), reps: num(x.reps), rm, pct: num(x.pct), me: m === 'me', src: m === 'me' ? 'trénink (ME)' : 'trénink' }); }
     }
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  /* hráč v aplikaci: odcvičené série z veřejného přehledu (pub/_info.lev), pokud výsledek není přímo k dispozici */
+  if (S.mode === 'portal') {
+    const have = new Set(Object.values(S.d.results || {}).filter((r) => r && r.pid === pid).map((r) => r.sessionId));
+    for (const row of (((S.d.pub || {})._info || {}).lev || [])) { const [date, sid, name, kg, reps] = row || []; if (!sid || have.has(sid) || !num(kg)) continue; add({ date: date || '', at: 0, ex: name, kg: num(kg), reps: num(reps) || 1, rm: e1rm(kg, num(reps) || 1), src: 'trénink' }); }
+  }
+  /* vlastní tréninky z hráčské aplikace (Moje odcvičené) */
+  const pxs = S.mode === 'portal' ? [typeof myPx === 'function' && myPx()].filter(Boolean) : Object.values(S.d.px || {}).filter((x) => x && x.ok && x.pid === pid);
+  for (const x of pxs) for (const w of Object.values((x.in && x.in.f) || {})) {
+    if (!w || !w.done || w.deleted) continue;
+    for (const ex of w.exs || []) for (const st of ex.sets || []) { if (!st || st.done === false || !num(st.kg)) continue; add({ date: w.date || '', at: w.at || 0, ex: ex.name, kg: num(st.kg), reps: num(st.reps) || 1, rm: e1rmLog(st), src: 'vlastní trénink' }); }
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at);
 }
+/* aktuální maximálka: každá série ji může zvednout, snížit ji umí jen ruční zápis téhož cviku (okno SB_WIN dní = jedno měření) */
 function curMax(pid, body) {
   const ev = meEvents(pid).filter((x) => x.body === body); if (!ev.length) return null;
-  const last = ev[ev.length - 1].date;
-  const win = last ? ev.filter((x) => x.date >= addDays(last, -SB_WIN)) : ev.slice(-1);
-  const top = win.reduce((a, b) => (b.rm > a.rm ? b : a));
+  let cur = null, anchor = null;
+  for (const e of ev) {
+    const same = cur && String(cur.ex || '').trim().toLowerCase() === String(e.ex || '').trim().toLowerCase();
+    if (e.manual && same && !(anchor != null && e.date && e.date <= addDays(anchor, SB_WIN))) { cur = e; anchor = e.date || null; }
+    else if (!cur || e.rm > cur.rm + 0.01) { cur = e; if (e.manual) anchor = e.date || null; }
+  }
   const best = ev.reduce((a, b) => (b.rm > a.rm ? b : a));
-  return { ...top, best, lastDate: last };
+  return { ...cur, best, lastDate: ev[ev.length - 1].date };
 }
 /* relativní síla teď všude = AKTUÁLNÍ maximálka / BW */
 function relStrength(pid, body) {
@@ -102,7 +134,7 @@ function sbBlockers(pid, exName) {
 }
 function lastMaxHit(pid, body) {
   /* „trefené maxko“ = ruční zápis maximálky nebo ME série na 90 % a víc (bez % se bere jako maxko) */
-  const ev = meEvents(pid).filter((x) => x.body === body && (x.src === 'ruční zápis' || x.pct == null || x.pct >= 90));
+  const ev = meEvents(pid).filter((x) => x.body === body && (x.manual || (x.me && (x.pct == null || x.pct >= 90))));
   return ev.length ? ev[ev.length - 1].date : null;
 }
 
@@ -118,7 +150,7 @@ function ExSbExtras({ e, players, onChange }) {
     for (const p of ps) { const bl = sbBlockers(p.id, e.name); if (bl.length) { g.block.push([p, bl.join(', ')]); continue; } g[sbPlan(p.id, body).mode].push([p, sbPlan(p.id, body)]); }
     const nm = (p) => surnameOf(p.name);
     rows = html`<div class="sbx">
-      <p class="small"><b>${m === 'me' ? 'Záznam → maximálka' : 'Záznam → rychlost (m/s)'}</b><span class="muted"> · ${m === 'me' ? 'aktuální maximálka se přepíše podle tohoto tréninku' : 'do maximálky se NEpočítá'}</span></p>
+      <p class="small"><b>${m === 'me' ? 'Záznam → maximálka' : 'Záznam → rychlost (m/s)'}</b><span class="muted"> · ${m === 'me' ? 'vyšší série přepíše aktuální maximálku (platí pro každou sérii compound cviku)' : 'do maximálky se NEpočítá'}</span></p>
       ${g.maintain.length > 0 && html`<div class="sbx-r"><${Pill} tone="ok">Bod B · udržovat<//><span class="small">${m === 'me' ? 'maxko 1× za 28 dní (90–97 %), jinak 70–80 %' : 'naplno 1× za 28 dní, jinak 6×3 lehčí úsilí · hypertrofie'}</span><span class="small muted">${g.maintain.map(([p, pl]) => nm(p) + (m === 'me' ? (pl.due ? ' (dnes maxko)' : '') : (pl.sdue ? ' (dnes naplno)' : ''))).join(', ')}</span></div>`}
       ${g.push.length > 0 && html`<div class="sbx-r"><${Pill} tone="warn">Tlačit<//><span class="small">${m === 'me' ? 'nové maxko 1× za 28 dní, jinak 80–90 %' : 'lepší rychlost · naplno 1× za 28 dní'}</span><span class="small muted">${g.push.map(([p, pl]) => nm(p) + (m === 'me' ? (pl.due ? ' (dnes maxko)' : '') : (pl.sdue ? ' (dnes naplno)' : ''))).join(', ')}</span></div>`}
       ${g.block.length > 0 && html`<div class="sbx-r"><${Pill} tone="bad">Nedávat<//><span class="small">zranění / bolest v zapojené oblasti</span><span class="small muted">${g.block.map(([p, why]) => `${nm(p)} (${why})`).join(', ')}</span></div>`}
@@ -195,7 +227,7 @@ function PlayerTests({ id, p }) {
   const es = testEntries(id).filter((e) => ['strength', 'de'].includes(e.mode) || e.testId === 'bw');
   const bw = playerBW(id);
   return html`<div class="stack">
-    <div class="row between wrap gap-s"><span class="muted small">Tělesná hmotnost: <b>${bw ? fmtNum(bw, 1) + ' kg' : 'nevyplněno'}</b> · maximálka se počítá z posledního měření, ne z nejlepšího v historii</span>
+    <div class="row between wrap gap-s"><span class="muted small">Tělesná hmotnost: <b>${bw ? fmtNum(bw, 1) + ' kg' : 'nevyplněno'}</b> · maximálka se propisuje sama z každé série compound cviku; snížit ji jde jen ručním zápisem stejného cviku</span>
       <div class="row gap-s wrap">
         <${Btn} kind="primary" icon="plus" onClick=${() => setForm({ id: uid(), date: today(), mode: 'strength', body: 'lower', exercise: STRENGTH_LIFTS.lower[0], loadKg: '', reps: 1, bodyWeightKg: bw || '' })}>Maximálka<//>
         <${Btn} icon="plus" onClick=${() => setForm({ id: uid(), date: today(), mode: 'de', body: 'lower', exercise: STRENGTH_LIFTS.lower[0], loadKg: '', speedMps: '' })}>Rychlost<//>

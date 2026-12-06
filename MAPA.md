@@ -234,9 +234,9 @@ ILLNESSES:8 illList:9 activeIllness:10 illDays:11 syncIllAvail:14 saveIllness:22
 53 · JEN TO, CO OPRAVDU MĚŘÍME
 pxIllWrite:15 OwnIllnessCard:22 syncPxIllness:44
 
-## `js/app/54-maxko-de-bulharska.js` (269 ř.)
+## `js/app/54-maxko-de-bulharska.js` (301 ř.)
 54 · AKTUÁLNÍ MAXIMÁLKA A RYCHLOST, ME / DE, DOPORUČENÍ PODLE BODU B,
-SB_WIN:11 SB_SPEED_WEEKS:12 BULG_GAP:13 BULG_DAY:14 sbBody:16 sbEx:17 meEvents:20 curMax:39 relStrength:48 deEvents:55 curSpeed:70 bodbSpeed:85 sbBlockers:95 lastMaxHit:103 ExSbExtras:110 surnameOf:137 hm:140 toH:141 sessionsFor:142 bulgProtocol:146 bulgTimes:156 bulgSets:165 BULG_DONE_KEY:166 useBulgDone:167 SbPlanCard:174 _PlayerBodB:187 PlayerBodB:188 PlayerTests:193 PDF_DAYS:224 pdfStats:225 PdfCondition:240
+SB_WIN:15 SB_SPEED_WEEKS:16 BULG_GAP:17 BULG_DAY:18 sbBody:20 sbEx:21 SB_SKIP:25 SB_ISO:26 SB_COMP:27 isCompoundLift:28 meEvents:34 curMax:68 relStrength:80 deEvents:87 curSpeed:102 bodbSpeed:117 sbBlockers:127 lastMaxHit:135 ExSbExtras:142 surnameOf:169 hm:172 toH:173 sessionsFor:174 bulgProtocol:178 bulgTimes:188 bulgSets:197 BULG_DONE_KEY:198 useBulgDone:199 SbPlanCard:206 _PlayerBodB:219 PlayerBodB:220 PlayerTests:225 PDF_DAYS:256 pdfStats:257 PdfCondition:272
 
 ## `js/app/55-cyklus-kalendar-karta-trenera.js` (142 ř.)
 55 · 28DENNÍ CYKLUS MAXKA A RYCHLOSTI, KALENDÁŘ HRÁČE (+ bulharská metoda),
