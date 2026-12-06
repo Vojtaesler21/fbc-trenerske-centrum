@@ -2,6 +2,10 @@
 
 Uživatel píše česky, odpovídej česky a stručně. Chce šetřit tokeny: **nečti celé soubory, hledej v `MAPA.md`** (`grep -n jméno MAPA.md`), pak čti jen konkrétní řádky (Read s offset/limit, nebo `sed -n`). Soubory v `js/app` mají dlouhé řádky — při grepu používej `cut -c1-250`.
 
+## Graphify (mapa kódu, šetří tokeny)
+- Nainstalovaný v `C:\Users\PC\.local\bin` (přidej do PATH). `graphify update .` obnoví graf (bez LLM, pár sekund; po větších změnách). Pak `graphify explain "jmenoFunkce"` = kde je, co volá a kdo ji volá; `graphify path "A" "B"`; `graphify query "otázka"`. Výstup `graphify-out/` se necommituje.
+- Pozor: graf nevidí přepisy `X = function` v pozdějších souborech ani volání mezi soubory přes globální jména → u funkcí ověř i `grep -n "X = function" js/app/*.js`.
+
 ## Aplikace
 - Preact + htm, **bez build kroku**. Klasické skripty `js/app/01…47-*.js` načítané v `index.html` sdílí globální jména (žádné moduly). Pozdější soubor může přepsat dřívější `function X` přes `X = function`. Nikdy nedeklaruj stejné top-level `const` ve dvou souborech.
 - `js/backend.js`: `window.claude` nad Supabase (tabulka `docs`: path `kolekce/id`, data jsonb; `doc_patch`; Realtime). `window.fbcSupabase` = klient.
