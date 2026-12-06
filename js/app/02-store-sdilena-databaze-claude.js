@@ -416,11 +416,22 @@ function myRoles() {
 }
 const canManage = () => S.me.isOwner || S.mode === 'local' || myRoles().some((k) => !!roleDef(k).manage) || !!(myStaff() && myStaff().admin);
 const canMed = () => S.me.isOwner || S.mode === 'local' || myRoles().some((k) => !!(roles()[k] && roles()[k].med));
+/* fyzio a silově-kondiční trenér (bez trenérské role) vidí jen Dorost a Starší žáky
+   + z ostatních kategorií hráče se zraněním nebo nahlášenou bolestí (posledních 7 dní) */
+const MED_CATS = ['dor', 'sz'];
+const medOnly = () => S.mode !== 'local' && !canManage() && myRoles().length > 0 && myRoles().every((k) => k === 'sc' || k === 'physio');
 function myCats() {
   if (canManage()) return categories().map((c) => c.id);
   const st = myStaff();
-  return st && st.categories && st.categories.length ? st.categories : categories().map((c) => c.id);
+  if (st && st.categories && st.categories.length) return st.categories;
+  if (medOnly()) return categories().map((c) => c.id).filter((id) => MED_CATS.includes(id));
+  return categories().map((c) => c.id);
 }
+function painRecent(pid, days = 7) {
+  for (let i = 0; i < days; i++) { const w = wellnessFor(pid, addDays(today(), -i)); if (w && w.pain && w.pain.areas && w.pain.areas.length) return true; }
+  return false;
+}
+const medExtra = (p) => S.ui.cat === 'all' && medOnly() && !myCats().includes(p.cat) && (activeInjuries(p.id).length > 0 || painRecent(p.id));
 const scopeCats = () => (S.ui.cat === 'all' ? myCats() : [S.ui.cat]);
 const inScope = (cat) => !cat || scopeCats().includes(cat);
 
@@ -428,7 +439,7 @@ const playersList = (cat, includeInactive) => Object.entries(S.d.players)
   .map(([id, p]) => ({ ...p, id }))
   .filter((p) => (includeInactive || p.active !== false) && (!cat || p.cat === cat))
   .sort((a, b) => czSort(a.name, b.name));
-const playersInScope = () => playersList().filter((p) => scopeCats().includes(p.cat));
+const playersInScope = () => playersList().filter((p) => scopeCats().includes(p.cat) || medExtra(p));
 const playerName = (id) => (S.d.players[id] && S.d.players[id].name) || (S.d.pub._roster && (S.d.pub._roster.players || []).find((p) => p.id === id) || {}).name || 'Neznámý hráč';
 function sessionPlayers(s) {
   if (s.playerIds && s.playerIds.length) return s.playerIds.map((id) => ({ ...(S.d.players[id] || { name: playerName(id) }), id })).filter((p) => p.name);

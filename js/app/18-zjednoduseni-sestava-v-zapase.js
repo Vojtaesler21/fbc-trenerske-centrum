@@ -47,7 +47,7 @@ function SearchModal({ onClose, initial }) {
   const n = q.trim().toLowerCase();
   const hit = (txt) => n.length >= 2 && (txt || '').toLowerCase().includes(n);
   const groups = n.length < 2 ? [] : [
-    ['Hráči', playersList(null).filter((p) => hit(p.name) && inScope(p.cat)).slice(0, 8).map((p) => [p.name, catById(p.cat).name, () => go('h-' + p.id)])],
+    ['Hráči', playersList(null).filter((p) => hit(p.name) && (inScope(p.cat) || medExtra(p))).slice(0, 8).map((p) => [p.name, catById(p.cat).name, () => go('h-' + p.id)])],
     ['Tréninky', sessionsList().filter((s) => inScope(s.cat) && hit(`${s.title} ${s.focus}`)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 8).map((s) => [sessionTitle(s), `${s.date ? fmtShort(s.date) : 'bez data'} · ${catById(s.cat).short}`, () => go('t-' + s.id)])],
     ['Cvičení', Object.entries(S.d.drills).filter(([, d]) => hit(`${d.title} ${d.focus} ${d.folder}`)).slice(0, 8).map(([, d]) => [d.title || 'Bez názvu', d.folder || '', () => go('knihovna-cviceni')])],
     ['Taktika', Object.entries(S.d.tactics).filter(([, t]) => hit(`${t.title} ${t.principles}`)).slice(0, 6).map(([, t]) => [t.title || 'Bez názvu', (TACTIC_CATS[t.category] || {}).label || '', () => go('taktika')])],
