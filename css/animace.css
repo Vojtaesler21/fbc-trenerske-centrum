@@ -456,3 +456,5 @@ p, li { line-height: 1.45; }
 .empty > .btn, .empty > div:last-child:not(.empty-ic) { margin-left: 40px; }
 /* Přehled na telefonu: žebříček týdne je v Můj trénink, tady jen rekordy */
 @media (max-width: 760px) { .dash-rec .wb { display: none; } .dash-rec > .card { border: 0; padding: 0; background: none; } }
+.body-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 420px) { .body-f { grid-template-columns: 1fr 1fr; } .body-f > :first-child { grid-column: 1 / -1; } }

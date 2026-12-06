@@ -75,14 +75,49 @@ function PlayerCalendar({ pid }) {
 }
 
 /* ---------- karta trenéra: jen maximálky, diagnostika, zdraví ---------- */
+/* váha a výška: zápis + historie (stejná data jako u hráče: tests.entries mode growth + players.weight/height) */
+function BodyEntry({ pid }) {
+  const p = S.d.players[pid] || {};
+  const [f, setF] = useState({ date: today(), w: '', h: '' });
+  const es = ((S.d.tests[pid] && S.d.tests[pid].entries) || []).filter((e) => num(e.weightKg) || num(e.bodyWeightKg) || num(e.heightCm)).sort((a, b) => b.date.localeCompare(a.date));
+  const save = () => {
+    const w = num(f.w), h = num(f.h); if (!w && !h) { toast('Doplň váhu nebo výšku.', 'warn'); return; }
+    saveTestEntry(pid, { id: uid(), date: f.date, mode: 'growth', ...(h ? { heightCm: h } : {}), ...(w ? { weightKg: w, bodyWeightKg: w } : {}), uid: S.me.id });
+    patch('players', pid, { ...(h ? { height: h } : {}), ...(w ? { weight: w } : {}) });
+    setF({ date: today(), w: '', h: '' }); toast('Uloženo');
+  };
+  return html`<div class="stack">
+    <${Card} title="Zapsat měření" eyebrow=${`Teď: ${p.weight ? fmtNum(p.weight, 1) + ' kg' : '— kg'} · ${p.height ? fmtNum(p.height, 0) + ' cm' : '— cm'}`}>
+      <div class="body-f">
+        <${Field} label="Datum"><input type="date" class="inp" value=${f.date} max=${today()} onInput=${(e) => { const v = e.target.value; setF((o) => ({ ...o, date: v })); }} /><//>
+        <${Field} label="Váha · kg"><input class="inp" inputMode="decimal" value=${f.w} onInput=${(e) => { const v = e.target.value; setF((o) => ({ ...o, w: v })); }} /><//>
+        <${Field} label="Výška · cm"><input class="inp" inputMode="decimal" value=${f.h} onInput=${(e) => { const v = e.target.value; setF((o) => ({ ...o, h: v })); }} /><//>
+      </div>
+      <${Btn} kind="primary" icon="check" onClick=${save}>Uložit<//>
+    <//>
+    ${es.length > 0 && html`<${Card} title="Historie">
+      <div class="list">${es.slice(0, 20).map((e) => html`<div class="list-row"><span class="tnum muted">${fmtShort(e.date)}</span><span class="grow tnum">${num(e.bodyWeightKg || e.weightKg) ? html`<b>${fmtNum(num(e.bodyWeightKg || e.weightKg), 1)} kg</b>` : ''}${num(e.heightCm) ? ` · ${fmtNum(num(e.heightCm), 0)} cm` : ''}</span></div>`)}</div>
+    <//>`}
+  </div>`;
+}
+/* odtrénované tréninky (vlastní i týmové, kde je zapsaný) */
+function OwnSessions({ pid }) {
+  const ss = sessionsFor(pid).filter((s) => s.date && s.date <= today()).sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).slice(0, 40);
+  if (!ss.length) return html`<${Empty} icon="cal" title="Zatím žádné tréninky">Začni v Můj trénink.<//>`;
+  return html`<div class="slist">${ss.map((s) => { const r = S.d.results[`${s.id}_${pid}`]; const rpe = s.rpe && s.rpe[pid] && s.rpe[pid].rpe; return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
+    <span class="srow-d"><b>${relDay(s.date)}</b><span>${s.start || ''}</span></span><${TypeTag} type=${s.type} small />
+    <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${r && r.status === 'done' ? 'hotovo' : ''}${rpe ? ' · RPE ' + rpe : ''}</span></span></button>`; })}</div>`;
+}
 function CoachOwnCard({ pid }) {
-  const [sub, setSub] = useState(pref.get('mycard', 'max'));
+  const [sub, setSub] = useState(pref.get('mycard', 'telo'));
   const [c, save] = useCard(pid);
   const set = (v) => { pref.set('mycard', v); setSub(v); };
   if (!S.d.players[pid]) return html`<${Empty} icon="users" title="Karta se zakládá…" />`;
   return html`<div class="stack">
     <${PlayerBodB} pid=${pid} />
-    <${Seg} value=${sub} onChange=${set} options=${[['max', 'Maximálky'], ['diag', 'Diagnostika'], ['zdravi', 'Zranění a nemoc'], ['cal', 'Kalendář']]} />
+    <${Seg} value=${sub} onChange=${set} options=${[['telo', 'Váha a výška'], ['max', 'Maximálky'], ['trenink', 'Tréninky'], ['diag', 'Diagnostika'], ['zdravi', 'Zranění a nemoc'], ['cal', 'Kalendář']]} />
+    ${sub === 'telo' && html`<${BodyEntry} pid=${pid} />`}
+    ${sub === 'trenink' && html`<${OwnSessions} pid=${pid} />`}
     ${sub === 'max' && html`<${PlayerTests} id=${pid} p=${S.d.players[pid]} />`}
     ${sub === 'diag' && html`<div class="stack">${typeof Reassessment === 'function' && html`<${Reassessment} pid=${pid} />`}<${MovementScreen} c=${c} save=${save} /></div>`}
     ${sub === 'zdravi' && html`<${PlayerPhysio} id=${pid} p=${S.d.players[pid]} />`}
