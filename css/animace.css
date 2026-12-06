@@ -458,3 +458,15 @@ p, li { line-height: 1.45; }
 @media (max-width: 760px) { .dash-rec .wb { display: none; } .dash-rec > .card { border: 0; padding: 0; background: none; } }
 .body-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 420px) { .body-f { grid-template-columns: 1fr 1fr; } .body-f > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .wday, .wday.is-empty { display: flex !important; flex-direction: row !important; align-items: center; }
+  .wday.is-empty .wday-h { display: flex !important; }
+  .wday-h { padding-left: 14px !important; width: 64px !important; min-width: 64px; }
+  .wday-b, .wday.is-empty .wday-b { flex: 1; min-width: 0; padding: 6px 4px !important; }
+  .wday-empty { text-align: left; }
+  .wday { position: relative; }
+  .wday-add, .wday.is-empty .wday-add { position: absolute !important; right: 6px; top: 50%; transform: translateY(-50%); margin: 0 !important; }
+  .wday-b, .wday.is-empty .wday-b, .wday:not(.is-empty) .wday-b { padding-right: 40px !important; }
+  .wday-b .ogym { width: 100%; }
+}
+@media (max-width: 760px) { .wday-b { align-items: stretch; } .wday-empty { align-self: flex-start; } }

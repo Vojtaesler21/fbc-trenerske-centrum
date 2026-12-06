@@ -47,6 +47,8 @@ revoke all on function public.gym_reserve(date, text, text) from public, anon;
 revoke all on function public.gym_cancel(date, text, uuid) from public, anon;
 grant execute on function public.gym_reserve(date, text, text) to authenticated;
 grant execute on function public.gym_cancel(date, text, uuid) to authenticated;
+-- čtení rezervací (kdo má kterou hodinu) — řádky omezuje pravidlo „gym_res: read“ jen na členy týmu
+grant select on public.gym_res to authenticated;
 
 -- živé obnovování obsazenosti
 do $$ begin
