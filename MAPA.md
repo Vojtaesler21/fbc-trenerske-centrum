@@ -54,9 +54,9 @@ ReadinessBoard:5 LoadTable:30 LoadForm:65 AttendanceTable:81 TeamTests:91 BulkTe
 08 · KNIHOVNA — zásobník cvičení, gym cviky, materiály
 LibraryView:5 GymLibrary:15 MAT_FOLDERS:63 Materials:64
 
-## `js/app/09-rozvoj-obdobi-hraci-den.js` (144 ř.)
+## `js/app/09-rozvoj-obdobi-hraci-den.js` (217 ř.)
 09 · ROZVOJ (období), HRACÍ DEN (sestavy), ŠATNA, KARTY TRENÉRŮ
-EVAL_SCALE:5 PeriodsView:8 PeriodEditor:24 LINE_SLOTS:56 LineupsView:57 LineupEditor:68 CoachCardsView:113 CoachList:137
+EVAL_SCALE:5 PeriodsView:8 PeriodEditor:24 LINE_SLOTS:56 LineupsView:57 LineupEditor:68 COACH_SPEC:114 COACH_FIELDS:115 coachCard:119 filledVal:120 coachCardFill:121 saveMyCard:122 CoachInfoForm:130 CoachCardView:152 CoachCardNudge:164 CoachCardsView:172 PrivateCoachNotes:187 CoachList:210
 
 ## `js/app/10-zapis-hrace-hracska-aplikace.js` (34 ř.)
 10 · ZÁPIS HRÁČE (hráčská aplikace) — wellness, gym, RPE
@@ -70,9 +70,9 @@ PortalApp:5
 12 · NASTAVENÍ — tým a role, klub, oznámení, import/export
 SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 StaffAdmin:54 MyProfile:69 ClubSettings:80 DataTools:113 rb:152 buildImport:157
 
-## `js/app/13-prehled-aplikacni-ram-navigace.js` (146 ř.)
+## `js/app/13-prehled-aplikacni-ram-navigace.js` (147 ř.)
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
-go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:49 SyncBadge:51 Onboarding:61 App:90
+go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:50 SyncBadge:52 Onboarding:62 App:91
 
 ## `js/app/14-silove-kondicni-priprava-hub.js` (190 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
@@ -210,7 +210,7 @@ DB_MUS:8 DB_EX:10
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
 PUSH_TYPES:7 pushSb:12 pushOk:13 pushIOS:14 pushStandalone:15 pushKeyBytes:16 pushB64:17 pushReg:19 pushSub:23 pushRpc:24 pushPublicKey:25 pushSave:33 pushDefaults:37 pushEnable:39 pushDisable:52 pushRefresh:59 pushGo:75 usePushGo:101 usePushState:111 PushCard:125
 
-## `js/app/48-prehled-zapasy-liga.js` (113 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (114 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
 LIGA_DEMO:9 ligaData:17 LeagueTable:19 statsData:34 shortName:42 PlayerStats:43 MatchBanner:63 Dashboard:79
 
@@ -238,9 +238,9 @@ pxIllWrite:15 OwnIllnessCard:22 syncPxIllness:44
 54 · AKTUÁLNÍ MAXIMÁLKA A RYCHLOST, ME / DE, DOPORUČENÍ PODLE BODU B,
 SB_WIN:11 SB_SPEED_WEEKS:12 BULG_GAP:13 BULG_DAY:14 sbBody:16 sbEx:17 meEvents:20 curMax:39 relStrength:48 deEvents:55 curSpeed:70 bodbSpeed:85 sbBlockers:95 lastMaxHit:103 ExSbExtras:110 surnameOf:137 hm:140 toH:141 sessionsFor:142 bulgProtocol:146 bulgTimes:156 bulgSets:165 BULG_DONE_KEY:166 useBulgDone:167 SbPlanCard:174 _PlayerBodB:187 PlayerBodB:188 PlayerTests:193 PDF_DAYS:224 pdfStats:225 PdfCondition:240
 
-## `js/app/55-cyklus-kalendar-karta-trenera.js` (145 ř.)
+## `js/app/55-cyklus-kalendar-karta-trenera.js` (142 ř.)
 55 · 28DENNÍ CYKLUS MAXKA A RYCHLOSTI, KALENDÁŘ HRÁČE (+ bulharská metoda),
-CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 sbPlan:30 MaxCycleHint:46 BulgWeek:56 PlayerCalendar:66 BodyEntry:79 OwnSessions:104 CoachOwnCard:111 _MyTrainingView:127 MyTrainingView:128
+CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 sbPlan:30 MaxCycleHint:46 BulgWeek:56 PlayerCalendar:66 BodyEntry:79 OwnSessions:104 CoachOwnCard:111 MyCardPage:128
 
 ## `js/app/56-individualni-trenink.js` (51 ř.)
 56 · INDIVIDUÁLNÍ TRÉNINKY V KALENDÁŘI
@@ -280,8 +280,8 @@ push_rpe_reminder:5
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (492 ř.)
-posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):349 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:474
+## `css/animace.css` (499 ř.)
+posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472
 
 ## `css/app.css` (1252 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:433 · roster / player:500 · monitoring:540 · physio:567 · periods / lineups / room:595 · kiosk:637 · portal:708 · boot / onboarding:722

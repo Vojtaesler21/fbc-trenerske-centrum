@@ -6,10 +6,10 @@ function go(route) { if (location.hash.slice(1) === route) { window.dispatchEven
 
 
 const NAV_GROUPS = [
-  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play']]],
+  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play'], ['moje-karta', 'Moje karta', 'tablet']]],
   ['Florbal', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Florbalová cvičení', 'book']]],
   ['Silově kondiční příprava', [['kondice', 'Kondice a fyzio', 'dumbbell'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
-  ['Tým', [['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
+  ['Tým', [['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
 ];
 const NAV = NAV_GROUPS.flatMap(([, items]) => items);
 const MOBILE_NAV = ['prehled', 'kalendar', 'kondice', 'soupiska'];
@@ -42,6 +42,7 @@ function routeView(r) {
     case 'satna': return html`<${ChatView} />`;
     case 'chat': return html`<${ChatView} />`;
     case 'karty': return html`<${CoachCardsView} />`;
+    case 'moje-karta': return html`<${MyCardPage} />`;
     case 'nastaveni': return html`<${SettingsView} />`;
     default: return html`<${Dashboard} />`;
   }

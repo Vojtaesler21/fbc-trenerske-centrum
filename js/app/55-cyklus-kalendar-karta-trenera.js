@@ -109,32 +109,29 @@ function OwnSessions({ pid }) {
     <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${r && r.status === 'done' ? 'hotovo' : ''}${rpe ? ' · RPE ' + rpe : ''}</span></span></button>`; })}</div>`;
 }
 function CoachOwnCard({ pid }) {
-  const [sub, setSub] = useState(pref.get('mycard', 'telo'));
+  const [sub, setSub] = useState(pref.get('mycard', 'udaje'));
   const [c, save] = useCard(pid);
   const set = (v) => { pref.set('mycard', v); setSub(v); };
   if (!S.d.players[pid]) return html`<${Empty} icon="users" title="Karta se zakládá…" />`;
   return html`<div class="stack">
-    <${PlayerBodB} pid=${pid} />
-    <${Seg} value=${sub} onChange=${set} options=${[['telo', 'Váha a výška'], ['max', 'Maximálky'], ['trenink', 'Tréninky'], ['diag', 'Diagnostika'], ['zdravi', 'Zranění a nemoc'], ['cal', 'Kalendář']]} />
+    <${Seg} value=${sub} onChange=${set} options=${[['udaje', 'Údaje'], ['telo', 'Váha a výška'], ['max', 'Maximálky'], ['trenink', 'Tréninky'], ['diag', 'Diagnostika'], ['zdravi', 'Zranění a nemoc'], ['cal', 'Kalendář']]} />
+    ${sub === 'udaje' && html`<${CoachInfoForm} />`}
     ${sub === 'telo' && html`<${BodyEntry} pid=${pid} />`}
     ${sub === 'trenink' && html`<${OwnSessions} pid=${pid} />`}
-    ${sub === 'max' && html`<${PlayerTests} id=${pid} p=${S.d.players[pid]} />`}
+    ${sub === 'max' && html`<div class="stack"><${PlayerBodB} pid=${pid} /><${PlayerTests} id=${pid} p=${S.d.players[pid]} /></div>`}
     ${sub === 'diag' && html`<div class="stack">${typeof Reassessment === 'function' && html`<${Reassessment} pid=${pid} />`}<${MovementScreen} c=${c} save=${save} /></div>`}
     ${sub === 'zdravi' && html`<${PlayerPhysio} id=${pid} p=${S.d.players[pid]} />`}
     ${sub === 'cal' && html`<${PlayerCalendar} pid=${pid} />`}
   </div>`;
 }
-const _MyTrainingView = MyTrainingView;
-MyTrainingView = function () {
-  const [tab, setTab] = useState(pref.get('mytab', 'trenink'));
-  const set = (v) => { pref.set('mytab', v); setTab(v); };
-  const sw = html`<div class="mt-sw"><${Seg} value=${tab} onChange=${set} options=${[['trenink', 'Můj trénink'], ['karta', 'Moje karta']]} /></div>`;
-  if (tab === 'trenink') return html`<div>${sw}<${_MyTrainingView} /></div>`;
-  return html`<div>${sw}<div class="page">
-    <${PageHead} eyebrow="Pro trenéry" title="Moje karta" sub="Tvoje maximálky, rychlost, diagnostika a zdraví. Nic víc." />
+/* Moje karta (menu): údaje pro ostatní trenéry + vlastní váha, maximálky, diagnostika, zdraví */
+function MyCardPage() {
+  return html`<div class="page">
+    <${PageHead} eyebrow="Karta trenéra" title="Moje karta" sub="Tvoje údaje pro ostatní trenéry, váha, maximálky, diagnostika a zdraví."
+      actions=${html`<${Btn} icon="users" onClick=${() => go('karty')}>Všichni trenéři<//>`} />
     <${CoachOwnCard} pid=${selfPidOf()} />
-  </div></div>`;
-};
+  </div>`;
+}
 
 if (typeof notify === 'function') notify();
 

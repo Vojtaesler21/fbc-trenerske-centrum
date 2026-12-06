@@ -343,8 +343,6 @@
 .bulg-w { display: flex; flex-direction: column; gap: 10px; }
 .bulg-day { display: flex; flex-direction: column; gap: 6px; }
 .bulg-day.is-today .bulg-dl { color: var(--accent, #e3122f); }
-.mt-sw { padding: 14px 20px 0; max-width: 1200px; margin: 0 auto; }
-@media (max-width: 760px) { .mt-sw { padding: 10px 14px 0; } }
 
 /* ---- přechody: obsah záložek, karty, okna, dlaždice (telefon i PC) ---- */
 @keyframes fbcIn { from { opacity: 0; transform: translateY(8px); } }
@@ -489,3 +487,12 @@ p, li { line-height: 1.45; }
 }
 /* telefon: menu „⋯ Více“ v detailu tréninku se otevírá doprava, ne mimo obrazovku */
 @media (max-width: 600px) { .sess-foot .more-b { left: 0; right: auto; } }
+/* karta trenéra */
+.cc-row { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--line); }
+.cc-row > div { white-space: pre-wrap; }
+.cc-priv { padding: 0; }
+.cc-priv-s { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; gap: 2px; }
+.cc-priv-s::-webkit-details-marker { display: none; }
+.cc-priv-b { padding: 0 16px 16px; }
+.cc-nudge { align-items: center; }
+@media (max-width: 600px) { .cc-nudge { flex-wrap: wrap; } .cc-nudge > .grow { flex-basis: calc(100% - 40px); } }

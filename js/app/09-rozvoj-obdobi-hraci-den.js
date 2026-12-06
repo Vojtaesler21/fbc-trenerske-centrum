@@ -110,20 +110,93 @@ function LineupEditor({ id }) {
 /* ---------- trenérská šatna ---------- */
 
 /* ---------- karty trenérů (soukromé, data/users/<id>) ---------- */
+/* ---------- KARTA TRENÉRA — údaje, které si každý trenér vyplní sám (staff/<uid>.card); vidí je všichni trenéři ---------- */
+const COACH_SPEC = ['Florbal', 'Brankáři', 'Kondice', 'Fyzio', 'Taktika', 'Mládež', 'Video'];
+const COACH_FIELDS = [
+  ['phone', 'Telefon'], ['licence', 'Trenérská licence'], ['licenceTo', 'Licence platí do'], ['since', 'Trénuje od'],
+  ['spec', 'Zaměření'], ['education', 'Kurzy a vzdělání'], ['about', 'O mně'], ['goals', 'Cíle na sezonu'],
+];
+const coachCard = (id) => ((S.d.staff[id] || {}).card) || {};
+const filledVal = (v) => (Array.isArray(v) ? v.length > 0 : !!String(v || '').trim());
+function coachCardFill(id) { const c = coachCard(id); return Math.round((COACH_FIELDS.filter(([k]) => filledVal(c[k])).length / COACH_FIELDS.length) * 100); }
+function saveMyCard(f) {
+  if (!S.me.id) return;
+  const st = myStaff();
+  const card = { ...((st && st.card) || {}), ...f, updatedAt: Date.now() };
+  if (st && st.role) patch('staff', S.me.id, { card });
+  else put('staff', S.me.id, { role: S.me.isOwner ? 'head' : 'pending', displayName: S.me.name || '', joinedAt: Date.now(), card });
+}
+/* formulář: vyplňuje trenér sám za sebe (Moje karta → Údaje) */
+function CoachInfoForm() {
+  const st = myStaff() || {}; const c = st.card || {}; const fill = coachCardFill(S.me.id);
+  const spec = c.spec || [];
+  const setName = (v) => { if (st.role) patch('staff', S.me.id, { displayName: v }); else put('staff', S.me.id, { role: S.me.isOwner ? 'head' : 'pending', displayName: v, joinedAt: Date.now() }); };
+  return html`<${Card} title="Moje údaje" eyebrow=${`Uvidí je ostatní trenéři v Tým → Trenéři · vyplněno ${fill} %`}>
+    <${Meter} value=${fill} max=${100} tone=${fill >= 75 ? 'ok' : fill >= 40 ? 'warn' : 'bad'} />
+    <div class="form-grid">
+      <${Field} label="Jméno v klubu"><${TF} value=${st.displayName || S.me.name} onCommit=${setName} /><//>
+      <${Field} label="Telefon"><${TF} type="tel" inputMode="tel" value=${c.phone || ''} placeholder="777 123 456" onCommit=${(v) => saveMyCard({ phone: v.trim() })} /><//>
+      <${Field} label="Trenérská licence" hint="Např. C licence ČFbU"><${TF} value=${c.licence || ''} onCommit=${(v) => saveMyCard({ licence: v.trim() })} /><//>
+      <${Field} label="Licence platí do"><input type="date" class="inp" value=${c.licenceTo || ''} onChange=${(e) => saveMyCard({ licenceTo: e.target.value })} /><//>
+      <${Field} label="Trénuje od (rok)"><${TF} inputMode="numeric" value=${c.since || ''} placeholder="2018" onCommit=${(v) => saveMyCard({ since: v.trim() })} /><//>
+      <${Field} label="Kategorie" hint="Přiděluje správce v Tým a nastavení"><span class="inp inp-ro">${myCats().map((k) => catById(k).short).join(', ') || '—'}</span><//>
+      <${Field} label="Zaměření" wide><div class="chips">${COACH_SPEC.map((k) => html`<button type="button" class=${cls('chip', spec.includes(k) && 'on')} onClick=${() => saveMyCard({ spec: spec.includes(k) ? spec.filter((x) => x !== k) : [...spec, k] })}>${k}</button>`)}</div><//>
+      <${Field} label="Kurzy a vzdělání" wide><${TF} multiline value=${c.education || ''} placeholder="Školení, semináře, škola…" onCommit=${(v) => saveMyCard({ education: v })} /><//>
+      <${Field} label="O mně" wide><${TF} multiline value=${c.about || ''} placeholder="Pár vět pro ostatní trenéry" onCommit=${(v) => saveMyCard({ about: v })} /><//>
+      <${Field} label="Cíle na sezonu" wide><${TF} multiline value=${c.goals || ''} placeholder="Co chci se svým týmem a sám za sebe zlepšit" onCommit=${(v) => saveMyCard({ goals: v })} /><//>
+    </div>
+    <p class="muted small">Ukládá se samo.${c.updatedAt ? ' Naposledy upraveno ' + fmtTs(c.updatedAt) + '.' : ''}</p>
+  <//>`;
+}
+/* náhled karty trenéra (jen čtení) */
+function CoachCardView({ id }) {
+  const st = S.d.staff[id] || {}; const c = coachCard(id);
+  const row = (label, v) => (filledVal(v) ? html`<div class="cc-row"><span class="muted small">${label}</span><div>${Array.isArray(v) ? v.join(', ') : v}</div></div>` : null);
+  return html`<div class="stack">
+    <div class="row gap-s"><${Avatar} name=${staffName(id)} size=${48} /><div><b>${staffName(id)}</b><div class="muted small">${staffRoles(st).map((k) => roleDef(k).label).join(' · ')}${(st.categories || []).length ? ' · ' + st.categories.map((k) => catById(k).short).join(', ') : ''}</div></div></div>
+    ${c.phone && html`<a class="btn btn-ghost" href=${'tel:' + c.phone.replace(/\s/g, '')}>Zavolat ${c.phone}</a>`}
+    ${row('Trenérská licence', c.licence ? c.licence + (c.licenceTo ? ' · platí do ' + fmtShort(c.licenceTo) : '') : '')}
+    ${row('Trénuje od', c.since)}${row('Zaměření', c.spec)}${row('Kurzy a vzdělání', c.education)}${row('O mně', c.about)}${row('Cíle na sezonu', c.goals)}
+    ${!COACH_FIELDS.some(([k]) => filledVal(c[k])) && html`<p class="muted">Trenér kartu zatím nevyplnil.</p>`}
+  </div>`;
+}
+/* Přehled: připomínka, dokud trenér nemá kartu vyplněnou aspoň napůl */
+function CoachCardNudge() {
+  const [off, setOff] = useState(pref.get('cc-nudge-off', false));
+  if (off || !S.me.id || myRole() === 'pending') return null;
+  const f = coachCardFill(S.me.id); if (f >= 50) return null;
+  return html`<div class="alert alert-info cc-nudge"><${Icon} n="tablet" /><div class="grow"><b>Vyplň si kartu trenéra</b><div class="small">Licence, telefon, zaměření a cíle — uvidí je ostatní trenéři. Hotovo ${f} %.</div></div>
+    <${Btn} small kind="primary" onClick=${() => go('moje-karta')}>Vyplnit<//><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Skrýt" onClick=${() => { pref.set('cc-nudge-off', true); setOff(true); }}><${Icon} n="x" /></button></div>`;
+}
+/* Tým → Trenéři: karty všech trenérů klubu + soukromé poznámky */
 function CoachCardsView() {
+  const [open, setOpen] = useState(null);
+  const list = Object.entries(S.d.staff).map(([id, s]) => ({ ...s, id })).filter((s) => s.role && s.role !== 'pending').sort((a, b) => czSort(staffName(a.id), staffName(b.id)));
+  const mine = S.me.id ? coachCardFill(S.me.id) : 0;
+  return html`<div class="page">
+    <${PageHead} eyebrow="Lidé, kteří rozvíjejí klub" title="Trenéři" sub="Karty trenérů klubu. Svou si každý vyplní sám v Moje karta."
+      actions=${html`<${Btn} kind="primary" icon="edit" onClick=${() => go('moje-karta')}>Moje karta${mine < 100 ? ` · ${mine} %` : ''}<//>`} />
+    <div class="ccards">${list.map((x) => { const c = x.card || {}; const f = coachCardFill(x.id); return html`<button type="button" class="ccard" onClick=${() => setOpen(x.id)}><${Avatar} name=${staffName(x.id)} size=${40} /><div class="grow"><b>${staffName(x.id)}${x.id === S.me.id ? ' (ty)' : ''}</b>
+      <div class="muted small">${[c.licence, (x.categories || []).map((k) => catById(k).short).join(', ')].filter(Boolean).join(' · ') || staffRoles(x).map((k) => roleDef(k).label).join(' · ')}</div>
+      <div class="small">${f ? `Karta vyplněná z ${f} %` : 'Karta zatím nevyplněná'}</div></div></button>`; })}</div>
+    ${!list.length && html`<${Empty} icon="users" title="Zatím žádní trenéři" />`}
+    ${open && html`<${Modal} title="Karta trenéra" onClose=${() => setOpen(null)} footer=${open === S.me.id ? html`<${Btn} kind="primary" icon="edit" onClick=${() => { setOpen(null); go('moje-karta'); }}>Upravit moji kartu<//>` : null}><${CoachCardView} id=${open} /><//>`}
+    <${PrivateCoachNotes} />
+  </div>`;
+}
+function PrivateCoachNotes() {
   const [open, setOpen] = useState(null);
   const [name, setName] = useState('');
   const cards = Object.entries(S.mine).filter(([k]) => k.startsWith('cc_')).map(([id, c]) => ({ ...c, id })).sort((a, b) => czSort(a.name || '', b.name || ''));
   const add = () => { if (!name.trim()) return; const id = 'cc_' + uid(); putMine(id, { name: name.trim(), license: '', categoryIds: [], notes: '', goals: [], feedback: [], meetings: [] }); setName(''); setOpen(id); };
   const c = open && S.mine[open];
   const upd = (f) => putMine(open, { ...S.mine[open], ...f });
-  return html`<div class="page">
-    <${PageHead} eyebrow="Lidé, kteří rozvíjejí klub" title="Karty trenérů" sub="Zpětná vazba, společné cíle a schůzky." />
-    <div class="alert alert-info"><${Icon} n="lock" /><div>Tyto karty jsou uložené jen ve <b>vašem soukromém prostoru</b>. Nevidí je ostatní trenéři ani vlastník aplikace.</div></div>
+  return html`<details class="card cc-priv"><summary class="cc-priv-s"><div class="eyebrow">Vidíš jen ty</div><b>Moje soukromé poznámky o trenérech</b></summary><div class="stack cc-priv-b">
+    <p class="muted small">Zpětná vazba, společné cíle a schůzky. Uložené jen ve <b>vašem soukromém prostoru</b> — nevidí je ostatní trenéři ani vlastník aplikace.</p>
     <div class="row gap-s"><input class="inp grow" placeholder="Jméno trenéra" value=${name} onInput=${(e) => setName(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add()} aria-label="Jméno trenéra" /><${Btn} kind="primary" icon="plus" onClick=${add} disabled=${!name.trim()}>Přidat trenéra<//></div>
     <div class="ccards">${cards.map((x) => html`<button type="button" class="ccard" onClick=${() => setOpen(x.id)}><${Avatar} name=${x.name} size=${40} /><div><b>${x.name}</b><div class="muted small">${(x.categoryIds || []).map((k) => catById(k).short).join(', ') || 'bez kategorie'}${x.license ? ' · licence ' + x.license : ''}</div>
       <div class="small">${(x.goals || []).filter((g) => !g.done).length} otevřených cílů · ${(x.feedback || []).length} záznamů</div></div></button>`)}</div>
-    ${!cards.length && html`<${Empty} icon="users" title="Zatím bez karet" />`}
+    ${!cards.length && html`<p class="muted small">Zatím bez poznámek.</p>`}
     ${c && html`<${Modal} wide title=${c.name} onClose=${() => setOpen(null)} footer=${html`<${ConfirmBtn} onConfirm=${() => { delMine(open); setOpen(null); }}>Smazat kartu<//>`}>
       <div class="form-grid"><${Field} label="Licence"><${TF} value=${c.license} onCommit=${(v) => upd({ license: v })} /><//>
         <${Field} label="Kategorie"><div class="chips">${categories().map((k) => html`<button type="button" class=${cls('chip', (c.categoryIds || []).includes(k.id) && 'on')} onClick=${() => upd({ categoryIds: (c.categoryIds || []).includes(k.id) ? c.categoryIds.filter((x) => x !== k.id) : [...(c.categoryIds || []), k.id] })}>${k.short}</button>`)}</div><//></div>
@@ -132,7 +205,7 @@ function CoachCardsView() {
       <${CoachList} title="Schůzky" items=${c.meetings || []} onChange=${(g) => upd({ meetings: g })} placeholder="Datum a závěry schůzky" />
       <${Field} label="Poznámky" wide><${TF} multiline value=${c.notes} onCommit=${(v) => upd({ notes: v })} /><//>
     <//>`}
-  </div>`;
+  </div></details>`;
 }
 function CoachList({ title, items, onChange, checkable, placeholder }) {
   const [t, setT] = useState('');
