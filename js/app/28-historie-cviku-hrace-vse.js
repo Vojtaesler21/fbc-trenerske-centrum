@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   25 · HISTORIE CVIKŮ HRÁČE — vše, co kdy odcvičil (gym + testy)
+   28 · HISTORIE CVIKŮ HRÁČE — vše, co kdy odcvičil (gym + testy)
    ============================================================ */
 function exerciseHistory(pid) {
   const map = {};

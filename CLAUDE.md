@@ -7,7 +7,7 @@ Uživatel píše česky, odpovídej česky a stručně. Chce šetřit tokeny: **
 - Pozor: graf nevidí přepisy `X = function` v pozdějších souborech ani volání mezi soubory přes globální jména → u funkcí ověř i `grep -n "X = function" js/app/*.js`.
 
 ## Aplikace
-- Preact + htm, **bez build kroku**. Klasické skripty `js/app/01…47-*.js` načítané v `index.html` sdílí globální jména (žádné moduly). Pozdější soubor může přepsat dřívější `function X` přes `X = function`. Nikdy nedeklaruj stejné top-level `const` ve dvou souborech.
+- Preact + htm, **bez build kroku**. Klasické skripty `js/app/01…56-*.js` načítané v `index.html` sdílí globální jména (žádné moduly). Pozdější soubor smí dřívější `function X` jen **obalit** (`const _X = X; X = function (…) { … _X … }`). Když má funkce vypadat úplně jinak, uprav ji v jejím souboru — nikdy ji neprogramuj znovu v pozdějším souboru (vzniká mrtvý duplicitní kód). Nikdy nedeklaruj stejné top-level `const` ani `function` ve dvou souborech.
 - `js/backend.js`: `window.claude` nad Supabase (tabulka `docs`: path `kolekce/id`, data jsonb; `doc_patch`; Realtime). `window.fbcSupabase` = klient.
 - Store (`02`): `S.d.<kolekce>`, `put/patch/del` → fronta → cloud. `S.mode`: `cloud` (trenér) | `portal` (hráč, data v `px/<uid>`, tréninky z `pub/*`) | `local` (demo).
 - Hráčská aplikace: `30`, `41`, `23` (`hydratePortal`, `portalWrite`). Trenérská navigace: `13`. Rekordy: `45`. Katalog cviků: `16` + `43` + `46` (`EXERCISE_SEED`). Oznámení do telefonu: `47` + `sw.js` + `supabase/07-oznameni-push.sql` + `supabase/functions/push/index.ts`.

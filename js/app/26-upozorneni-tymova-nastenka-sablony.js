@@ -1,55 +1,8 @@
 "use strict";
 /* ============================================================
-   23 · UPOZORNĚNÍ, TÝMOVÁ NÁSTĚNKA, ŠABLONY, ÚLOŽIŠTĚ
+   26 · UPOZORNĚNÍ, TÝMOVÁ NÁSTĚNKA, ŠABLONY, ÚLOŽIŠTĚ
    ============================================================ */
-function AlertsCard() {
-  const t = today(); const ps = playersInScope(); const out = [];
-  const past = scSessions().filter((s) => s.date && s.date < t && s.date >= addDays(t, -7));
-  for (const s of past) {
-    const pl = sessionPlayers(s); const miss = pl.filter((p) => s.attendance && ['present', 'late'].includes(s.attendance[p.id]) && !(s.rpe && s.rpe[p.id] && s.rpe[p.id].rpe != null));
-    if (miss.length) out.push(['warn', `Chybí RPE · ${sessionTitle(s)} ${fmtShort(s.date)}`, miss.map((p) => pubName(p)).join(', '), 't-' + s.id]);
-    if (hasStrength(s)) { const c = compliance(s); if (c && c.total >= 3 && c.done / c.total < 0.5) out.push(['warn', `Nízké plnění · ${sessionTitle(s)}`, `${c.done}/${c.total} hráčů odevzdalo`, 't-' + s.id]); }
-  }
-  for (const p of ps) {
-    const ls = loadSummary(p.id); if (ls.acwr != null && ls.acwr > 1.5) out.push(['bad', `Skok v zátěži · ${p.name}`, `ACWR ${fmtNum(ls.acwr, 2)} — zvaž úpravu dávky`, 'h-' + p.id]);
-    const rf = readinessFlag(p.id); if (rf && rf.tone === 'bad') out.push(['bad', `Připravenost pod normálem · ${p.name}`, `${fmtNum(rf.score, 1)} / 5`, 'h-' + p.id]);
-  }
-  for (const r of Object.values(S.d.results)) {
-    if (!r.log || (r.date || '') < addDays(t, -7)) continue; const s = S.d.sessions[r.sessionId]; if (!s) continue;
-    for (const b of s.blocks || []) for (const e of b.exercises || []) { const vt = num(e.targetVel); if (!e.vbt || !vt) continue; const low = (r.log[e.id] || []).filter((x) => num(x.ms) && num(x.ms) < vt - 0.1).length; if (low >= 2) out.push(['warn', `Pokles rychlosti · ${playerName(r.pid)}`, `${e.name}: ${low} sérií pod cílem ${fmtNum(vt, 2)} m/s`, 'h-' + r.pid]); }
-  }
-  const prs = recentPRs(7);
-  const dls = ps.map((p) => ({ p, c: deloadCheck(p.id) })).filter((x) => x.c);
-  return html`<${Card} title="Upozornění" eyebrow="Automaticky z dat · posledních 7 dní">
-    ${dls.map((x) => html`<${DeloadRow} p=${x.p} c=${x.c} />`)}
-    <div class="list">${prs.map((r) => html`<button type="button" class="list-row link-row" onClick=${() => go('h-' + r.pid)}><${Icon} n="trophy" cls="tone-ok" /><span class="grow"><b>Osobní rekord · ${playerName(r.pid)}</b><div class="muted small">${r.ex} ≈1RM ${fmtNum(r.kg, 1)} kg (z ${fmtNum(r.prev, 1)})</div></span></button>`)}
-      ${out.slice(0, 12).map(([tone, title, sub, link]) => html`<button type="button" class="list-row link-row" onClick=${() => go(link)}><${Icon} n="alert" cls=${'tone-' + tone} /><span class="grow"><b>${title}</b><div class="muted small">${sub}</div></span></button>`)}</div>
-    ${!out.length && !prs.length && !dls.length && html`<p class="muted">Vše v pořádku — žádné chybějící RPE, skoky v zátěži ani poklesy rychlosti.</p>`}
-  <//>`;
-}
 
-function TeamBoard() {
-  const ps = playersInScope(); const t = today(); const from = addDays(t, -30);
-  const [sort, setSort] = useState('lower');
-  const gym = scSessions().filter((s) => s.date && s.date >= from && s.date <= t && hasStrength(s));
-  const rows = ps.map((p) => {
-    const mine = gym.filter((s) => sessionPlayers(s).some((q) => q.id === p.id));
-    const done = mine.filter((s) => (S.d.results[`${s.id}_${p.id}`] || {}).status === 'done').length;
-    const att = mine.filter((s) => s.attendance && ['present', 'late'].includes(s.attendance[p.id])).length;
-    const lo = relStrength(p.id, 'lower'), up = relStrength(p.id, 'upper');
-    const rp = mine.map((s) => s.rpe && s.rpe[p.id] && num(s.rpe[p.id].rpe)).filter(Boolean);
-    return { p, lower: lo.rel, upper: up.rel, att: mine.length ? att / mine.length : null, comp: mine.length ? done / mine.length : null, n: mine.length, rpe: rp.length ? rp.reduce((a, b) => a + b, 0) / rp.length : null, acwr: loadSummary(p.id).acwr };
-  }).sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1));
-  const pct = (v) => (v == null ? html`<span class="muted">—</span>` : html`<span class=${'pill pill-' + (v >= 0.8 ? 'ok' : v >= 0.5 ? 'warn' : 'bad')}>${Math.round(v * 100)} %</span>`);
-  const rel = (v) => (v == null ? html`<span class="muted">—</span>` : html`<span class=${'pill pill-' + relBand(v).tone}>${fmtNum(v, 2)}×</span>`);
-  const th = (k, l) => html`<th><button type="button" class=${cls('link', sort === k && 'strong')} onClick=${() => setSort(k)}>${l}${sort === k ? ' ↓' : ''}</button></th>`;
-  return html`<div class="stack"><${Card} title="Týmová nástěnka výkonu" eyebrow="Relativní síla · docházka a plnění gymu za 30 dní · klikni na sloupec pro řazení" pad=${false}>
-    <div class="tbl-w tbl-w-flat"><table class="tbl"><thead><tr><th>#</th><th>Hráč</th>${th('lower', 'Síla dolní')}${th('upper', 'Síla horní')}${th('att', 'Docházka gym')}${th('comp', 'Plnění programu')}${th('rpe', 'Prům. RPE')}${th('acwr', 'ACWR')}</tr></thead><tbody>
-      ${rows.map((r, i) => html`<tr><td class="tnum muted">${i + 1}</td><td><button type="button" class="link" onClick=${() => go('h-' + r.p.id)}>${r.p.name}</button></td><td>${rel(r.lower)}</td><td>${rel(r.upper)}</td><td>${pct(r.att)}</td><td>${pct(r.comp)} <span class="muted small">${r.n ? r.n + ' j.' : ''}</span></td><td class="tnum">${r.rpe ? fmtNum(r.rpe, 1) : '—'}</td><td class="tnum">${r.acwr != null ? html`<span class=${'tone-' + acwrTone(r.acwr)}>${fmtNum(r.acwr, 2)}</span>` : '—'}</td></tr>`)}
-    </tbody></table></div><//>
-    <div class="row end"><${Btn} small icon="download" onClick=${() => offerDownload(`nastenka-${t}.csv`, [['Hráč', 'Síla dolní ×BW', 'Síla horní ×BW', 'Docházka %', 'Plnění %', 'RPE', 'ACWR'], ...rows.map((r) => [r.p.name, r.lower ? round(r.lower, 2) : '', r.upper ? round(r.upper, 2) : '', r.att != null ? Math.round(r.att * 100) : '', r.comp != null ? Math.round(r.comp * 100) : '', r.rpe ? round(r.rpe, 1) : '', r.acwr ? round(r.acwr, 2) : ''])].map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv')}>Export do Excelu (CSV)<//></div>
-  </div>`;
-}
 
 /* šablony programů (Westside a další) */
 const SX = (name, sets, notes = '') => ({ id: uid(), name, notes, sets: sets.map((x) => ({ id: uid(), ...x })) });

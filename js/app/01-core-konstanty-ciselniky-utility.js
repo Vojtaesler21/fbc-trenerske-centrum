@@ -166,12 +166,6 @@ const JOINTS = [
 const moveKeys = (j) => (j.sided ? ['left', 'right'].flatMap((s) => j.moves.map((m) => `${j.id}_${s}_${m}`)) : j.moves.map((m) => `${j.id}_${m}`));
 const ALL_MOVE_KEYS = JOINTS.flatMap(moveKeys);
 
-const GOAL_STATUS_FIELDS = [
-  { id: 'abs', label: 'Absolutní síla', en: 'Absolute Strength' },
-  { id: 'speed', label: 'Rychlostní síla', en: 'Speed Strength' },
-  { id: 'reactive', label: 'Reaktivní síla', en: 'Reactive Strength' },
-  { id: 'joint', label: 'Funkce kloubů', en: 'Joint Function' },
-];
 const GOAL_STATUS_VALUES = ['Ano', 'Spíše ano', 'Mezi', 'Spíše ne', 'Ne'];
 
 const POINT_B = [
@@ -204,7 +198,6 @@ const REL_BANDS = [{ max: 1.5, label: '0 až < 1,5', tone: 'bad' }, { max: 2, la
 const relBand = (v) => (v == null ? null : REL_BANDS.find((b) => v < b.max));
 
 /* Taktická tabule — vybavení, kresby */
-const BOARD_W = 1000, BOARD_H = 500;
 const EQUIPMENT = {
   standardGoal: { label: 'Velká brána', color: '#ffafa5' },
   miniGoal: { label: 'Malá branka', color: '#f05555' },

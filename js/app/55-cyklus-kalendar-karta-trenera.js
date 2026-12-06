@@ -27,7 +27,7 @@ function speedCycle(pid, body) {
 const inBodB = (pid) => { const b = bodB(pid); return b.str.st === 'yes' && b.speed.st === 'yes'; };
 
 /* plán pro kartu i editor tréninku — teď podle 28denního cyklu */
-sbPlan = function (pid, body) {
+function sbPlan(pid, body) {
   const inB = inBodB(pid);
   const mc = maxCycle(pid, body), sc = speedCycle(pid, body);
   const r = relStrength(pid, body); const bw = playerBW(pid);

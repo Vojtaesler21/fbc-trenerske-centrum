@@ -4,7 +4,6 @@
    Data: tabulka app_members v Supabase (přes window.fbcAccess z js/backend.js)
    ============================================================ */
 const ACCESS_ROLES = { owner: 'Vlastník', editor: 'Trenér', player: 'Hráč' };
-const ACCESS_STATUS = { pending: 'Čeká', approved: 'Schváleno', rejected: 'Zamítnuto' };
 
 function AccessRequests() {
   const [rows, setRows] = useState(null);

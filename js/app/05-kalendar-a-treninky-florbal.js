@@ -36,15 +36,6 @@ function duplicateSession(id, date) {
 const sessionTitle = (s) => s.title || (SESSION_TYPES[s.type] || SESSION_TYPES.jine).label;
 const sessionMinutes = (s) => (s.items || []).reduce((a, i) => a + (num(i.minutes) || 0), 0);
 
-function NewSessionMenu({ date, cat, label = 'Nový trénink', kind = 'primary' }) {
-  const [open, setOpen] = useState(false);
-  return html`<div class="menu-w">
-    <${Btn} kind=${kind} icon="plus" onClick=${() => setOpen(!open)} aria-expanded=${open}>${label}<//>
-    ${open && html`<div class="menu" onMouseLeave=${() => setOpen(false)}>
-      ${typesFor(cat || defaultCat()).map(([k, t]) => html`<button type="button" class="menu-i" onClick=${() => { setOpen(false); newSession(k, date, cat); }}><span class="ttag-dot" style=${`--tc:${t.color}`}></span>${t.label}</button>`)}
-    </div>`}
-  </div>`;
-}
 
 function SessionChip({ s, showCat = true, onClick }) {
   const t = SESSION_TYPES[s.type] || SESSION_TYPES.jine;

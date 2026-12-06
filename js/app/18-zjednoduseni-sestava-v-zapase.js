@@ -12,24 +12,6 @@ function MatchLineup({ s, id }) {
   return html`<${Card} title="Sestava na zápas"><p class="muted small">Rozestavte lajny a brankáře přímo k tomuto zápasu.</p><${Btn} kind="primary" icon="users" onClick=${create}>Vytvořit sestavu<//><//>`;
 }
 
-/* Kondice: co dnes udělat */
-function TodayTodo() {
-  const t = today();
-  const ps = olderInScope();
-  const noWell = ps.filter((p) => !wellnessFor(p.id, t));
-  const todays = scSessions().filter((s) => s.date === t);
-  const missing = todays.map((s) => ({ s, n: sessionPlayers(s).filter((p) => !(hasStrength(s) && (S.d.results[`${s.id}_${p.id}`] || {}).status === 'done') && !(s.rpe && s.rpe[p.id] && s.rpe[p.id].rpe != null)).length })).filter((x) => x.n);
-  const pain = ps.filter((p) => { const w = wellnessFor(p.id, t); return w && w.pain && (w.pain.areas || []).length; });
-  const items = [
-    noWell.length && [`${noWell.length} hráčů nevyplnilo dnešní wellness`, 'Monitoring', () => go('monitoring')],
-    ...missing.map(({ s, n }) => [`${sessionTitle(s)}: ${n} hráčů bez výsledku / RPE`, 'Otevřít trénink', () => go('t-' + s.id)]),
-    pain.length && [`${pain.length} hráčů dnes hlásí bolest (${pain.map((p) => p.name.split(' ').slice(-1)[0]).join(', ')})`, 'Upravit trénink', () => go('monitoring')],
-  ].filter(Boolean);
-  return html`<${Card} title="Dnes udělat" eyebrow=${fmtDate(t, { weekday: true })}>
-    ${items.length ? html`<div class="todo">${items.map(([txt, cta, fn]) => html`<div class="todo-r"><span class="todo-d"></span><span class="grow">${txt}</span><${Btn} small onClick=${fn}>${cta}<//></div>`)}</div>`
-      : html`<p class="muted">Vše hotovo. Wellness vyplněné, výsledky zapsané, nikdo nehlásí bolest.</p>`}
-  <//>`;
-}
 
 /* zopakovat poslední trénink kategorie */
 function repeatLast(cat) {

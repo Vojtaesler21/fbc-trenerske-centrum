@@ -22,7 +22,6 @@ function fieldsOf(e) {
   for (const k of arr) { if (k === 'rpe' || k === 'rir') f.add('eff'); else if (['kg', 'reps', 'pct', 'ms', 'sec'].includes(k)) f.add(k); } if (e && e.vbt) f.add('ms'); if (e && e.tut) f.add('tut'); if (!f.size) { f.add('kg'); f.add('reps'); } if (!f.has('eff') && (f.has('kg') || f.has('reps'))) f.add('eff');
   return f;
 }
-const trackFromFields = (f) => (f.has('pct') ? 'pct' : f.has('ms') ? 'vel' : f.has('kg') ? 'load' : f.has('sec') && f.has('m') ? 'timedist' : f.has('sec') ? 'time' : f.has('m') ? 'dist' : 'bw');
 const trackForFbc = (set, effort) => ['kg', 'reps', 'pct', 'ms', 'sec', 'band'].filter((k) => set.has(k)).concat(set.has('eff') ? [effort === 'rir' ? 'rir' : 'rpe'] : []);
 const fieldsPatch = (set, effort) => ({ fields: LOGF.map((x) => x[0]).filter((k) => set.has(k)), track: trackForFbc(set, effort), vbt: set.has('ms'), tut: set.has('tut') });
 const fieldsTxt = (e) => { const f = fieldsOf(e); return LOGF.filter(([k]) => f.has(k)).map(([k, l]) => (k === 'eff' ? ((e && e.effort) === 'rir' ? 'RIR' : 'RPE') : l)).join(' · '); };
@@ -44,26 +43,6 @@ function cleanOwnBlocks(bl) {
 }
 
 const ownEx = (g) => ({ id: 'e' + uid(), name: g.name, fields: g.fields && g.fields.length ? g.fields : FOCUS_FIELDS[g.fo] || ['kg', 'reps', 'eff'], effort: g.effort || (g.fo === 'hyp' ? 'rir' : 'rpe'), maxRef: g.maxRef || '', videoUrl: g.videoUrl || '', notes: '', sets: (g.sets && g.sets.length ? g.sets : [{ reps: '8' }, { reps: '8' }, { reps: '8' }]).map((x) => ({ reps: x.reps || '', pct: x.pct || '', seconds: x.seconds || '' })) });
-function ExPickSheet({ onPick, onClose }) {
-  const [q, setQ] = useState(''); const [nw, setNw] = useState(null);
-  const [bf, setBf] = useState(''); const [ff, setFf] = useState('');
-  const lib = ownLib(); const nq = normTxt(q); const hits = lib.filter((g) => (!nq || normTxt(g.name + ' ' + (g.cat || '')).includes(nq)) && (!bf || g.b === bf) && (!ff || g.fo === ff)).slice(0, 600);
-  const cnt = (k, v) => lib.filter((g) => g[k] === v).length;
-  const create = () => { const name = (nw.name || '').trim(); if (name.length < 2) return toast('Napiš název cviku', 'warn'); const id = 'x' + uid(); if (S.mode !== 'portal') { put('gymex', id, { name: name.slice(0, 80), ...fieldsPatch(new Set(nw.fields || ['kg', 'reps', 'eff'])), effort: nw.effort || 'rpe', status: 'ok', category: 'Vlastní', createdBy: S.me.id, defaultSets: [{ reps: '8' }, { reps: '8' }, { reps: '8' }], createdAt: Date.now() }); toast('Cvik uložen do zásobníku', 'ok'); } else { ownSend({ e: { [id]: { kind: 'ex', name: name.slice(0, 80), fields: nw.fields || ['kg', 'reps', 'eff'], effort: nw.effort || 'rpe', at: Date.now() } } }); toast('Cvik vytvořen. Trenér ho dostane ke schválení, ty ho můžeš používat hned.', 'ok'); } onPick(ownEx({ id, ...nw, name })); };
-  return html`<${Modal} sheet title=${nw ? 'Nový cvik' : 'Přidat cvik'} onClose=${onClose}>
-    ${nw ? html`<div class="stack"><${Field} label="Název cviku"><input class="inp" value=${nw.name} placeholder="Např. Bulharský dřep" onInput=${(ev) => setNw({ ...nw, name: ev.target.value })} /><//>
-      <${FieldPicker} e=${nw} onChange=${(f) => setNw({ ...nw, ...f })} label="Co budeš zapisovat" />
-      <p class="muted small">Dokud ho trenér neschválí, uvidíš ho jen ty.</p>
-      <div class="row gap-s"><${Btn} kind="primary" icon="check" onClick=${create}>Vytvořit a přidat<//><${Btn} onClick=${() => setNw(null)}>Zpět<//></div></div>`
-    : html`<div class="stack"><div class="inp-ic"><${Icon} n="search" size=${16} /><input class="inp" value=${q} placeholder="Hledat cvik" onInput=${(ev) => setQ(ev.target.value)} /></div>
-      <div class="exp-f">${[['', 'Všechny partie'], ...Object.entries(BODY_CZ)].filter(([k]) => !k || cnt('b', k)).map(([k, l]) => html`<button type="button" class=${cls('chip', bf === k && 'on')} onClick=${() => setBf(k)}>${l}${k ? html`<span class="chip-n">${cnt('b', k)}</span>` : ''}</button>`)}</div>
-      <div class="exp-f">${[['', 'Všechna zaměření'], ...[...FOCUS_MAIN, ...Object.keys(EX_FOCUS).filter((k) => !FOCUS_MAIN.includes(k))].map((k) => [k, EX_FOCUS[k]])].filter(([k]) => !k || cnt('fo', k)).map(([k, l]) => html`<button type="button" class=${cls('chip', ff === k && 'on')} onClick=${() => setFf(k)}>${l}${k ? html`<span class="chip-n">${cnt('fo', k)}</span>` : ''}</button>`)}</div>
-      <span class="muted small">${hits.length} cviků</span>
-      <div class="exp-l">${hits.map((g) => html`<button type="button" class="exp-i" onClick=${() => onPick(ownEx(g))}><span class="row-t"><b>${g.name}</b>${g.fo && EX_FOCUS[g.fo] && html`<span class=${'fcs fcs-' + g.fo}>${EX_FOCUS[g.fo]}</span>`}</span><span class="muted small">${[g.cat, fieldsTxt(g)].filter(Boolean).join(' · ')}</span>${g.pend && html`<${Pill} tone="warn">čeká na schválení<//>`}</button>`)}
-        ${!hits.length && html`<p class="muted small">Nic jsme nenašli.</p>`}</div>
-      <${Btn} icon="plus" onClick=${() => setNw({ name: q, fields: ['kg', 'reps', 'eff'], effort: 'rpe' })}>Cvik tu není? Vytvořit nový<//></div>`}
-  <//>`;
-}
 function OwnWorkout({ startFlow, onCreate, open }) {
   const info = (S.d.pub && S.d.pub._info) || {}; const tpls = onCreate ? Object.entries(S.d.gymtpl || {}).filter(([, t]) => t && t.active !== false && (t.blocks || []).some((b) => (b.exercises || []).length)).map(([id, t]) => ({ id, title: t.title || 'Trénink', desc: t.desc || '', level: t.level || '', blocks: pubBlocks(t.blocks) })) : info.gymTpl || [];
   const [st, setSt] = useState(open ? { step: 'pick' } : null); // null | {step:'pick'} | {step:'build', title, blocks, tpl}
@@ -108,37 +87,7 @@ function OwnWorkout({ startFlow, onCreate, open }) {
   </section>`;
 }
 
-function GymSummary({ exs, log, pid, sid, prs }) {
-  const vol = (lg, names) => { let v = 0, n = 0; for (const [eid, sets] of Object.entries(lg || {})) { if (names && !names.has(eid)) continue; for (const x of sets || []) if (x.done) { n++; v += (num(x.kg) || 0) * (num(x.reps) || 0); } } return { v, n }; };
-  const cur = vol(log);
-  const total = exs.reduce((a, e) => a + (log[e.id] || []).length, 0);
-  const myNames = new Map(exs.map((e) => [(e.name || '').trim().toLowerCase(), e.id]));
-  let prev = null;
-  const others = Object.values(S.d.results).filter((r) => r && r.pid === pid && r.sessionId !== sid && r.log && r.status === 'done').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  for (const r of others) { const s = S.d.sessions[r.sessionId]; if (!s) continue; const ids = new Set(); const curIds = new Set(); for (const b of s.blocks || []) for (const e of b.exercises || []) { const k = (e.name || '').trim().toLowerCase(); if (myNames.has(k)) { ids.add(e.id); curIds.add(myNames.get(k)); } } if (!ids.size) continue; prev = { p: vol(r.log, ids), c: vol(log, curIds), date: r.date }; break; }
-  const diff = prev && prev.p.v ? Math.round(((prev.c.v - prev.p.v) / prev.p.v) * 100) : null;
-  return html`<section class="k-sum"><div class="k-sum-h"><b>Shrnutí tréninku</b><span class="muted small">${cur.n} z ${total} sérií hotovo</span></div>
-    <div class="k-sum-g"><div><span>Objem</span><b>${fmtNum(cur.v, 0)} kg</b></div><div><span>Série</span><b>${cur.n}</b></div><div><span>Osobní rekordy</span><b>${Object.keys(prs || {}).length}</b></div>
-      <div class=${diff == null ? '' : diff >= 0 ? 'tone-ok' : 'tone-warn'}><span>Vs. minule${prev ? ' · ' + fmtShort(prev.date) : ''}</span><b>${diff == null ? '—' : (diff > 0 ? '+' : '') + diff + ' %'}</b></div></div>
-  </section>`;
-}
 
-function logSetTxt(x) {
-  if (!x) return '';
-  const p = [];
-  if (num(x.kg)) p.push(fmtNum(num(x.kg), 1) + ' kg'); if (x.reps) p.push('× ' + x.reps); if (num(x.sec)) p.push(x.sec + ' s'); if (num(x.m)) p.push(x.m + ' m');
-  if (x.rpe) p.push('RPE ' + x.rpe); if (x.rir) p.push('RIR ' + x.rir); if (num(x.ms)) p.push(fmtNum(num(x.ms), 2) + ' m/s');
-  if (num(x.tut)) p.push('TUT ' + x.tut + ' s'); if (num(x.cm)) p.push(x.cm + ' cm'); if (num(x.hr)) p.push(x.hr + ' bpm'); if (num(x.w)) p.push(x.w + ' W'); if (num(x.rest)) p.push('pauza ' + x.rest + ' s');
-  if (x.pain !== undefined && x.pain !== '') p.push('bolest ' + x.pain); if (x.note) p.push('„' + x.note + '“');
-  return p.join(' · ');
-}
-function GymResultDetail({ s, players }) {
-  const exs = (s.blocks || []).flatMap((b, bi) => (b.exercises || []).map((e, ei) => ({ e, code: 'ABCDEFGH'[bi] + (ei + 1) })));
-  return html`${players.map((p) => { const r = S.d.results[`${s.id}_${p.id}`]; if (!r || !r.log) return null; return html`<${Card} title=${'Zapsané série · ' + p.name} eyebrow=${r.status === 'done' ? 'Odevzdáno' + (r.doneAt ? ' ' + fmtTs(r.doneAt) : '') : 'Rozepsáno'}>
-    <div class="res-d">${r.note ? html`<p class="muted small">Poznámka: ${r.note}</p>` : ''}${[...exs, ...(r.extra || []).map((e, i) => ({ e, code: '+' + (i + 1) }))].map(({ e, code }) => { const lg = r.log[e.id] || []; if (!lg.length) return null; return html`<div class="res-e"><div class="res-h"><span class="gex-code">${code}</span><b>${(effectiveEx(e, p.id) || e).name}</b><span class="muted small">${lg.filter((x) => x.done).length}/${lg.length} sérií</span></div>
-      <ol class="res-s">${lg.map((x, k) => html`<li class=${x.done ? 'done' : ''}><span class="res-n">${k + 1}</span><span>${[logSetTxt(x), ...Object.values(r.xf || {}).flat().filter((c) => c && c.k && String(c.k).startsWith('c_') && x[c.k] !== undefined && x[c.k] !== '').map((c) => c.l + ' ' + x[c.k] + (c.u ? ' ' + c.u : ''))].filter(Boolean).join(' · ') || html`<span class="muted">nezapsáno</span>`}</span></li>`)}</ol></div>`; })}</div>
-  <//>`; })}`;
-}
 function TrainingLog({ pid, onOpen }) {
   const t = today();
   const list = sessionsList(true).filter((s) => (s.playerIds || []).includes(pid) && s.date && s.date <= t && OFF_ICE.includes(s.type)).sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).slice(0, 60);
@@ -270,19 +219,6 @@ function ClubPrs({ limit = 12 }) {
     ${list.length ? html`<div class="pp-prs">${list.map((p, i) => html`<div class="pp-pr" style=${`--i:${i}`}><span class="pp-medal">🏅</span><span class="grow"><b>${p.who}</b><em>${p.name} · ${fmtNum(p.kg, 1)} kg × ${p.reps} · ${fmtShort(p.date)}</em></span><span class="pp-up">+${fmtNum(p.pct, 1)} %</span></div>`)}</div>`
       : html`<p class="muted small">Zatím žádný překonaný rekord. Objeví se tu, jakmile někdo zvedne víc než dřív.</p>`}
   <//>`;
-}
-/* záložka Kondice → Rekordy */
-function RecordsTab() {
-  return html`<div class="stack"><${WeekBoard} b=${weekBoard()} /><${ClubPrs} /></div>`;
-}
-/* karta na Přehled: žebříček týdne + odkaz */
-function DashRecords() {
-  return html`<div class="dash-rec"><${WeekBoard} b=${weekBoard()} /><div class="row end"><${Btn} small icon="trophy" onClick=${() => go('kondice-rekordy')}>Všechny rekordy<//></div></div>`;
-}
-function LeaderboardPage() {
-  const b = weekBoard();
-  return html`<div class="page"><${PageHead} eyebrow="Pro všechny" title="Žebříček týdne" sub="Rekordy, zlepšení a píle hráčů i trenérů. Hráči vidí stejný žebříček ve své aplikaci se zkrácenými jmény." />
-    <div class="stack" style="max-width:900px"><${WeekBoard} b=${b} /><${Card} title="Kdo není v žebříčku"><p class="muted small">Hráče z žebříčku vyřadíte v jeho kartě: Údaje a přístup → „Nezobrazovat v žebříčku“.</p><//></div></div>`;
 }
 
 function KioskGym({ pid, s, sid, onFinish }) {
@@ -447,23 +383,6 @@ function KioskRpe({ pid, s, sid, onSaved }) {
     <div class="k-rpe">${RPE_SCALE.map(([n, l]) => html`<button type="button" class=${cls('k-rpe-b', 'rpe-' + n, v === n && 'on')} onClick=${() => setV(n)}><b>${n}</b><span>${l}</span></button>`)}</div>
     <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
   </div>`;
-}
-function KioskLeaderboard({ s, sid, onClose }) {
-  const exs = (s.blocks || []).flatMap((b) => b.exercises || []).filter((e) => (e.sets || []).some((x) => num(x.pct) || num(x.weightKg) || num(x.reps)));
-  const [eid, setEid] = useState(exs[0] && exs[0].id);
-  const e = exs.find((x) => x.id === eid);
-  const rows = sessionPlayers(s).map((p) => {
-    const log = ((S.d.results[`${sid}_${p.id}`] || {}).log || {})[eid] || [];
-    const best = log.filter((x) => x.done).map((x) => e1rm(x.kg, x.reps)).filter(Boolean).sort((a, b) => b - a)[0];
-    const bw = num((S.d.players[p.id] || {}).weight);
-    return { p, best, rel: best && bw ? best / bw : null };
-  }).filter((r) => r.best).sort((a, b) => (b.rel ?? 0) - (a.rel ?? 0) || b.best - a.best);
-  return html`<${Modal} title="Žebříček dne" onClose=${onClose}>
-    <${Sel} value=${eid} onChange=${setEid} options=${exs.map((x) => [x.id, x.name])} ariaLabel="Cvik" />
-    <p class="muted small">Odhad 1RM z dnešních hotových sérií${rows.some((r) => r.rel) ? ', řazeno podle poměru k vlastní váze' : ''}.</p>
-    <div class="lb">${rows.map((r, i) => html`<div class="lb-r"><span class="lb-i tnum">${i + 1}</span><b class="lb-n">${pubName(r.p)}</b><span class="tnum">${fmtNum(r.best, 1)} kg</span><span class="muted tnum">${r.rel ? fmtNum(r.rel, 2) + '×' : ''}</span></div>`)}</div>
-    ${!rows.length && html`<p class="muted">Zatím nikdo nezapsal hotovou sérii.</p>`}
-  <//>`;
 }
 
 const adjKg = (kg, f) => (num(kg) != null && f !== 1 ? String(roundPlate(num(kg) * f)) : kg);

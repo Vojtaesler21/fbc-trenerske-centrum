@@ -35,23 +35,6 @@ function RepeatBox({ id }) {
   </div>`;
 }
 
-/* ---------- A4 · chybějící data na přehledu ---------- */
-function DataGaps() {
-  const ps = olderInScope();
-  if (!ps.length) return null;
-  const noBW = ps.filter((p) => !playerBW(p.id));
-  const noMv = ps.filter((p) => !Object.keys((S.d.cards[p.id] || {}).movement || {}).length);
-  const noGoal = ps.filter((p) => { const g = (S.d.cards[p.id] || {}).goalStatus || {}; return !g.joint || !g.reactive; });
-  const items = [
-    noBW.length && ['Tělesná hmotnost', noBW, 'Bez BW nejde relativní síla ani zátěž „× BW“.', () => { pref.set('montab', 'tests'); go('kondice-maxima'); }, 'Zapsat hromadně'],
-    noMv.length && ['Pohybové vyšetření', noMv, 'Bez vyšetření je diagnostika a trénink na omezení obecný.', () => go('kondice-karty'), 'Otevřít karty'],
-    canMed() && noGoal.length && ['Funkce kloubů / reaktivní síla', noGoal, 'Hodnocení pro fyzio diagnostiku.', () => { pref.set('fyztab', 'diag'); go('fyzio'); }, 'Zhodnotit'],
-  ].filter(Boolean);
-  if (!items.length) return null;
-  return html`<div class="gapbar"><${Icon} n="alert" size=${16} /><b>Doplňte data:</b>
-    ${items.map(([t, list, why, fn]) => html`<button type="button" class="gapchip" title=${why + ' Chybí: ' + list.map((p) => p.name).join(', ')} onClick=${fn}>${t} <span>chybí ${list.length}/${ps.length}</span></button>`)}
-  </div>`;
-}
 
 /* ---------- B3 · šablony týdne ---------- */
 const WEEK_TEMPLATES = {

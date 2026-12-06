@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   26 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
+   29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
    ============================================================ */
 const BODY_LBL = { upper: 'Upper body', lower: 'Lower body', core: 'Trup', mob: 'Mobilita' };
 const RE_LOWER = /squat|dřep|drep|deadlift|rdl|rack|trap|lunge|výpad|vypad|step|bulhar|hip|kyč|kyc|koleno|knee|kotník|kotnik|ankle|nordic|calf|lýtk|lytk|výpon|leg |leg$|leg press|jump|skok|bound|hop|pogo|sprint|hamstring|glute|ghr|swing|good morning|sled|tibialis|stehn|hýžď|hyzd|třísl|trisl|adduk|copenhagen|belt|achill|chodid/i;

@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   29 · PROGRESE HRÁČE, ODPOČET PAUZY, UPOZORNĚNÍ NA PŘETÍŽENÍ, VIDEO
+   32 · PROGRESE HRÁČE, ODPOČET PAUZY, UPOZORNĚNÍ NA PŘETÍŽENÍ, VIDEO
    ============================================================ */
 
 /* ---------- historie výkonu u cviku ---------- */

@@ -4,93 +4,6 @@
    ============================================================ */
 function go(route) { if (location.hash.slice(1) === route) { window.dispatchEvent(new HashChangeEvent('hashchange')); return; } location.hash = route; window.scrollTo(0, 0); }
 
-function Dashboard() {
-  const t = today();
-  const ps = playersInScope();
-  const sess = sessionsList().filter((s) => inScope(s.cat));
-  const todays = sess.filter((s) => s.date === t).sort(byKey('start'));
-  const ws = weekStart(t);
-  const week = sess.filter((s) => s.date >= ws && s.date <= addDays(ws, 6));
-  const out = ps.filter((p) => availability(p.id) !== 'ok');
-  const flags = ps.map((p) => { const w = wellnessFor(p.id, t); const sc = wellScore(w); const ls = loadSummary(p.id); const items = [];
-    if (w && w.pain && w.pain.areas && w.pain.areas.length) items.push(['warn', 'Bolest: ' + w.pain.areas.join(', ')]);
-    const rf = readinessFlag(p.id, t);
-    if (rf.tone === 'bad') items.push(['bad', rf.z != null ? `Pod svým normálem (z ${zTxt(rf.z)})` : 'Nízká připravenost ' + fmtNum(sc, 1)]);
-    if (acwrTone(ls.acwr) === 'bad') items.push(['bad', 'ACWR ' + fmtNum(ls.acwr, 2)]);
-    if (deloadCheck(p.id)) items.push(['warn', 'Navrhuji lehčí týden']);
-    return { p, items }; }).filter((x) => x.items.length);
-  const missingRpe = sess.filter((s) => s.date && s.date <= t && s.date >= addDays(t, -3) && s.status !== 'draft' && ['florbal', 'gym', 'pohyb', 'kondice', 'zapas'].includes(s.type))
-    .map((s) => ({ s, miss: sessionPlayers(s).filter((p) => (s.attendance ? ['present', 'late'].includes(s.attendance[p.id]) : true) && !(s.rpe && s.rpe[p.id] && s.rpe[p.id].rpe != null)).length })).filter((x) => x.miss > 0);
-  const pending = canManage() ? accessPendingCount() : 0;
-  const empty = !Object.keys(S.d.players).length && !Object.keys(S.d.sessions).length;
-  const wellDone = ps.filter((p) => wellnessFor(p.id, t)).length;
-  const role = roles()[myRole()] || ROLES.pending;
-  return html`<div class="page">
-    <header class="hero">
-      <${Logo} size=${96} cls="hero-logo" />
-      <div class="hero-t">
-        <div class="eyebrow eyebrow-inv">${fmtDate(t, { weekday: true })} · ${role.label}</div>
-        <h1>${cfg().name || 'FBC Strakonice'}<span>Trenérské centrum</span></h1>
-        <div class="row gap-s wrap"><${NewSessionMenu} kind="inv" /><${Btn} kind="inv-ghost" icon="cal" onClick=${() => go('kalendar')}>Kalendář<//></div>
-      </div>
-    </header>
-
-    ${empty && html`<${Card} title="Začínáme" eyebrow="První kroky">
-      <div class="start">
-        ${canManage() && html`<button type="button" class="start-i" onClick=${() => go('nastaveni')}><b>1 · Přenést data ze staré aplikace</b><span>Hráči, tréninky, cvičení s diagramy, kondiční karty.</span></button>`}
-        <button type="button" class="start-i" onClick=${() => go('soupiska')}><b>${canManage() ? '2' : '1'} · Doplnit soupisky</b><span>Hráči pro všechny kategorie.</span></button>
-        <button type="button" class="start-i" onClick=${() => { pref.set('settab', 'lide'); go('nastaveni'); }}><b>${canManage() ? '3' : '2'} · Pozvat trenéry a hráče</b><span>Pošlete jim adresu aplikace, pak zadejte jejich kód.</span></button>
-      </div>
-    <//>`}
-    ${pending > 0 && html`<button type="button" class="alert alert-warn alert-btn" onClick=${() => { pref.set('settab', 'players'); go('nastaveni'); }}><${Icon} n="users" /><div><b>${pending} ${pending === 1 ? 'žádost o přístup čeká' : 'žádosti o přístup čekají'} na schválení.</b> Otevřít přístupy.</div></button>`}
-
-    <${PendingBanner} />
-    <${DataGaps} />
-    <div class="stats">
-      <${Stat} label="Tréninků tento týden" value=${week.length} icon="cal" />
-      <${Stat} label="Hráčů v rozsahu" value=${ps.length} icon="users" />
-      <${Stat} label="Wellness dnes" value=${`${wellDone}/${ps.length}`} icon="pulse" />
-      <${Stat} label="Omezeně / mimo" value=${out.length} tone=${out.length ? 'warn' : null} icon="cross" />
-    </div>
-
-    <${DashRecords} />
-
-
-    <div class="grid2 grid-dash">
-      <${Card} title="Dnes" eyebrow=${todays.length ? plural(todays.length, 'jednotka', 'jednotky', 'jednotek') : 'Volný den'} actions=${html`<${Btn} small onClick=${() => go('kalendar')}>Kalendář<//>`}>
-        ${todays.length ? html`<div class="today">${todays.map((s) => { const pl = sessionPlayers(s); const att = pl.filter((p) => s.attendance && s.attendance[p.id]).length; return html`<div class="tday" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
-          <button type="button" class="tday-b" onClick=${() => go('t-' + s.id)}><span class="tday-time">${s.start || '—'}</span><span><${TypeTag} type=${s.type} small /> <b>${sessionTitle(s)}</b><span class="muted small"> · ${catById(s.cat).name}${s.location ? ' · ' + s.location : ''}</span>${s.focus && html`<span class="tday-f">${s.focus}</span>`}</span></button>
-          <div class="tday-a"><span class="muted small">${att ? `docházka ${att}/${pl.length}` : `${pl.length} hráčů`}</span><${Btn} small onClick=${() => go('t-' + s.id)}>Otevřít<//></div></div>`; })}</div>`
-          : html`<p class="muted">Dnes není nic naplánované.</p><${NewSessionMenu} kind="ghost" label="Naplánovat" />`}
-      <//>
-      <${Card} title="Pozornost" eyebrow="Co řešit před tréninkem">
-        <div class="attn">
-          ${out.map((p) => html`<button type="button" class="attn-r" onClick=${() => go('h-' + p.id)}><${Pill} tone=${AVAIL[availability(p.id)].tone} dot>${AVAIL[availability(p.id)].short}<//><b>${p.name}</b><span class="muted small">${(p.avail && p.avail.note) || catById(p.cat).short}</span></button>`)}
-          ${flags.map(({ p, items }) => html`<button type="button" class="attn-r" onClick=${() => go('h-' + p.id)}>${items.map(([tone, txt]) => html`<${Pill} tone=${tone}>${txt}<//>`)}<b>${p.name}</b></button>`)}
-          ${missingRpe.map(({ s, miss }) => html`<button type="button" class="attn-r" onClick=${() => go('t-' + s.id)}><${Pill} tone="mute">RPE<//><b>${sessionTitle(s)}</b><span class="muted small">${relDay(s.date)} · chybí ${miss}</span></button>`)}
-          ${!out.length && !flags.length && !missingRpe.length && html`<p class="muted">Vše v pořádku. Žádní zranění, žádná varování.</p>`}
-        </div>
-      <//>
-    </div>
-
-    <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden`} pad=${false}>
-      <div class="wstrip">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const it = week.filter((s) => s.date === d).sort(byKey('start')); return html`<div class=${cls('wsd', d === t && 'is-today')}><div class="wsd-h">${DAYS[i]} <b>${fromISO(d).getDate()}.</b></div>${it.map((s) => html`<${SessionChip} s=${s} />`)}</div>`; })}</div>
-    <//>
-
-    <div class="cats">${categories().filter((c) => scopeCats().includes(c.id) && (playersList(c.id).length || sess.some((s) => s.cat === c.id))).map((c) => {
-      const cp = playersList(c.id); const per = Object.values(S.d.periods).find((p) => p.cat === c.id && p.start <= t && p.end >= t);
-      const nx = sess.filter((s) => s.cat === c.id && s.date >= t).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
-      const sc = cp.map((p) => wellScore(wellnessFor(p.id, t))).filter((x) => x != null);
-      return html`<article class="cat">
-        <header><span class="cat-s">${c.short}</span><div class="grow"><b>${c.name}</b><span class="muted small">${c.motto || ''}</span></div><${Btn} small icon="copy" title="Zopakovat poslední trénink" onClick=${() => repeatLast(c.id)} /></header>
-        <div class="kv"><span>Zaměření období</span><b>${per ? per.title : html`<span class="muted">Zatím nenastaveno</span>`}</b></div>
-        <div class="kv"><span>Hráči</span><b class="tnum">${cp.length}${cp.filter((p) => availability(p.id) !== 'ok').length ? html` <span class="tone-warn">(${cp.filter((p) => availability(p.id) !== 'ok').length} omez.)</span>` : ''}</b></div>
-        <div class="kv"><span>Připravenost dnes</span><b class=${'tnum tone-' + readinessTone(sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null)}>${sc.length ? fmtNum(sc.reduce((a, b) => a + b, 0) / sc.length, 1) : '—'}</b></div>
-        <div class="kv"><span>Další jednotka</span>${nx ? html`<button type="button" class="link" onClick=${() => go('t-' + nx.id)}>${relDay(nx.date)} ${nx.start || ''} · ${sessionTitle(nx)}</button>` : html`<${Btn} small icon="plus" onClick=${() => newSession('florbal', t, c.id)}>Připravit<//>`}</div>
-      </article>`;
-    })}</div>
-  </div>`;
-}
 
 const NAV_GROUPS = [
   [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play']]],
@@ -109,7 +22,7 @@ function useRoute() {
 function routeView(r) {
   if (r.startsWith('t-')) return html`<${SessionView} id=${r.slice(2)} key=${r} />`;
   if (r.startsWith('h-')) return html`<${PlayerView} id=${r.slice(2)} key=${r} />`;
-  if (r === 'knihovna-gym' || r === 'kondice-cviky' || r === 'kondice-gymy') return typeof GymLibraryPage === 'function' ? html`<${GymLibraryPage} sub=${r === 'kondice-gymy' ? 'gymy' : null} />` : html`<${KondiceView} sub="cviky" />`;
+  if (r === 'knihovna-gym' || r === 'kondice-cviky' || r === 'kondice-gymy') return html`<${GymLibraryPage} sub=${r === 'kondice-gymy' ? 'gymy' : null} />`;
   if (r.startsWith('knihovna')) return html`<${LibraryView} sub=${r.split('-')[1]} />`;
   if (r.startsWith('kondice')) return html`<${KondiceView} sub=${r.split('-')[1]} />`;
   switch (r) {

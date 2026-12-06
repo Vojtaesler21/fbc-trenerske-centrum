@@ -8,7 +8,6 @@ function LibraryView({ sub }) {
     <${PageHead} eyebrow="Společné know-how klubu" title="Knihovna" sub="Florbalová cvičení s diagramy a klubové materiály (metodika, videa, dokumenty)." />
     <${Tabs} value=${tab} onChange=${(t) => go('knihovna-' + t)} tabs=${[['cviceni', 'Florbalová cvičení', Object.values(S.d.drills).filter((d) => drillDomain(d) === 'florbal').length], ['materialy', 'Materiály', Object.keys(S.d.materials).length]]} />
     ${tab === 'cviceni' && html`<${DrillLibrary} />`}
-    ${tab === 'gym' && html`<${GymLibrary} />`}
     ${tab === 'materialy' && html`<${Materials} />`}
   </div>`;
 }

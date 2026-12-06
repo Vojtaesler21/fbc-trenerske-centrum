@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   27 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
+   30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
         šablony od trenérů, chat hráč ↔ trenéři
    ============================================================ */
 /* zápis hráče do vlastního dokumentu px/<uid>.in (jediné, kam smí psát) */

@@ -22,7 +22,6 @@ function CoachPicker({ id, p }) {
   const tog = (cid) => patch('players', id, { coachIds: cur.includes(cid) ? cur.filter((x) => x !== cid) : [...cur, cid] });
   return html`<div class="chips">${list.map((c) => html`<button type="button" class=${cls('chip', cur.includes(c.id) && 'on')} onClick=${() => tog(c.id)} title=${c.role}>${cur.includes(c.id) && html`<${Icon} n="check" size=${14} />`}${c.name}<span class="chip-n">${c.role}</span></button>`)}</div>`;
 }
-const playerCoachNames = (p) => (p && p.coachIds || []).map((c) => staffName(c)).filter(Boolean);
 
 /* ---------- týmový chat kategorie ---------- */
 function CatChat({ cat, compact }) {

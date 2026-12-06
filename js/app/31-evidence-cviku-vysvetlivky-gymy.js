@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   28 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
+   31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
    ============================================================ */
 
 /* ---------- vysvětlivky (otazníček u pojmů) ---------- */

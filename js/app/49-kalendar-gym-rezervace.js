@@ -34,7 +34,7 @@ function planWednesdays(cat) {
 }
 
 /* ---------- nabídka „Nový trénink“ ---------- */
-NewSessionMenu = function ({ date, cat, label = 'Nový trénink', kind = 'primary' }) {
+function NewSessionMenu({ date, cat, label = 'Nový trénink', kind = 'primary' }) {
   const [open, setOpen] = useState(false);
   const d = date || today();
   const allowed = typesFor(cat || defaultCat()).map(([k]) => k);

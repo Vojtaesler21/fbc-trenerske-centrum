@@ -22,7 +22,6 @@ function setTargetKg(pid, exName, x) {
 }
 
 /* ---------- stav kloubů z pohybového vyšetření ---------- */
-const GOOD_RANGE = ['Super', 'Dobrý', 'Ok'];
 function jointStatus(mv, j) {
   const ks = moveKeys(j).filter((k) => mv[k] && (mv[k].range || (mv[k].sensations || []).length));
   if (!ks.length) return { status: 'none', limited: [], pain: [] };
@@ -329,16 +328,4 @@ function exposureHours(pids, from, to) {
   }
   for (const l of Object.values(S.d.loads)) if (set.has(l.pid) && l.date >= from && l.date <= to) out[l.kind === 'zapas' ? 'match' : 'training'] += (num(l.min) || 0) / 60;
   return out;
-}
-function PhysioView() {
-  const [tab, setTab] = useState(pref.get('fyztab', 'diag') === 'epi' ? 'diag' : pref.get('fyztab', 'diag'));
-  const setT = (t) => { setTab(t); pref.set('fyztab', t); };
-  if (!canMed()) return html`<div class="page"><${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér">Stav hráčů (k dispozici / omezeně / mimo trénink) vidíte na soupisce a v tréninku.<//></div>`;
-  const tabs = html`<${Tabs} value=${tab} onChange=${setT} tabs=${[['diag', 'Diagnostika a omezení'], ['cases', 'Zranění a návrat do hry', activeInjuries().length || null]]} />`;
-  if (tab === 'cases') return html`<${PhysioCases} tabs=${tabs} />`;
-  return html`<div class="page">
-    <${PageHead} eyebrow="Zdraví hráčů" title="Fyzio" sub="Diagnostika kloubů, reaktivní síla a funkce kloubů — a tréninky přímo na zjištěná omezení." />
-    ${tabs}
-    <${DiagnosticsView} />
-  </div>`;
 }

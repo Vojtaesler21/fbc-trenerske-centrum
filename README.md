@@ -6,10 +6,10 @@ Webová aplikace pro trenéry a hráče. Běží jako statický web na **Vercelu
 
 ```
 index.html            – kostra stránky, načítá styly a skripty v pořadí
-css/app.css           – všechny styly (barvy klubu, rozložení, komponenty)
+css/app.css           – základní styly (barvy klubu, rozložení, komponenty); dále mobile.css, btp-trenink.css, animace.css
 js/config.js          – připojení k Supabase (URL + anon klíč)
 js/backend.js         – napojení na Supabase (databáze, přihlášení, soubory, stahování)
-js/app/01-…33-*.js    – aplikace po sekcích (kalendář, hráči, kondice, taktika, chat…)
+js/app/01-…56-*.js    – aplikace po sekcích (kalendář, hráči, kondice, taktika, chat…)
 supabase/schema.sql   – tabulky a přístupová práva pro Supabase
 vercel.json           – nastavení Vercelu (odkazy na nahrané soubory /_blob/…)
 dev-server.mjs        – lokální náhled: `node dev-server.mjs` → http://localhost:5173

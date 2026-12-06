@@ -83,8 +83,6 @@ function MissingCard() {
 }
 
 /* ---------- PŘEHLED: jen dlaždice se souhrnem ---------- */
-/* krátký důvod do přehledu */
-function shortWhy(t) { return /^Bolest/.test(t) ? 'bolest' : /^Pod svým|^Nízká/.test(t) ? 'nízká připravenost' : /^Skok/.test(t) ? 'skok v zátěži' : /^Navrhuji/.test(t) ? 'lehčí týden' : t.split(' · ')[0].toLowerCase(); }
 /* skloňování: cz(1,'hráč','hráči','hráčů') */
 const cz = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
 /* dlaždice: malá, minimalistická — popisek, číslo v barvě stavu, jeden řádek */

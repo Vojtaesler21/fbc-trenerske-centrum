@@ -45,7 +45,7 @@ function curMax(pid, body) {
   return { ...top, best, lastDate: last };
 }
 /* relativní síla teď všude = AKTUÁLNÍ maximálka / BW */
-relStrength = function (pid, body) {
+function relStrength(pid, body) {
   const c = curMax(pid, body); if (!c) return { entry: null, rel: null };
   const bw = playerBW(pid) || null;
   return { entry: { exercise: c.ex, date: c.date, loadKg: c.kg, reps: c.reps, src: c.src }, rm: c.rm, bw, rel: bw ? c.rm / bw : null, cur: c };
@@ -82,7 +82,7 @@ function curSpeed(pid, body, targetKg) {
   return null;
 }
 /* Bod B · Rychlostně: z POSLEDNÍHO měření při 1,0 × BW */
-bodbSpeed = function (pid) {
+function bodbSpeed(pid) {
   const bw = playerBW(pid);
   if (!deEvents(pid).some((p) => p.body === 'lower')) return { st: 'none', why: 'zatím bez DE rychlosti' };
   if (!bw) return { st: 'none', why: 'chybí tělesná hmotnost' };
@@ -104,22 +104,6 @@ function lastMaxHit(pid, body) {
   /* „trefené maxko“ = ruční zápis maximálky nebo ME série na 90 % a víc (bez % se bere jako maxko) */
   const ev = meEvents(pid).filter((x) => x.body === body && (x.src === 'ruční zápis' || x.pct == null || x.pct >= 90));
   return ev.length ? ev[ev.length - 1].date : null;
-}
-/* mode: maintain (v bodě B) | push (tlačit maxko / rychlost) */
-function sbPlan(pid, body) {
-  const b = bodB(pid);
-  const inB = b.str.st === 'yes' && b.speed.st === 'yes';
-  const last = lastMaxHit(pid, body);
-  const due = !last || last < addDays(today(), -28);
-  if (inB) return { mode: 'maintain', label: 'Bod B · udržovat', due, last,
-    me: due ? 'Tento měsíc ještě nebylo maxko → 1× trefit 90–97 %' : `Maxko splněno (${fmtShort(last)}) → ME jen 70–80 %`,
-    de: 'DE např. 6×3 s menším úsilím · zbytek týdne cílit na hypertrofii' };
-  const r = relStrength(pid, body); const bw = playerBW(pid);
-  const gap = body === 'lower' && r.rm && bw && r.rel < BODB_STR.b ? ` · chybí ${fmtNum(BODB_STR.b * bw - r.rm, 0)} kg do 1,5 × BW` : '';
-  const sp = body === 'lower' ? bodbSpeed(pid) : null;
-  return { mode: 'push', label: 'Tlačit k bodu B', due: true, last,
-    me: `Nové maxko (90–100 %)${gap}`,
-    de: sp && sp.st !== 'yes' ? `Lepší rychlost: cíl 1,0 m/s při 1,0 × BW${sp.val ? ' (teď ' + fmtNum(sp.val, 2) + ')' : ''}` : 'Rychlost: držet ≥ 1,0 m/s' };
 }
 
 /* v editoru tréninku pod metodou: kam jde záznam + rozdělení hráčů + bulharská metoda */
@@ -185,17 +169,6 @@ function useBulgDone() {
   const toggle = (k) => { const n = { ...d, [k]: !d[k] }; setD(n); try { localStorage.setItem(BULG_DONE_KEY, JSON.stringify(n)); } catch {} };
   return [d, toggle];
 }
-function BulgCard({ pid, date = today(), compact }) {
-  const pr = bulgProtocol(pid, date);
-  const [done, toggle] = useBulgDone();
-  if (!pr) return null;
-  const times = bulgTimes(pid, date, pr.perDay);
-  return html`<${Card} cls="bulg" title="Bulharská metoda · izometrie" eyebrow=${`den ${pr.day}/${pr.days} · ${pr.perDay}× denně · po ${BULG_GAP} h`}>
-    <div class="bulg-ex">${pr.exs.map((e) => html`<div><b>${e.name}</b> <span class="muted small">${methodLabel(e)}${bulgSets(e) ? ' · ' + bulgSets(e) : ''}</span></div>`)}</div>
-    <div class="bulg-t">${times.map((x) => { const k = `${pid}|${date}|${x.t}`; return html`<button type="button" class=${cls('bulg-d', done[k] && 'on')} onClick=${() => toggle(k)}><b class="tnum">${x.t}</b><span class="small muted">${x.note || 'dávka'}</span>${done[k] ? html`<${Icon} n="check" size=${14} />` : ''}</button>`; })}</div>
-    ${!compact && html`<p class="muted small">Časy se přepočítají samy podle tréninků v kalendáři. Nový trénink s bulharskou metodou nahradí tenhle rozpis.</p>`}
-  <//>`;
-}
 
 /* ---------- karta hráče: doporučení + bulharská metoda ---------- */
 function SbPlanCard({ pid }) {
@@ -217,7 +190,7 @@ PlayerBodB = function ({ pid }) {
 };
 
 /* ---------- profil hráče: jen maximálky (bez terénních testů) ---------- */
-PlayerTests = function ({ id, p }) {
+function PlayerTests({ id, p }) {
   const [form, setForm] = useState(null);
   const es = testEntries(id).filter((e) => ['strength', 'de'].includes(e.mode) || e.testId === 'bw');
   const bw = playerBW(id);

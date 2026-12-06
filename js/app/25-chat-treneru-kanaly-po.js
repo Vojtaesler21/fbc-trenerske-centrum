@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   22 · CHAT TRENÉRŮ — kanály po kategoriích, @zmínky hráčů a trenérů
+   25 · CHAT TRENÉRŮ — kanály po kategoriích, @zmínky hráčů a trenérů
    ============================================================ */
 function ChatView() {
   const cats = categories().filter((c) => myCats().includes(c.id));

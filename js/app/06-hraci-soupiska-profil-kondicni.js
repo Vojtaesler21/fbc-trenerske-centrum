@@ -204,49 +204,6 @@ function bestTest(pid, def) {
   if (!vs.length) return null;
   return def.better === 'lower' ? Math.min(...vs) : Math.max(...vs);
 }
-function relStrength(pid, body) {
-  const p = S.d.players[pid] || {};
-  const es = testEntries(pid).filter((e) => e.mode === 'strength' && e.body === body);
-  if (!es.length) return { entry: null, rel: null };
-  const best = es.map((e) => ({ e, rm: num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1) })).filter((x) => x.rm).sort((a, b) => b.rm - a.rm)[0];
-  if (!best) return { entry: es[0], rel: null };
-  const bw = playerBW(pid) || num(best.e.bodyWeightKg);
-  return { entry: best.e, rm: best.rm, bw, rel: bw ? best.rm / bw : null };
-}
-function PlayerTests({ id, p }) {
-  const [form, setForm] = useState(null);
-  const es = testEntries(id);
-  const defs = testDefs();
-  const lower = relStrength(id, 'lower'), upper = relStrength(id, 'upper');
-  const de = (body) => es.find((e) => e.mode === 'de' && e.body === body);
-  return html`<div class="stack">
-    <div class="row between wrap"><span class="muted small">Aktuální tělesná hmotnost (BW): <b>${playerBW(id) ? fmtNum(playerBW(id), 1) + ' kg' : 'nevyplněno'}</b> · všechny poměry a zátěže „× BW“ se počítají z ní</span>
-      <div class="row gap-s wrap"><${Btn} kind="primary" icon="plus" onClick=${() => setForm({ id: uid(), date: today(), mode: 'strength', body: 'lower', exercise: STRENGTH_LIFTS.lower[0], loadKg: '', reps: 1, bodyWeightKg: playerBW(id) || '' })}>Silový test<//><${Btn} icon="plus" onClick=${() => setForm({ id: uid(), date: today(), mode: 'field', testId: defs[0].id, value: '' })}>Terénní test<//></div></div>
-    <${ProgressCharts} pid=${id} />
-    ${!isYoung(p.cat) && html`<${VbtCard} pid=${id} />`}
-    <div class="grid2">
-      ${[['Spodní polovina těla', lower, 'lower'], ['Horní polovina těla', upper, 'upper']].map(([l, r, body]) => { const band = relBand(r.rel); const d = de(body); return html`<${Card} eyebrow="Relativní síla" title=${l}>
-        <div class="big tnum">${r.rel ? fmtNum(r.rel, 2) : '—'}<span class="big-u">× vlastní váha</span></div>
-        ${band && html`<${Pill} tone=${band.tone}>${band.label}<//>`}
-        <p class="muted small">${r.entry ? `${r.entry.exercise} · ${fmtShort(r.entry.date)} · 1RM ${fmtNum(r.rm, 1)} kg${r.bw ? ' / ' + fmtNum(r.bw, 1) + ' kg' : ' · chybí hmotnost'}` : 'Zatím bez testu'}</p>
-        <div class="kv"><span>Dynamic Effort (50 % 1RM)</span><b class=${'tnum tone-' + (d ? (num(d.speedMps) >= 1 ? 'ok' : 'warn') : 'mute')}>${d ? fmtNum(num(d.speedMps), 2) + ' m/s' : '—'}</b></div>
-      <//>`; })}
-    </div>
-    <${Card} title="Terénní testy" eyebrow="Poslední · nejlepší">
-      <div class="tbl-w"><table class="tbl"><thead><tr><th>Test</th><th>Poslední</th><th>Nejlepší</th><th>Vývoj</th></tr></thead><tbody>
-        ${defs.map((d) => { const hist = es.filter((e) => e.testId === d.id && num(e.value) != null).reverse(); const l = hist[hist.length - 1]; return html`<tr><td>${d.name}<span class="muted small"> · ${d.unit}</span></td><td class="tnum">${l ? fmtNum(num(l.value), 2) : '—'}${l && html`<span class="muted small"> ${fmtShort(l.date)}</span>`}</td><td class="tnum">${fmtNum(bestTest(id, d), 2)}</td><td>${hist.length > 1 ? html`<${Spark} values=${hist.map((e) => num(e.value))} w=${90} hgt=${22} area=${false} />` : ''}</td></tr>`; })}
-      </tbody></table></div>
-    <//>
-    <${Card} title="Záznamy testů" eyebrow=${es.length + ' záznamů'}>
-      <div class="list">${es.filter((e) => e.mode !== 'growth').map((e) => html`<div class="list-i list-row">
-        <span class="tnum muted">${fmtShort(e.date)}</span>
-        <span class="grow">${e.mode === 'strength' ? html`<b>${e.exercise}</b> · ${e.loadKg} kg × ${e.reps || 1}${e1rm(e.loadKg, e.reps || 1) && (e.reps || 1) > 1 ? html`<span class="muted"> (≈1RM ${fmtNum(e1rm(e.loadKg, e.reps), 1)})</span>` : ''}` : e.mode === 'de' ? html`<b>Dynamic Effort · ${e.exercise || (e.body === 'upper' ? 'horní' : 'spodní')}</b> · ${e.loadKg ? e.loadKg + ' kg · ' : ''}${e.speedMps} m/s` : html`<b>${(defs.find((d) => d.id === e.testId) || { name: e.testId }).name}</b> · ${e.value} ${(defs.find((d) => d.id === e.testId) || {}).unit || ''}`}${e.note && html`<span class="muted small"> — ${e.note}</span>`}</span>
-        <${Btn} small icon="edit" title="Upravit" onClick=${() => setForm(clone(e))} />
-      </div>`)}${!es.length && html`<p class="muted">Zatím bez testů.</p>`}</div>
-    <//>
-    ${form && html`<${TestForm} pid=${id} form=${form} onClose=${() => setForm(null)} />`}
-  </div>`;
-}
 function TestForm({ pid, form: init, onClose }) {
   const [f, setF] = useState(init);
   const u = (k) => (e) => setF({ ...f, [k]: e && e.target ? e.target.value : e });

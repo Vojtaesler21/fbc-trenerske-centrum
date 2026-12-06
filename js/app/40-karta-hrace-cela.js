@@ -61,9 +61,6 @@ function PlayerHistoryView({ c }) {
     ${list.length > 15 && html`<${Btn} small onClick=${() => setAll(!all)}>${all ? 'Méně' : `Zobrazit všech ${list.length}`}<//>`}
   <//>`;
 }
-function PlayerFullCard({ c }) {
-  return html`<${PlayerHealthView} c=${c} /><${PlayerScreenView} c=${c} /><${PlayerTestsView} c=${c} /><${PlayerHistoryView} c=${c} />`;
-}
 
 /* ---------- zdraví: zranění, fáze návratu, plán, poznámky (vlastní případy hráče) ---------- */
 const __buildCardFull = buildCard;

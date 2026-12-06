@@ -6,8 +6,8 @@ const SC_TYPES = ['gym', 'pohyb', 'kondice', 'fyzio', 'regen'];
 const KEY_LIFTS = ['Trap Bar Deadlift', 'Deadlift', 'Back Squat', 'Front Squat', 'Bench Press', 'Rack Pull', 'Deficit Deadlift', 'Box Squat'];
 
 /* pořadí podle důležitosti: denně → týdně → dlouhodobě → knihovny */
-const KONDICE_GROUPS = { prehled: ['prehled'], pripravenost: ['dnes', 'zatez', 'dochazka'], zdravi: ['zraneni', 'nemoc', 'diagnostika'], treninky: ['treninky', 'programy', 'sablony', 'obsah'], vykon: ['bodb', 'rekordy', 'maxima'], hraci: ['karty'], cviky: ['cviky', 'gymy'], pohybovka: ['pohybovka'] };
-const KONDICE_SUB = { dnes: 'Dnes', zatez: 'Zátěž', dochazka: 'Odevzdávání', zraneni: 'Zranění', nemoc: 'Nemoc', diagnostika: 'Diagnostika', treninky: 'Tréninky', programy: 'Programy', sablony: 'Šablony', obsah: 'Co trénujeme', bodb: 'Bod B', rekordy: 'Rekordy', maxima: 'Maximálky a váha', tym: 'Nástěnka', karty: 'Kondiční karty', rust: 'Růst a PHV', cviky: 'Cviky', gymy: 'Gymy' };
+const KONDICE_GROUPS = { prehled: ['prehled'], pripravenost: ['dnes', 'zatez', 'dochazka'], zdravi: ['zraneni', 'nemoc', 'diagnostika'], treninky: ['treninky', 'programy', 'sablony', 'obsah'], vykon: ['bodb', 'rekordy', 'maxima'], hraci: ['karty'], pohybovka: ['pohybovka'] };
+const KONDICE_SUB = { dnes: 'Dnes', zatez: 'Zátěž', dochazka: 'Odevzdávání', zraneni: 'Zranění', nemoc: 'Nemoc', diagnostika: 'Diagnostika', treninky: 'Tréninky', programy: 'Programy', sablony: 'Šablony', obsah: 'Co trénujeme', bodb: 'Bod B', rekordy: 'Rekordy', maxima: 'Maximálky a váha', karty: 'Kondiční karty', };
 function KondiceView({ sub }) {
   const cur = sub || 'prehled';
   const grp = Object.keys(KONDICE_GROUPS).find((g) => KONDICE_GROUPS[g].includes(cur)) || 'prehled';
@@ -19,23 +19,20 @@ function KondiceView({ sub }) {
     <${PageHead} eyebrow="Silově kondiční příprava" title="Kondice a fyzio" sub="Jak na tom tým dnes je, zdraví, co trénuje a jak se zlepšuje."
       actions=${html`<${Btn} icon="edit" onClick=${() => { S.ui.quick = true; notify(); }}>Rychlý zápis<//><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today())}>Gym trénink<//>`} />
     <${Tabs} value=${grp} onChange=${(t) => go('kondice-' + KONDICE_GROUPS[t][0])} tabs=${tabs} />
-    ${subs.length > 1 && html`<${Seg} value=${cur} onChange=${(v) => go('kondice-' + v)} options=${subs.map((k) => [k, KONDICE_SUB[k] + (k === 'cviky' && Object.keys(S.d.gymex).length ? ' · ' + Object.keys(S.d.gymex).length : k === 'gymy' && Object.keys(S.d.gyms).length ? ' · ' + Object.keys(S.d.gyms).length : '') + (k === 'programy' && Object.keys(S.d.programs).length ? ' · ' + Object.keys(S.d.programs).length : k === 'sablony' && sessionsList().filter((x) => x.tpl).length ? ' · ' + sessionsList().filter((x) => x.tpl).length : '')])} />`}
-    ${cur === 'prehled' && (typeof KondiceHome === 'function' ? html`<${KondiceHome} />` : html`<${ScOverview} />`)}
-    ${cur === 'dnes' && html`<div class="stack">${typeof KondiceHome === 'function' && html`<${AttentionCard} />`}<${ReadinessBoard} ps=${playersInScope()} /></div>`}
+    ${subs.length > 1 && html`<${Seg} value=${cur} onChange=${(v) => go('kondice-' + v)} options=${subs.map((k) => [k, KONDICE_SUB[k] + (k === 'programy' && Object.keys(S.d.programs).length ? ' · ' + Object.keys(S.d.programs).length : k === 'sablony' && sessionsList().filter((x) => x.tpl).length ? ' · ' + sessionsList().filter((x) => x.tpl).length : '')])} />`}
+    ${cur === 'prehled' && html`<${KondiceHome} />`}
+    ${cur === 'dnes' && html`<div class="stack"><${AttentionCard} /><${ReadinessBoard} ps=${playersInScope()} /></div>`}
     ${cur === 'zatez' && html`<${LoadTable} ps=${playersInScope()} />`}
-    ${cur === 'obsah' && typeof KondiceHome === 'function' && html`<div class="stack"><${ContentCard} /><${FocusCard} /></div>`}
+    ${cur === 'obsah' && html`<div class="stack"><${ContentCard} /><${FocusCard} /></div>`}
     ${cur === 'zraneni' && html`<${PhysioCases} embedded />`}
     ${cur === 'diagnostika' && (canMed() ? html`<${DiagnosticsView} />` : html`<${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér" />`)}
-    ${cur === 'nemoc' && (typeof IllnessView === 'function' ? html`<${IllnessView} />` : null)}
-    ${cur === 'bodb' && (typeof BodBView === 'function' ? html`<${BodBView} />` : null)}
-    ${cur === 'dochazka' && html`<div class="stack">${typeof KondiceHome === 'function' && html`<${MissingCard} />`}<${AttendanceTable} ps=${playersInScope()} /></div>`}
+    ${cur === 'nemoc' && html`<${IllnessView} />`}
+    ${cur === 'bodb' && html`<${BodBView} />`}
+    ${cur === 'dochazka' && html`<div class="stack"><${MissingCard} /><${AttendanceTable} ps=${playersInScope()} /></div>`}
     ${cur === 'programy' && html`<${ProgramsView} />`}
-    ${cur === 'treninky' && html`<div class="stack"><${ScSessions} />${typeof KondiceHome === 'function' && html`<${GymWeekCard} />`}</div>`}
+    ${cur === 'treninky' && html`<div class="stack"><${ScSessions} /><${GymWeekCard} /></div>`}
     ${cur === 'maxima' && html`<${TeamTests} ps=${playersInScope()} />`}
     ${cur === 'karty' && html`<${CardsOverview} />`}
-    ${cur === 'rust' && html`<${GrowthTeam} />`}
-    ${cur === 'cviky' && html`<${GymLibrary} />`}
-    ${cur === 'gymy' && html`<${GymsView} />`}
     ${cur === 'rekordy' && html`<div class="stack"><${RecordsTab} /></div>`}
     ${cur === 'sablony' && html`<${PlayerTemplates} />`}
     ${cur === 'pohybovka' && html`<${DrillLibrary} domain="pohyb" />`}
@@ -66,61 +63,6 @@ function recentPRs(days = 21) {
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 }
 
-function ScOverview() {
-  const t = today(); const ws = weekStart(t);
-  const sess = scSessions();
-  const week = sess.filter((s) => s.date >= ws && s.date <= addDays(ws, 6)).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
-  const past = sess.filter((s) => s.date && s.date < t && s.date >= addDays(t, -14));
-  const comp = past.map(compliance).filter(Boolean);
-  const compPct = comp.length ? comp.reduce((a, c) => a + c.done, 0) / Math.max(1, comp.reduce((a, c) => a + c.total, 0)) : null;
-  const ps = playersInScope();
-  const scores = ps.map((p) => wellScore(wellnessFor(p.id, t))).filter((x) => x != null);
-  const prs = recentPRs();
-  const cardsDone = ps.filter((p) => S.d.cards[p.id] && Object.keys(S.d.cards[p.id].movement || {}).length).length;
-  const attention = ps.map((p) => { const w = wellnessFor(p.id, t); const ls = loadSummary(p.id); const it = [];
-    if (availability(p.id) !== 'ok') it.push([AVAIL[availability(p.id)].tone, AVAIL[availability(p.id)].short + ((S.d.players[p.id].avail || {}).note ? ' · ' + S.d.players[p.id].avail.note : '')]);
-    if (w && w.pain && (w.pain.areas || []).length) it.push(['warn', 'Bolest: ' + w.pain.areas.join(', ')]);
-    if (acwrTone(ls.acwr) === 'bad') it.push(['bad', 'ACWR ' + fmtNum(ls.acwr, 2)]);
-    return { p, it }; }).filter((x) => x.it.length);
-  return html`<div class="stack">
-    <${TodayTodo} />
-    <${CoachChallenge} />
-    <${AlertsCard} />
-    <div class="stats">
-      <${Stat} icon="dumbbell" label="S&C jednotek tento týden" value=${week.length} />
-      <${Stat} icon="check" label="Odevzdáno · 14 dní" value=${compPct != null ? Math.round(compPct * 100) + ' %' : '—'} sub="výsledky z gymu / RPE" tone=${compPct == null ? null : compPct > 0.8 ? 'ok' : compPct > 0.5 ? 'warn' : 'bad'} />
-      <${Stat} icon="pulse" label="Připravenost dnes" value=${scores.length ? fmtNum(scores.reduce((a, b) => a + b, 0) / scores.length, 1) : '—'} sub=${`${scores.length}/${ps.length} vyplnilo`} />
-      <${Stat} icon="layers" label="Kondiční karty" value=${`${cardsDone}/${ps.length}`} sub="s pohybovým vyšetřením" />
-    </div>
-    <div class="grid2">
-      <${Card} title="Tento týden" eyebrow="Gym · pohybovka · kondice" actions=${html`<${NewSessionMenu} kind="ghost" label="Naplánovat" />`}>
-        ${week.length ? html`<div class="slist slist-flat">${week.map((s) => { const c = compliance(s); return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
-          <span class="srow-d"><b>${relDay(s.date)}</b><span>${s.start || ''}</span></span><${TypeTag} type=${s.type} small />
-          <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).short}${s.programId && S.d.programs[s.programId] ? ' · ' + S.d.programs[s.programId].title : ''}</span></span>
-          ${c && html`<${Pill} tone=${c.done === c.total ? 'ok' : c.done ? 'warn' : 'mute'}>${c.done}/${c.total}<//>`}</button>`; })}</div>`
-          : html`<${Empty} icon="dumbbell" title="Tento týden žádná S&C jednotka">Naplánujte gym trénink nebo nasaďte program.<//>`}
-      <//>
-      <${Card} title="Pozornost" eyebrow="Před zatížením">
-        <div class="attn">${attention.map(({ p, it }) => html`<button type="button" class="attn-r" onClick=${() => go('h-' + p.id)}>${it.map(([tone, txt]) => html`<${Pill} tone=${tone}>${txt}<//>`)}<b>${p.name}</b></button>`)}
-          ${!attention.length && html`<p class="muted">Nikdo nehlásí omezení, bolest ani přetížení.</p>`}</div>
-      <//>
-    </div>
-    <div class="grid2">
-      <${Card} title="Nové osobní rekordy" eyebrow="Posledních 21 dní">
-        ${prs.length ? html`<div class="list">${prs.map((r) => html`<div class="list-row"><${Icon} n="trophy" cls="tone-ok" /><span class="grow"><b>${playerName(r.pid)}</b> · ${r.ex}</span><span class="tnum"><b>${fmtNum(r.kg, 1)}</b> kg <span class="muted small">(z ${fmtNum(r.prev, 1)})</span></span></div>`)}</div>`
-          : html`<p class="muted">Osobáky se objeví, jakmile hráči zapíšou váhy ve své aplikaci a překonají svůj test.</p>`}
-      <//>
-      <${Card} title="Rychlé akce">
-        <div class="qa">
-          <button type="button" class="qa-i" onClick=${() => newSession('gym', today())}><${Icon} n="dumbbell" /><b>Gym trénink</b><span>Bloky, série, % 1RM</span></button>
-          <button type="button" class="qa-i" onClick=${() => go('kondice-programy')}><${Icon} n="layers" /><b>Vícetýdenní program</b><span>Nasadit do kalendáře</span></button>
-          <button type="button" class="qa-i" onClick=${() => go('kondice-maxima')}><${Icon} n="bar" /><b>Zapsat testy</b><span>Hromadně pro tým</span></button>
-          <button type="button" class="qa-i" onClick=${() => go('kondice-sablony')}><${Icon} n="users" /><b>Šablona pro hráče</b><span>Trénink k samostatnému cvičení</span></button>
-        </div>
-      <//>
-    </div>
-  </div>`;
-}
 
 function ScSessions() {
   const [when, setWhen] = useState('up');
@@ -136,44 +78,7 @@ function ScSessions() {
   </div>`;
 }
 
-/* ---------- maxima ---------- */
-function MaxBoard() {
-  const ps = playersInScope();
-  const lifts = [...new Set([...KEY_LIFTS, ...ps.flatMap((p) => ((S.d.tests[p.id] || {}).entries || []).filter((e) => e.mode === 'strength').map((e) => e.exercise))].filter(Boolean))]
-    .filter((l) => ps.some((p) => best1RM(p.id, l)));
-  if (!lifts.length) return html`<${Card} title="Silová maxima"><p class="muted">Zatím žádné silové testy. Zapište je v kartě hráče (Testy a maxima) nebo nechte hráče zapisovat váhy ve své aplikaci.</p><//>`;
-  return html`<${Card} title="Silová maxima" eyebrow="Nejlepší 1RM (test nebo odhad z gymu) · × vlastní váha" pad=${false}>
-    <div class="tbl-w tbl-w-flat"><table class="tbl"><thead><tr><th>Hráč</th><th>Váha</th>${lifts.map((l) => html`<th>${l}</th>`)}</tr></thead><tbody>
-      ${ps.map((p) => { const bw = num(p.weight); return html`<tr><td><button type="button" class="link" onClick=${() => go('h-' + p.id)}>${p.name}</button></td><td class="tnum muted">${bw ? fmtNum(bw, 1) : '—'}</td>
-        ${lifts.map((l) => { const rm = best1RM(p.id, l); const rel = rm && bw ? rm / bw : null; const band = relBand(rel); return html`<td class="tnum">${rm ? html`<b>${fmtNum(rm, 1)}</b>${rel ? html` <span class=${'pill pill-' + band.tone}>${fmtNum(rel, 2)}×</span>` : ''}` : html`<span class="muted">—</span>`}</td>`; })}</tr>`; })}
-    </tbody></table></div>
-  <//>`;
-}
 
-/* ---------- přehled kondičních karet ---------- */
-function CardsOverview() {
-  const ps = playersInScope();
-  return html`<div class="stack">
-    <p class="muted small"><${Icon} n="lock" size=${13} /> Interní karty pro trenéry. Kliknutím otevřete kartu hráče.</p>
-    <div class="ccgrid">${ps.map((p) => {
-      const c = S.d.cards[p.id] || {};
-      const mv = c.movement || {};
-      const filled = Object.values(mv).filter((m) => m && m.range).length;
-      const bad = Object.entries(mv).filter(([, m]) => m && (m.range === 'Horší' || m.range === 'Špatná' || (m.sensations || []).includes('Bolest')));
-      const lower = relStrength(p.id, 'lower'); const band = relBand(lower.rel);
-      const gs = c.goalStatus || {};
-      return html`<button type="button" class="ccx" onClick=${() => { pref.set('ptab', 'card'); go('h-' + p.id); }}>
-        <div class="ccx-h"><${Avatar} name=${p.name} size=${34} tone=${AVAIL[availability(p.id)].tone} /><div class="grow"><b>${p.name}</b><span class="muted small">${p.position || ''}${p.weight ? ' · ' + fmtNum(p.weight, 1) + ' kg' : ''}</span></div></div>
-        <div class="ccx-m"><span class="kl">Pohybové vyšetření</span><span class="meter meter-accent"><i style=${`width:${(filled / ALL_MOVE_KEYS.length) * 100}%`}></i></span><span class="tnum small">${filled}/${ALL_MOVE_KEYS.length}</span></div>
-        ${bad.length > 0 && html`<div class="ccx-flags">${bad.slice(0, 4).map(([k, m]) => html`<span class=${cls('mv-s', (m.sensations || []).includes('Bolest') && 'mv-pain')}>${moveLabel(k)} · ${m.range || 'bolest'}</span>`)}${bad.length > 4 && html`<span class="muted small">+${bad.length - 4}</span>`}</div>`}
-        <div class="ccx-g">${GOAL_STATUS_FIELDS.map((f) => html`<span class=${'gsd gsd-' + (GOAL_STATUS_VALUES.indexOf(gs[f.id]) + 1)} title=${`${f.label}: ${gs[f.id] || 'nezaznamenáno'}`}>${({ abs: 'Abs. síla', speed: 'Rychl. síla', reactive: 'Reakt.', joint: 'Klouby' })[f.id]}</span>`)}</div>
-        <div class="ccx-f"><span>Rel. síla dolní</span><b class=${'tone-' + (band ? band.tone : 'mute')}>${lower.rel ? fmtNum(lower.rel, 2) + '×' : '—'}</b></div>
-        ${c.note && html`<p class="ccx-n">${c.note.slice(0, 120)}${c.note.length > 120 ? '…' : ''}</p>`}
-      </button>`;
-    })}</div>
-    ${!ps.length && html`<${Empty} icon="users" title="Žádní hráči v rozsahu" />`}
-  </div>`;
-}
 function moveLabel(key) {
   const parts = key.split('_');
   const j = JOINTS.find((x) => x.id === parts[0]);

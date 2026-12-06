@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   21 · RYCHLÝ ZÁPIS — jeden řádek = test do karty, grafu i maxim
+   24 · RYCHLÝ ZÁPIS — jeden řádek = test do karty, grafu i maxim
    ============================================================ */
 const LIFT_ALIAS = [[/^(dl|deadlift|mrtv)/, 'Deadlift'], [/^(tbdl|trap|tb)/, 'Trap Bar Deadlift'], [/^(bs|squat|drep|back)/, 'Back Squat'], [/^(fs|front)/, 'Front Squat'], [/^(bp|bench|benc|tlak)/, 'Bench Press'], [/^(rp|rack)/, 'Rack Pull'], [/^(sp|ohp|shoulder|military)/, 'Shoulder Press'], [/^(pu|pull|shyb|prit)/, 'Pull-up (+kg)'], [/^(row|vesl)/, 'Bench Row']];
 function quickParse(line, ps) {

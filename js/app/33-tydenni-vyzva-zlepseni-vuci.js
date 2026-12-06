@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   30 · TÝDENNÍ VÝZVA (zlepšení vůči sobě) + NÁVRH LEHČÍHO TÝDNE
+   33 · TÝDENNÍ VÝZVA (zlepšení vůči sobě) + NÁVRH LEHČÍHO TÝDNE
    ============================================================ */
 GLOSSARY.challenge = { t: 'Týdenní výzva', d: 'Žebříček podle toho, o kolik ses tento týden zlepšil sám proti sobě — tvůj nejlepší výkon v každém cviku tento týden proti tvému nejlepšímu za předchozí 4 týdny. Nezáleží na tom, kolik zvedneš, ale o kolik se posuneš. V pondělí se začíná znovu.' };
 GLOSSARY.deload = { t: 'Lehčí týden (deload)', d: 'Týden s nižší zátěží (asi −15 % váhy, kvalita pohybu, víc spánku). Tělo se zregeneruje a výkon pak zase roste. Navrhuje se, když výkon dva tréninky po sobě klesá a tréninky jsou hodně těžké.' };
@@ -51,13 +51,6 @@ function TeamChallenge({ pid, cat }) {
     ${show.length ? html`<${BoardRows} rows=${show} me=${pid} />` : html`<p class="muted small">Tento týden zatím nikdo. Zapiš trénink a buď první v žebříčku!</p>`}
     ${mine ? html`<p class="small"><b>${mine.rank}. místo</b> · zlepšil ses v ${mine.up} z ${mine.of} cviků.${mine.rank > 1 ? ' Překonej se v dalším tréninku a posuň se nahoru!' : ' Jsi na špici — udrž to!'}</p>`
       : html`<p class="muted small">Do žebříčku se dostaneš, když tento týden zopakuješ cvik, který jsi cvičil v posledních 4 týdnech.</p>`}
-  <//>`;
-}
-function CoachChallenge() {
-  const b = computeBoard(); const cats = categories().filter((c) => scopeCats().includes(c.id) && (b.cats[c.id] || []).length);
-  if (!cats.length) return null;
-  return html`<${Card} title=${html`Týdenní výzva <${Info} k="challenge" />`} eyebrow="Zlepšení vůči sobě · hráči s účtem vidí žebříček své kategorie">
-    ${cats.map((c) => html`<div class="stack-s"><div class="field-l">${c.name}</div><${BoardRows} rows=${b.cats[c.id].slice(0, 5).map((r, i) => ({ ...r, rank: i + 1 }))} /></div>`)}
   <//>`;
 }
 

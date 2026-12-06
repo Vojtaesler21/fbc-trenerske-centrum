@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   24 · PROPOJENÍ ZDRAVÍ — zranění ↔ pohybové vyšetření ↔ hlášená bolest
+   27 · PROPOJENÍ ZDRAVÍ — zranění ↔ pohybové vyšetření ↔ hlášená bolest
    ============================================================ */
 const AREA_JOINT = { 'Hlava/krk': ['cervical'], 'Rameno': ['shoulder'], 'Loket/předloktí': ['elbow'], 'Zápěstí/ruka': ['wrist'], 'Hrudník/žebra': ['thoracic'], 'Záda – horní': ['thoracic'], 'Záda – bederní': ['spine'], 'Kyčel/tříslo': ['hip'], 'Hýždě': ['hip'], 'Stehno – přední': ['hip', 'knee'], 'Stehno – zadní': ['hip', 'knee'], 'Koleno': ['knee'], 'Lýtko/holeň': ['ankle'], 'Achillova šlacha': ['ankle'], 'Kotník': ['ankle'], 'Chodidlo': ['ankle'] };
 const JOINT_AREA = { cervical: 'Hlava/krk', shoulder: 'Rameno', elbow: 'Loket/předloktí', wrist: 'Zápěstí/ruka', thoracic: 'Záda – horní', spine: 'Záda – bederní', hip: 'Kyčel/tříslo', knee: 'Koleno', ankle: 'Kotník' };

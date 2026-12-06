@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   20 · HRÁČSKÉ ÚČTY (px/<uid>) — hráč zapisuje do svého dokumentu,
+   23 · HRÁČSKÉ ÚČTY (px/<uid>) — hráč zapisuje do svého dokumentu,
         trenérská aplikace to automaticky přepíše do karet
    ============================================================ */
 const normTxt = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

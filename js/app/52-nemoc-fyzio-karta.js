@@ -117,7 +117,7 @@ function PlayerBodB({ pid }) {
 }
 
 /* ---------- Hráči → Kondiční karty: místo starých teček Bod B ---------- */
-CardsOverview = function () {
+function CardsOverview() {
   const ps = playersInScope().map((p) => ({ p, b: bodB(p.id) })).sort((a, b) => b.b.count - a.b.count || a.p.name.localeCompare(b.p.name));
   return html`<div class="stack">
     <p class="muted small"><${Icon} n="lock" size=${13} /> Interní karty pro trenéry. Klepni na hráče pro celou kartu.</p>

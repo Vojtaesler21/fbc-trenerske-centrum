@@ -76,7 +76,7 @@ function MatchBanner({ t, ws }) {
   </button>`;
 }
 
-Dashboard = function () {
+function Dashboard() {
   const t = today();
   const ws = weekStart(t);
   const sess = sessionsList().filter((s) => inScope(s.cat));

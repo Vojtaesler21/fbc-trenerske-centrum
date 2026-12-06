@@ -12,7 +12,6 @@ const BODB_STR = { b: 1.5, top: 2.0, near: 1.3 };
 const BODB_SPEED = { load: 1.0, ms: 1.0, near: 0.9, weeks: 16 };
 const BODB_PILLARS = [['str', 'Silově'], ['speed', 'Rychlostně'], ['joint', 'Klouby'], ['reactive', 'Reaktivně']];
 const BODB_ICON = { yes: '✓', near: '~', no: '✕', none: '?' };
-const BODB_TONE = { yes: 'ok', near: 'warn', no: 'bad', none: 'mute' };
 const CONNECTIVE = ['Vazivové/kloubní', 'Šlachové'];
 
 function bodbPain(pid) {
@@ -28,25 +27,6 @@ function bodbStrength(pid) {
   if (!r.rel) return { st: 'none', why: r.entry ? 'chybí tělesná hmotnost' : 'zatím bez silového testu' };
   const txt = `${fmtNum(r.rel, 2)} × BW · ${r.entry.exercise}`;
   return { st: r.rel >= BODB_STR.b ? 'yes' : r.rel >= BODB_STR.near ? 'near' : 'no', val: r.rel, why: txt + (r.rel >= BODB_STR.top ? ' · výborně' : r.rel < BODB_STR.b ? ` · chybí ${fmtNum(BODB_STR.b - r.rel, 2)} × BW` : '') };
-}
-/* 2 · Rychlostně: rychlost při 1,0 × BW (přímo, nebo odhad z profilu zátěž–rychlost) */
-function bodbSpeed(pid) {
-  const bw = playerBW(pid);
-  const es = testEntries(pid).filter((e) => e.mode === 'de' && (e.body || 'lower') === 'lower' && num(e.loadKg) && num(e.speedMps) && (e.date || '') >= addDays(today(), -BODB_SPEED.weeks * 7));
-  if (!es.length) return { st: 'none', why: 'zatím bez DE rychlosti' };
-  if (!bw) return { st: 'none', why: 'chybí tělesná hmotnost' };
-  const target = BODB_SPEED.load * bw;
-  const at = es.filter((e) => num(e.loadKg) >= target * 0.97).sort((a, b) => num(b.speedMps) - num(a.speedMps))[0];
-  let v = null, est = false;
-  if (at) v = num(at.speedMps);
-  else if (es.length >= 2) {
-    const xs = es.map((e) => num(e.loadKg)), ys = es.map((e) => num(e.speedMps)); const n = xs.length;
-    const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
-    const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0); const k = sxx ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx : 0;
-    if (k < 0) { v = my + k * (target - mx); est = true; }
-  }
-  if (v == null) return { st: 'none', why: `chybí DE při ${fmtNum(target, 0)} kg (1,0 × BW)` };
-  return { st: v >= BODB_SPEED.ms ? 'yes' : v >= BODB_SPEED.near ? 'near' : 'no', val: v, why: `${fmtNum(v, 2)} m/s při ${fmtNum(target, 0)} kg${est ? ' · odhad z profilu' : ''}` };
 }
 /* 3 · Klouby (Joint function) */
 function bodbJoint(pid) {
