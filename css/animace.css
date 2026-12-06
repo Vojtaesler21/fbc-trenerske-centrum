@@ -470,3 +470,22 @@ p, li { line-height: 1.45; }
   .wday-b .ogym { width: 100%; }
 }
 @media (max-width: 760px) { .wday-b { align-items: stretch; } .wday-empty { align-self: flex-start; } }
+
+/* ---------- telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý ---------- */
+@media (max-width: 900px) {
+  .content { padding-bottom: calc(var(--nav-h) + 104px + env(safe-area-inset-bottom)) !important; }
+  body:has(.sess-h) .content, body:has(.chat-page) .content { padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 600px) {
+  .page > .chips, .page > .stack > .chips:first-child, .calbar + .chips, .page > div > .chips:first-child { scroll-padding-inline: 14px; }
+  .bnav-i span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+}
+/* telefon: dlaždice se souhrnem bez osiřelé poslední dlaždice (3 vedle sebe, lichá poslední přes celou šířku) */
+@media (max-width: 900px) {
+  .stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats:has(> :nth-child(3):last-child) .stat { padding: 10px; }
+  .stats:has(> :nth-child(3):last-child) .stat-v { font-size: 22px; }
+  .stats:not(:has(> :nth-child(3):last-child)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* telefon: menu „⋯ Více“ v detailu tréninku se otevírá doprava, ne mimo obrazovku */
+@media (max-width: 600px) { .sess-foot .more-b { left: 0; right: auto; } }
