@@ -569,3 +569,74 @@ p, li { line-height: 1.45; }
 .mdx-ov { box-shadow: inset 0 -3px 0 var(--accent, #e33); }
 
 .mdx-new { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line, #444); border-radius: 12px; }
+
+/* =============================================================
+   VÝKON NA TELEFONU + ANIMACE (prosinec 2026)
+   ============================================================= */
+/* plynulé posouvání: fixní pozadí a rozmazání lišty se na telefonu překreslují při každém posunu */
+@media (hover: none), (max-width: 760px) {
+  body { background-attachment: scroll !important; }
+  .top { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: color-mix(in srgb, var(--surface) 97%, transparent) !important; }
+  .toast { backdrop-filter: none !important; }
+}
+/* nekonečné animace stínu / pozadí překreslují stále → jen pár opakování */
+.bell-b, .nav-b, .bnav-n, .mbar.is-mw, .grp-live, .lf-pr { animation-iteration-count: 3 !important; }
+.own-cta::after, .wb-r.first::after { animation-iteration-count: 2 !important; }
+/* záhlaví přehledu: místo posunu pozadí (překreslení) jen posun vrstvy (GPU) */
+.hero { animation: none !important; background-size: auto !important; }
+.hero::before { content: ''; position: absolute; inset: -40%; pointer-events: none; z-index: 0;
+  background: radial-gradient(closest-side at 30% 35%, rgba(255,255,255,.10), transparent 70%), radial-gradient(closest-side at 75% 70%, rgba(227,18,47,.28), transparent 70%);
+  animation: fxDrift 16s ease-in-out infinite alternate; will-change: transform; }
+.hero > * { position: relative; z-index: 1; }
+@keyframes fxDrift { from { transform: translate3d(-6%, -4%, 0) rotate(0); } to { transform: translate3d(6%, 4%, 0) rotate(8deg); } }
+/* dlouhé stránky: prohlížeč nevykresluje karty mimo obrazovku */
+.progs > .prog, .exp-l > .exp-i { content-visibility: auto; contain-intrinsic-size: auto 220px; }
+
+/* ---------- přechody: obrazovky už animuje .route-anim, tady jen postupné karty ---------- */
+/* karty a řádky postupně najedou */
+.page .card:nth-child(2) { animation-delay: .04s; } .page .card:nth-child(3) { animation-delay: .08s; }
+.page .card:nth-child(4) { animation-delay: .12s; } .page .card:nth-child(5) { animation-delay: .16s; }
+.page .card:nth-child(n+6) { animation-delay: .2s; }
+.list > .list-row, .stats > * { animation: fxRow .34s cubic-bezier(.2,.8,.2,1) backwards; }
+.list > .list-row:nth-child(2), .stats > :nth-child(2) { animation-delay: .03s; } .list > .list-row:nth-child(3), .stats > :nth-child(3) { animation-delay: .06s; }
+.list > .list-row:nth-child(4), .stats > :nth-child(4) { animation-delay: .09s; } .list > .list-row:nth-child(n+5), .stats > :nth-child(n+5) { animation-delay: .12s; }
+@keyframes fxRow { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+
+/* ---------- dotyk a hover ---------- */
+@media (hover: hover) {
+  .card { transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, border-color .25s ease; }
+  .prog:hover, .kt:hover, .ccx:hover, .srow:hover, .tcard:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+  .btn-primary, .btn.primary { background-size: 200% 100%; transition: background-position .5s ease, transform .15s ease, box-shadow .25s ease; }
+  .btn-primary:hover, .btn.primary:hover { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
+.chip { transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s cubic-bezier(.3,1.6,.5,1), opacity .2s ease; }
+.chip.on { transform: scale(1.02); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; transition: outline-offset .15s ease; }
+/* vybraný čip: krátké „cvaknutí“ */
+.ppick .chip.on::before { display: inline-block; animation: fxTick .35s cubic-bezier(.3,1.6,.5,1); }
+@keyframes fxTick { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+
+/* ---------- čísla a ukazatele ---------- */
+@keyframes fxPop { from { opacity: 0; transform: scale(.7); } }
+.pill { animation: fxPop .35s cubic-bezier(.3,1.5,.5,1) backwards; }
+
+/* ---------- horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí) ---------- */
+@supports (animation-timeline: scroll()) {
+  .top { animation: fxTopShadow linear both; animation-timeline: scroll(root); animation-range: 0 80px; }
+  @keyframes fxTopShadow { from { box-shadow: none; } to { box-shadow: 0 6px 20px rgba(0,0,0,.18); } }
+}
+
+/* ---------- rozbalovací náhled, detaily ---------- */
+details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) backwards; }
+.mdx-slot { transition: transform .2s ease, background-color .2s ease; border-radius: 10px; }
+.mdx-slot:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .list > .list-row, .stats > *, .pill, .hero::before, .ppick .chip.on::before, details[open] > summary ~ *, .top { animation: none !important; }
+}
+
+/* kompaktní dlaždice čísel (týdenní report, statistiky hráče) */
+.stats-c { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.stats-c .stat { padding: 8px 10px; }
+.stats-c .stat-v { font-size: 21px !important; }
+.stats-c .stat-l { font-size: 11px; line-height: 1.2; }

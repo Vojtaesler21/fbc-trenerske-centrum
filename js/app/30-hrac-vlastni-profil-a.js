@@ -274,7 +274,7 @@ function PlayerApp() {
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
     ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
-    ${!fs && !well && !self && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Plán', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
+    ${!fs && !well && !self && (hasW || !pid) && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Plán', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
   </div>`;
 }
 

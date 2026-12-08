@@ -64,7 +64,7 @@ function LigaStatCard({ pid }) {
   const D = statsData(p.cat || ligaCat()); const r = (D.rows || []).find((x) => x.pid === pid);
   if (!r) return null;
   return html`<${Card} title="Statistiky v soutěži" eyebrow=${D.demo ? 'ukázka' : 'ceskyflorbal.cz · ' + (D.updated ? fmtShort(D.updated.slice(0, 10)) : '')}>
-    <div class="stats">${[['Zápasy', r.z], ['Góly', r.g], ['Asistence', r.a], ['Body', (r.g || 0) + (r.a || 0)], ['+/−', r.pm], ['Trestné min.', r.tm]].map(([l, v]) => html`<${Stat} label=${l} value=${v ?? '—'} />`)}</div>
+    <div class="stats stats-c">${[['Zápasy', r.z], ['Góly', r.g], ['Asistence', r.a], ['Body', (r.g || 0) + (r.a || 0)], ['+/−', r.pm], ['Trestné min.', r.tm]].map(([l, v]) => html`<${Stat} label=${l} value=${v ?? '—'} />`)}</div>
   <//>`;
 }
 /* týdenní report pro trenéra: minulý týden (po–ne) v aktuální kategorii */
@@ -81,7 +81,7 @@ function weekReport(from) {
 function WeekReport() {
   const from = addDays(weekStart(today()), -7), r = weekReport(from), pc = (v) => (v == null ? '—' : v + ' %'), f1 = (v) => (v == null ? '—' : fmtNum(v, 1));
   return html`<${Card} title="Týdenní report" eyebrow=${`Minulý týden · ${fmtShort(from)} – ${fmtShort(r.to)}`}>
-    <div class="stats">${[['Tréninky', r.n], ['Docházka', pc(r.att)], ['Wellness vyplněno', pc(r.fill)], ['Wellness průměr', f1(r.well) + ' / 5'], ['Průměr RPE', f1(r.rpe)], ['Aktivní zranění', r.inj], ['Nové rekordy', r.prs]].map(([l, v]) => html`<${Stat} label=${l} value=${v} />`)}</div>
+    <div class="stats stats-c">${[['Tréninky', r.n], ['Docházka', pc(r.att)], ['Wellness vyplněno', pc(r.fill)], ['Wellness průměr', f1(r.well) + ' / 5'], ['Průměr RPE', f1(r.rpe)], ['Aktivní zranění', r.inj], ['Nové rekordy', r.prs]].map(([l, v]) => html`<${Stat} label=${l} value=${v} />`)}</div>
     ${typeof exportPhysioPdf === 'function' && html`<div class="row end"><${Btn} small icon="download" onClick=${() => exportPhysioPdf(from, r.to)}>PDF zpráva<//></div>`}
   <//>`;
 }
