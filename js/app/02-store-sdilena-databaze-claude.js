@@ -166,11 +166,11 @@ function handleWriteError(e, path) {
   console.warn('write failed', path, e);
 }
 /* offline kopie dat pro tablet v posilovně (bez zdravotních detailů) */
-const CACHE_COLS = ['cfg', 'staff', 'players', 'sessions', 'gymex', 'gyms', 'wellness', 'results', 'loads', 'tests', 'programs', 'pub'];
+const CACHE_COLS = ['cfg', 'staff', 'players', 'sessions', 'gymex', 'gyms', 'wellness', 'results', 'loads', 'tests', 'programs', 'pub', 'px'];
 const CACHE_KEY = () => 'fbc-cache-v1-' + (S.me.id || 'anon');
 let cacheTimer = null;
 function saveCache() {
-  if (S.mode !== 'cloud') return;
+  if (S.mode !== 'cloud' && S.mode !== 'portal') return; // hráč i trenér: poslední data i bez signálu
   clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => { try { localStorage.setItem(CACHE_KEY(), JSON.stringify({ at: Date.now(), d: Object.fromEntries(CACHE_COLS.map((c) => [c, S.d[c]])) })); } catch {} }, 4000);
 }
@@ -324,8 +324,9 @@ async function boot() {
       const to = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
       const st = await to(DB.doc('staff/' + S.me.id).get());
       if (!st.exists) { const px = await to(DB.doc('px/' + S.me.id).get()); if (px.exists) { startPortal(); return; } }
-    } catch (e) { console.warn('identity', e); }
+    } catch (e) { console.warn('identity', e); if (localStorage.getItem('fbc-mode-' + S.me.id) === 'portal') { startPortal(); return; } } // bez signálu: hráč zůstane hráčem
   }
+  try { localStorage.setItem('fbc-mode-' + S.me.id, 'cloud'); } catch {}
   S.mode = 'cloud';
   loadCache();
   subscribeAll(COLS);
@@ -374,6 +375,9 @@ function subscribeAll(cols) {
 }
 function startPortal() {
   S.mode = 'portal';
+  try { localStorage.setItem('fbc-mode-' + S.me.id, 'portal'); } catch {}
+  loadCache(); if (S.mode === 'portal' && typeof hydratePortal === 'function') hydratePortal();
+  S.offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   subscribeAll(['pub']);
   startPx();
   S.phase = 'ready'; notify();

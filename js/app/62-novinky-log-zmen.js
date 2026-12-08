@@ -1,0 +1,44 @@
+/* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
+   ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
+const CHANGELOG = [
+  { d: '2026-12-08', t: 'Přehled na telefonu je kompaktnější – zápas a tento týden jsou hned nahoře, týdenní report níž.', kde: 'Přehled' },
+  { d: '2026-12-08', t: 'Návrhy úprav: hráči s nízkou připraveností, vysokým ACWR nebo zraněním – potvrdíš a dostanou −20 % zátěže.', kde: 'Přehled → Návrhy úprav' },
+  { d: '2026-12-08', t: 'Kdo dnes ještě necvičil + tlačítko Připomenout (zpráva do hráčovy aplikace).', kde: 'Přehled → Dnes ještě necvičili' },
+  { d: '2026-12-08', t: 'Objem po týdnech (tuny a série) a sdílené poznámky trenérů ke každému hráči.', kde: 'Hráči → hráč → Přehled' },
+  { d: '2026-12-08', t: 'Porovnání hráčů napříč kategoriemi a pozicemi (síla ×BW, docházka, wellness, objem).', kde: 'Hráči → dole Porovnání hráčů' },
+  { d: '2026-12-08', t: 'Zápas: výsledek, hodnocení hráčů štítky (např. slabý v souboji) a poznámkou, rozcvička s upozorněním na bolesti.', kde: 'Kalendář → zápas → Hodnocení / Rozcvička' },
+  { d: '2026-12-08', t: 'Po zápase hráč vyplní, jak se mu hrálo, co se povedlo a co zlepšit.', kde: 'Aplikace hráče → zápas → RPE', p: 1 },
+  { d: '2026-12-08', t: 'PDF: vývoj metrik za sezónu po týdnech a tréninky za týden / měsíc / 3 měsíce / sezónu.', kde: 'Hráči → hráč → tlačítka nahoře' },
+  { d: '2026-12-08', t: 'Moje cíle – hráč napíše cíl, trenér ho schválí.', kde: 'Hráč: Profil → Moje cíle · Trenér: Přehled → Cíle ke schválení', p: 1 },
+  { d: '2026-12-08', t: 'Tlačítko „Bolí mě to" u každého cviku – zpráva jde trenérům.', kde: 'Aplikace hráče → trénink → cvik', p: 1 },
+  { d: '2026-12-08', t: 'Graf připravenosti za 30 dní a čas ranní připomínky wellness (výchozí 8:00).', kde: 'Hráč: Profil · Trenér: Moje karta → Moje wellness', p: 1 },
+  { d: '2026-12-08', t: 'Žebříčky (síla, zlepšení, docházka) a odznaky měsíce; v žebříčku se dá skrýt.', kde: 'Hráč: Trénink dole · Trenér: Přehled dole', p: 1 },
+  { d: '2026-12-08', t: 'Oznámení: překonaný rekord, nový top 3 rekord všem, 2 dny bez wellness hráči i trenérům.', kde: 'Přijde samo do telefonu', p: 1 },
+  { d: '2026-12-08', t: 'Živý kalendář – tréninky se samy aktualizují v kalendáři telefonu.', kde: 'Kalendář → Živý kalendář (hráč: Plán)', p: 1 },
+  { d: '2026-12-08', t: 'Barva vzhledu (červená, modrá, zelená, oranžová, fialová) a lepší offline režim i pro hráče.', kde: 'Menu dole vlevo → Vzhled · Hráč: Profil', p: 1 },
+  { d: '2026-12-08', t: 'Během pauzy mezi sériemi displej nezhasne, takže odpočet i zvuk doběhnou.', kde: 'Trénink → pauza', p: 1 },
+];
+const newsList = () => { const from = addDays(today(), -7); return CHANGELOG.filter((x) => x.d > from && (S.mode !== 'portal' || x.p)); };
+const newsUnseen = () => newsList().filter((x) => x.d > pref.get('news-seen', '')).length;
+function NewsPage() {
+  const l = newsList();
+  useEffect(() => { pref.set('news-seen', today()); notify(); }, []);
+  const days = [...new Set(l.map((x) => x.d))].sort().reverse();
+  return html`<div class="page">
+    <${PageHead} eyebrow="Log změn" title="Novinky" sub="Co se v aplikaci změnilo za posledních 7 dní. Starší položky se mažou samy." />
+    ${days.map((d) => html`<${Card} title=${fmtDate(d, { weekday: true })} eyebrow=${l.filter((x) => x.d === d).length + ' změn'}>
+      ${l.filter((x) => x.d === d).map((x) => html`<div class="cn-i"><div>${x.t}</div><div class="muted small">Kde: ${x.kde}</div></div>`)}
+    <//>`)}
+    ${!l.length && html`<${Empty} icon="flag" title="Za posledních 7 dní nic nového" />`}
+  </div>`;
+}
+/* upozornění na nové položky: trenér na Přehledu, hráč v Profilu (rozbalí se rovnou) */
+function NewsNudge() {
+  const n = newsUnseen(), [open, setOpen] = useState(false);
+  if (!n && !open) return null;
+  if (S.mode !== 'portal') return html`<button type="button" class="alert alert-btn" onClick=${() => go('novinky')}><${Icon} n="flag" /><div><b>${n} ${n === 1 ? 'novinka' : n < 5 ? 'novinky' : 'novinek'} v aplikaci</b><div class="small">Co je nového a kde to najdeš</div></div></button>`;
+  return html`<${Card} title="Novinky v aplikaci" eyebrow="Posledních 7 dní">
+    ${(open ? newsList() : newsList().slice(0, 3)).map((x) => html`<div class="cn-i"><div>${x.t}</div><div class="muted small">${fmtShort(x.d)} · Kde: ${x.kde}</div></div>`)}
+    <div class="row gap-s">${!open && newsList().length > 3 && html`<${Btn} small onClick=${() => setOpen(true)}>Vše<//>`}<${Btn} small onClick=${() => { pref.set('news-seen', today()); setOpen(false); notify(); }}>Přečteno<//></div>
+  <//>`;
+}

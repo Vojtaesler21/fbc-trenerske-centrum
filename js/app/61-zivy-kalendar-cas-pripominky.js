@@ -25,3 +25,19 @@ function WellTime() {
   const set = (t) => (portal ? patch('px', S.me.id, { wtime: t }) : putMine('wellcfg', { ...(S.mine.wellcfg || {}), time: t }));
   return html`<label class="row gap-s small"><span>Připomínka wellness v</span><input class="inp" type="time" step="900" value=${v || '08:00'} aria-label="Čas připomínky wellness" onChange=${(e) => set(e.target.value || '08:00')} style="max-width:120px" /></label>`;
 }
+
+/* barva vzhledu (na zařízení): klubová červená je výchozí */
+const ACCENTS = [['', 'Klubová červená', '#c8102e'], ['blue', 'Modrá', '#1d6fd8'], ['green', 'Zelená', '#1f9d55'], ['orange', 'Oranžová', '#e8590c'], ['violet', 'Fialová', '#7048e8']];
+const _applyTheme = applyTheme;
+applyTheme = function () {
+  _applyTheme();
+  const a = ACCENTS.find((x) => x[0] === pref.get('accent', '')), st = document.documentElement.style;
+  if (!a || !a[0]) { ['--accent', '--accent-2', '--accent-soft'].forEach((k) => st.removeProperty(k)); return; }
+  st.setProperty('--accent', a[2]); st.setProperty('--accent-2', `color-mix(in srgb, ${a[2]} 80%, black)`); st.setProperty('--accent-soft', `color-mix(in srgb, ${a[2]} 18%, transparent)`);
+};
+const _ThemeSwitch = ThemeSwitch;
+ThemeSwitch = function () {
+  const [a, setA] = useState(pref.get('accent', ''));
+  return html`<${_ThemeSwitch} /><div class="acc-sw" role="group" aria-label="Barva vzhledu">${ACCENTS.map(([v, l, c]) => html`<button type="button" class=${cls('acc-b', a === v && 'on')} title=${l} aria-label=${l} aria-pressed=${a === v} style=${'background:' + c} onClick=${() => { setA(v); pref.set('accent', v); applyTheme(); }}></button>`)}</div>`;
+};
+applyTheme();

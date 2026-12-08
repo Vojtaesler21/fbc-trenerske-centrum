@@ -217,8 +217,9 @@ function PlayerProfile({ pid, c }) {
       <div class="row end"><${Btn} kind="primary" disabled=${!dirty} onClick=${saveP}>Uložit profil<//></div>
       <p class="muted small">Změny se propíšou trenérům do tvé karty. Jméno a tým mění trenér.</p>
     <//>
+    <${NewsNudge} />
     <${ReadinessCard} pid=${pid} />
-    <div class="card" style="padding:12px 16px"><${WellTime} /></div>
+    <div class="card stack" style="padding:12px 16px"><${WellTime} /><${ThemeSwitch} /></div>
     <${GoalsCard} pid=${pid} />
     <${ProgressList} pid=${pid} c=${c} />
     <${PlayerCardView} pid=${pid} c=${c} />

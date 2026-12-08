@@ -18,6 +18,7 @@ Uživatel píše česky, odpovídej česky a stručně. Chce šetřit tokeny: **
 2. Commit jako Vojtaesler21 (nastaveno v repo configu), zpráva česky, končí `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. `git push` na `main` → Vercel nasadí sám (`npx --yes vercel@latest ls` = stav).
 3. SQL / Edge Function: přes Supabase dashboard ve vestavěném prohlížeči (přihlášeno): SQL editor → `monaco.editor.getModels()[0].setValue(...)`, porovnej hash s lokálním souborem, Run (potvrď dialog „destructive“). Testy dat dělej v `do $$ … raise exception …$$` (vše se vrátí zpět).
 4. Po větších změnách: `node tools/mapa.mjs` (obnoví `MAPA.md`).
+5. Každou změnu viditelnou pro uživatele zapiš do `CHANGELOG` v `js/app/62-novinky-log-zmen.js` (datum, co, kde to najde; `p: 1` = i hráči). Stránka Novinky ukazuje jen posledních 7 dní, starší řádky při další úpravě smaž.
 
 ## Nikdy
 - Nezadávej hesla, klíče ani tokeny; `service_role` klíč nikdy neukládej. Necommituj `.vercel`, `.claude/settings.local.json`, `*zaloha*.json` (osobní data).
