@@ -74,9 +74,9 @@ SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 Staf
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
 go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:50 SyncBadge:52 Onboarding:62 App:91
 
-## `js/app/14-silove-kondicni-priprava-hub.js` (296 ř.)
+## `js/app/14-silove-kondicni-priprava-hub.js` (293 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
-SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 MD_IND:119 mdSeq:120 mdRot:121 mdEx:122 deSets:123 meEx:124 mdSessions:125 mdMain:155 mdExTxt:156 RotPick:158 ME_LOW_SUG:171 ME_UP_SUG:172 MdBlockCard:173 ProgramEditor:217
+SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 mdSeq:119 mdRot:120 mdEx:121 deSets:122 meEx:123 mdSessions:124 mdMain:155 mdExTxt:156 ExSlot:158 RotPick:164 MD_KIND:174 MD_PARTS:175 mdSlots:176 ACC_OPT:177 MdBlockCard:178 ProgramEditor:214
 
 ## `js/app/15-taktika-playbook-zasobnik-cviceni.js` (155 ř.)
 15 · TAKTIKA (playbook) + ZÁSOBNÍK CVIČENÍ ve stylu XPS
@@ -283,7 +283,7 @@ push_wellness_reminder:5
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (552 ř.)
+## `css/animace.css` (563 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472
 
 ## `css/app.css` (1252 ř.)

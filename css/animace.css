@@ -549,3 +549,14 @@ p, li { line-height: 1.45; }
 .rotp-drag { opacity: .4; }
 .rotp-b { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; padding: 0 5px; cursor: pointer; opacity: .8; }
 .rotp-b:disabled { opacity: .25; cursor: default; }
+
+/* blok ME/DE: přehledné řádky cviků */
+.mdx { display: grid; gap: 8px; margin-top: 10px; }
+.mdx-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent, inherit); margin-top: 6px; }
+.mdx-r { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mdx-l { min-width: 92px; font-size: 13px; color: var(--muted, inherit); }
+.mdx-r .sel, .mdx-r select { width: auto; }
+.mdx-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+.mdx-days label { display: grid; gap: 4px; }
+.exslot { display: inline-flex; align-items: center; }
+.md-prev summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
