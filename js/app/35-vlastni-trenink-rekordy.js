@@ -360,7 +360,7 @@ function CoachPick({ value, onChange, cat }) {
   const me = S.me.id || 'me';
   const coaches = [me, ...Object.entries(S.d.staff || {}).filter(([id, s]) => id !== me && s.role && s.role !== 'pending').map(([id]) => id)];
   const tog = (u) => { const id = u === me ? ensureSelf() : ensureSelfFor(u); const base = value.length || !cat ? value : playersList(cat).map((p) => p.id); onChange(base.includes(id) ? base.filter((x) => x !== id) : [...base, id]); };
-  return html`<div class="chips">${coaches.map((u) => html`<button type="button" class=${cls('chip', value.includes('self_' + u) && 'on')} onClick=${() => tog(u)}>${u === me ? 'Já' : staffName(u) || 'Trenér'}</button>`)}</div>`;
+  return html`<div class="ppick">${coaches.map((u) => html`<button type="button" aria-pressed=${value.includes('self_' + u)} class=${cls('chip', value.includes('self_' + u) && 'on')} onClick=${() => tog(u)}>${u === me ? 'Já' : staffName(u) || 'Trenér'}</button>`)}</div>`;
 }
 function CoachPlans({ pid, onStart }) {
   const [f, setF] = useState(null);

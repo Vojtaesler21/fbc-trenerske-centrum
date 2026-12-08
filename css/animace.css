@@ -533,3 +533,12 @@ p, li { line-height: 1.45; }
   .qp .flegend-i.zero { display: none; }
   .alert { padding: 10px 12px; font-size: .88rem; }
 }
+
+/* výběr hráčů / trenérů: jasně ano (✓ zeleně) / ne (○ tlumeně); zranění jen barvou okraje */
+.ppick .chip::before { content: '○'; margin-right: 6px; opacity: .6; }
+.ppick .chip:not(.on) { opacity: .75; }
+.ppick .chip.on, .ppick .chip.on.chip-bad, .ppick .chip.on.chip-warn { background: var(--ok); border-color: var(--ok); color: #fff; opacity: 1; }
+.ppick .chip.on::before { content: '✓'; opacity: 1; font-weight: 800; }
+.ppick .chip.on.chip-bad { box-shadow: inset 0 0 0 2px var(--bad); }
+.ppick .chip.on.chip-warn { box-shadow: inset 0 0 0 2px var(--warn); }
+.ppick-n { flex-basis: 100%; }

@@ -159,7 +159,7 @@ function MdBlockCard({ p, P }) {
   const start = (mode) => { if (!MD_WEEKS.includes(W)) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'].concat(...Array(9).fill(MD_SEQ['ME · DE'])), wd: 2, start: '16:00', freq: 2, days: [1, 4, 2, 5], ex: {}, acc: {} }); };
   if (!md) return html`<${Card} title="Dlouhodobý blok ME / DE" eyebrow="4 týdny, prodloužitelné po 4">
     <p class="muted small">Vybereš cviky, série a % se dopočítají samy podle metody. Tým = celá kategorie 1× týdně, individuál = vybraní hráči 2–4× týdně.</p>
-    <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="user" onClick=${() => start('ind')}>Individuálně · 2–4× týdně<//></div><//>`;
+    <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="dumbbell" onClick=${() => start('ind')}>Individuálně · 2–4× týdně<//></div><//>`;
   const set = (f) => P('md')({ ...md, ...f });
   const seq = mdSeq(md, W), sess = mdSessions(p);
   const names = [...new Set([...KEY_LIFTS, ...Object.values(S.d.gymex || {}).map((x) => x.name).filter(Boolean)])];

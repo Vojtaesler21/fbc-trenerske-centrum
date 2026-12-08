@@ -221,9 +221,10 @@ function PlayerPicker({ cat, value = [], onChange, allLabel = 'Celá kategorie' 
     onChange(nv);
   };
   return html`<div class="ppick">
-    <button type="button" class=${cls('chip', all && 'on')} onClick=${() => onChange([])}>${allLabel}${all ? ` · ${ps.length}` : ''}</button>
-    ${ps.map((p) => html`<button type="button" class=${cls('chip', !all && value.includes(p.id) && 'on', availability(p.id) !== 'ok' && 'chip-' + AVAIL[availability(p.id)].tone)} onClick=${() => toggle(p.id)}>${p.name}</button>`)}
+    <button type="button" class=${cls('chip', all && 'on')} aria-pressed=${all} onClick=${() => onChange([])}>${allLabel}${all ? ` · ${ps.length}` : ''}</button>
+    ${ps.map((p) => html`<button type="button" aria-pressed=${!all && value.includes(p.id)} class=${cls('chip', !all && value.includes(p.id) && 'on', availability(p.id) !== 'ok' && 'chip-' + AVAIL[availability(p.id)].tone)} onClick=${() => toggle(p.id)}>${p.name}</button>`)}
     ${!ps.length && html`<span class="muted">V kategorii zatím nejsou hráči.</span>`}
+    ${ps.length > 0 && html`<span class="muted small ppick-n">${all ? `Vybraná celá kategorie · ${ps.length} hráčů` : `Vybráno ${ps.filter((p) => value.includes(p.id)).length} z ${ps.length} hráčů`}</span>`}
   </div>`;
 }
 function AvailDot({ pid }) {
