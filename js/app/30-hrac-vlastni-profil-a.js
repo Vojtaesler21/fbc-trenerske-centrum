@@ -219,6 +219,9 @@ function PlayerProfile({ pid, c }) {
     <//>
     <${NewsNudge} />
     <${ReadinessCard} pid=${pid} />
+    <${StagnationCard} pid=${pid} />
+    <${WellTrendCard} pid=${pid} />
+    <${WeightCard} pid=${pid} />
     <div class="card stack" style="padding:12px 16px"><${WellTime} /><${ThemeSwitch} /></div>
     <${GoalsCard} pid=${pid} />
     <${ProgressList} pid=${pid} c=${c} />

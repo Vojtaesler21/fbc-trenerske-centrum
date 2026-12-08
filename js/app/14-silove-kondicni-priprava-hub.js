@@ -21,10 +21,10 @@ function KondiceView({ sub }) {
     <${Tabs} value=${grp} onChange=${(t) => go('kondice-' + KONDICE_GROUPS[t][0])} tabs=${tabs} />
     ${subs.length > 1 && html`<${Seg} value=${cur} onChange=${(v) => go('kondice-' + v)} options=${subs.map((k) => [k, KONDICE_SUB[k] + (k === 'programy' && Object.keys(S.d.programs).length ? ' · ' + Object.keys(S.d.programs).length : k === 'sablony' && sessionsList().filter((x) => x.tpl).length ? ' · ' + sessionsList().filter((x) => x.tpl).length : '')])} />`}
     ${cur === 'prehled' && html`<${KondiceHome} />`}
-    ${cur === 'dnes' && html`<div class="stack"><${AttentionCard} /><${ReadinessBoard} ps=${playersInScope()} /></div>`}
+    ${cur === 'dnes' && html`<div class="stack"><${AttentionCard} /><${ReadinessBoard} ps=${playersInScope()} /><${TeamHeat} ps=${playersInScope()} /><${WeightAlerts} /></div>`}
     ${cur === 'zatez' && html`<${LoadTable} ps=${playersInScope()} />`}
     ${cur === 'obsah' && html`<div class="stack"><${ContentCard} /><${FocusCard} /></div>`}
-    ${cur === 'zraneni' && html`<${PhysioCases} embedded />`}
+    ${cur === 'zraneni' && html`<${PhysioCases} embedded /><${InjurySeason} />`}
     ${cur === 'diagnostika' && (canMed() ? html`<${DiagnosticsView} />` : html`<${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér" />`)}
     ${cur === 'nemoc' && html`<${IllnessView} />`}
     ${cur === 'bodb' && html`<${BodBView} />`}

@@ -674,3 +674,24 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .acc-sw { display: flex; gap: 6px; margin-top: 6px; }
 .acc-b { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .acc-b.on { border-color: var(--ink, #fff); box-shadow: 0 0 0 2px var(--bg, #000) inset; }
+/* 63: vývoj wellness, heat mapa, zátěžová progrese */
+.wt { display: grid; gap: 6px; }
+.wt-r { display: grid; grid-template-columns: 7.5em 1fr 2.5em 1.2em; align-items: center; gap: 8px; }
+.wt-r svg { width: 100%; }
+.link-row { background: none; border: 0; border-top: 1px solid var(--line, #333); color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.hm-w { overflow-x: auto; }
+.hm { border-collapse: separate; border-spacing: 3px; font-size: .78rem; width: 100%; }
+.hm th { font-weight: 600; opacity: .7; white-space: nowrap; }
+.hm-n { white-space: nowrap; }
+.hm-c { text-align: center; border-radius: 6px; padding: 6px 2px; min-width: 34px; font-variant-numeric: tabular-nums; transition: transform .15s; }
+.hm-c:hover { transform: scale(1.08); }
+.hm-ok { background: color-mix(in srgb, #2a9d5b 55%, transparent); }
+.hm-mid { background: color-mix(in srgb, #9bbf3a 45%, transparent); }
+.hm-warn { background: color-mix(in srgb, #e8a10c 50%, transparent); }
+.hm-bad { background: color-mix(in srgb, #d33 55%, transparent); }
+.hm-na { background: color-mix(in srgb, currentColor 6%, transparent); }
+.ll { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.ll li { padding: 4px 0; }
+.ll li > * { vertical-align: middle; margin-left: 6px; }
+.ll li.done span { opacity: .55; text-decoration: line-through; }
+.ll li.cur span { font-weight: 700; color: var(--accent); }

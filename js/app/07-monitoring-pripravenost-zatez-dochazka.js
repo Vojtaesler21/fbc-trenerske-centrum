@@ -300,6 +300,7 @@ function CaseForm({ init, onClose }) {
     <${Field} label="Diagnóza / nález" wide><input class="inp" value=${f.diagnosis || ''} onInput=${u('diagnosis')} /><//>
     <div class="rtp-pick"><div class="field-l">Fáze návratu do hry · ${f.date ? caseDaysLost(f) + '. den absence' : ''}${stageDays != null ? ` · ve fázi ${stage} ${stageDays} dní` : ''}</div>
       ${RTP_STAGES.map((s) => { const p2 = stageProgress(f, s.n); return html`<button type="button" class=${cls('rtp-b', stage === s.n && 'on', stage > s.n && 'past')} disabled=${s.n > stage} title=${s.n > stage ? 'Do vyšší fáze se postupuje splněním kritérií' : 'Vrátit do této fáze'} onClick=${() => s.n < stage && setF({ ...f, stage: s.n, stageLog: [...(f.stageLog || []), { stage: s.n, date: today(), by: S.me.id, regress: true }] })}><b>${s.n}</b><span>${s.label}</span><small>${s.desc}${s.n < 6 && p2.total ? ` · kritéria ${p2.done}/${p2.total}` : ''}</small></button>`; })}</div>
+    ${init.id && html`<${LoadLadder} f=${f} onSet=${save} />`}
     ${stage < 6 && f.status !== 'closed' && html`<div class="crits">
       <div class="row between wrap gap-s"><b>Kritéria pro postup z fáze ${stage} do fáze ${stage + 1}</b><span class=${'pill pill-' + (allMet ? 'ok' : 'warn')}>${prog.done}/${prog.total} splněno</span></div>
       ${prog.list.map((cr) => html`<${CritRow} key=${stage + cr.id} c=${f} stage=${stage} cr=${cr} onSet=${setCrit} />`)}
