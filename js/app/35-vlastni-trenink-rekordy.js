@@ -105,7 +105,7 @@ const LF_HEAD = { kg: 'KG', pct: '% 1RM', reps: 'OP.', sec: 'S', m: 'M', eff: 'R
 const fmtDur = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 function prevSetsFor(pid, name, sid) {
   const key = (name || '').trim().toLowerCase(); if (!key) return null;
-  const rs = Object.values(S.d.results).filter((r) => r && r.pid === pid && r.sessionId !== sid && r.log).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.doneAt || 0) - (a.doneAt || 0));
+  const rs = resultsOf(pid).filter((r) => r && r.pid === pid && r.sessionId !== sid && r.log).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.doneAt || 0) - (a.doneAt || 0));
   for (const r of rs) {
     const s = S.d.sessions[r.sessionId]; const exs = [...((s && s.blocks) || []).flatMap((b) => b.exercises || []), ...(r.extra || [])];
     const e = exs.find((x) => ((effectiveEx(x, pid) || x).name || '').trim().toLowerCase() === key);
@@ -118,7 +118,7 @@ const BODY_CZ = { upper: 'Horní polovina', lower: 'Dolní polovina', core: 'Tru
 const FOCUS_MAIN = ['me', 'de', 'hyp', 'gpp', 'joint', 'reactive'];
 function liftEvents(pid) {
   const out = [];
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (!r || r.pid !== pid || !r.log) continue;
     const s = S.d.sessions[r.sessionId];
     const exs = [...((s && s.blocks) || []).flatMap((b) => b.exercises || []), ...(r.extra || [])];
@@ -461,3 +461,4 @@ function MePrGoal({ b, sets }) {
   const goal = roundPlate(best.kg + 2.5);
   return html`<p class="lf-goal lf-goal-me">🔥 <span><b>Max Effort — překonej rekord ${fmtNum(best.kg, 1)} kg</b> (≈1RM ${fmtNum(best.e1, 1)} kg). Cíl dnes: <b>${fmtNum(goal, 1)} kg</b>${todayBest ? ` · zatím ${fmtNum(todayBest, 1)} kg` : ''}.</span></p>`;
 }
+liftEvents = memo(liftEvents);

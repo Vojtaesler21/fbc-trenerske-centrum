@@ -56,7 +56,7 @@ function TeamChallenge({ pid, cat }) {
 
 /* ---------- návrh lehčího týdne ---------- */
 function perfSessions(pid) {
-  const rs = Object.values(S.d.results).filter((r) => r && r.pid === pid && r.log && S.d.sessions[r.sessionId]).map((r) => ({ r, s: S.d.sessions[r.sessionId], date: r.date || S.d.sessions[r.sessionId].date || '' })).filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date));
+  const rs = resultsOf(pid).filter((r) => r && r.pid === pid && r.log && S.d.sessions[r.sessionId]).map((r) => ({ r, s: S.d.sessions[r.sessionId], date: r.date || S.d.sessions[r.sessionId].date || '' })).filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date));
   const lastBest = {}; const out = [];
   for (const { r, s, date } of rs) {
     const ch = []; let hard = 0;

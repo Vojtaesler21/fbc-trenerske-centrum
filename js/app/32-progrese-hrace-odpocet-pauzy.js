@@ -9,7 +9,7 @@ const isDoneSet = (x) => x && x.done !== false && (num(x.reps) != null || num(x.
 function perfHistory(pid, name, excludeSid) {
   const n = normName(name); if (!n) return [];
   const out = []; const seen = new Set();
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (!r || r.pid !== pid || !r.log || r.sessionId === excludeSid) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     for (const b of s.blocks || []) for (const e0 of b.exercises || []) {
@@ -25,7 +25,7 @@ function perfHistory(pid, name, excludeSid) {
 /* pro hráčskou kartu: poslední 4 tréninky u 30 naposledy cvičených cviků */
 function perfCard(pid) {
   const by = {}; const from = addDays(today(), -180);
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (!r || r.pid !== pid || !r.log) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     const date = r.date || s.date || ''; if (date < from) continue;

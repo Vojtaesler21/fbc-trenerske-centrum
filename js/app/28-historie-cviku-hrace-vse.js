@@ -5,7 +5,7 @@
 function exerciseHistory(pid) {
   const map = {};
   const add = (name, row) => { const n = (name || '').trim(); if (!n) return; const k = n.toLowerCase(); (map[k] = map[k] || { name: n, rows: [] }).rows.push(row); };
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (r.pid !== pid || !r.log) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     for (const b of s.blocks || []) for (const e0 of b.exercises || []) {

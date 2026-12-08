@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Aplikace je mnohem rychlejší – Přehled, Hráči, Tým a Rekordy se načtou zhruba 40× rychleji a nesekají se.', kde: 'Všude', p: 1 },
   { d: '2026-12-08', t: 'Upozornění, když síla 2 týdny stojí – hráči i trenérovi.', kde: 'Hráč: Profil · Trenér: Přehled → Bez zlepšení 2 týdny', p: 1 },
   { d: '2026-12-08', t: 'Vývoj každé wellness metriky (spánek, energie, svaly, stres, nálada) za 12 týdnů.', kde: 'Hráč: Profil · Trenér: Hráči → hráč', p: 1 },
   { d: '2026-12-08', t: 'Hmotnost v čase a upozornění na úbytek ≥ 3 % za 3 týdny.', kde: 'Hráč: Profil · Trenér: Kondice → Připravenost', p: 1 },

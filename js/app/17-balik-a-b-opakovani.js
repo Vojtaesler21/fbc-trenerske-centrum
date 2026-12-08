@@ -177,7 +177,7 @@ function ProgressCharts({ pid }) {
   const lifts = [...new Set(es.filter((e) => e.mode === 'strength').map((e) => e.exercise))];
   const rmSeries = lifts.map((l) => ({ name: l, pts: es.filter((e) => e.mode === 'strength' && e.exercise === l).map((e) => ({ date: e.date, v: num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1) })).filter((p) => p.v) }));
   // odhady z gymu
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (r.pid !== pid || !r.log || !r.date) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     for (const b of s.blocks || []) for (const e of b.exercises || []) {

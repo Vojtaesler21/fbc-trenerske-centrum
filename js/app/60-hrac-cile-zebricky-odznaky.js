@@ -109,3 +109,4 @@ let REST_LOCK = null, REST_T = 0;
 const _startRest = startRest, _stopRest = stopRest;
 startRest = function (sec, label) { _startRest(sec, label); clearTimeout(REST_T); if (sec) REST_T = setTimeout(() => REST_LOCK && REST_LOCK.release().catch(() => {}), (sec + 15) * 1000); if (sec && navigator.wakeLock && !REST_LOCK) navigator.wakeLock.request('screen').then((l) => { REST_LOCK = l; l.addEventListener('release', () => (REST_LOCK = null)); }).catch(() => {}); };
 stopRest = function () { _stopRest(); if (REST_LOCK) REST_LOCK.release().catch(() => {}); };
+rmGain = memo(rmGain);

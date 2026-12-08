@@ -28,6 +28,18 @@ const notify = () => {
   notifyQueued = true;
   setTimeout(() => { notifyQueued = false; listeners.forEach((l) => l()); }, 16);
 };
+/* mezipaměť výpočtů: platí, dokud se nezmění den, režim ani žádná kolekce (S.d.x se při změně vždy nahradí novým objektem).
+   Výsledek je sdílený – volající ho nesmí měnit (jen filter/map). */
+let memoGen = 0, memoSig = [];
+function memoCheck() {
+  const k = [today(), S.mode, S.pxRm, ...Object.values(S.d)];
+  if (k.length !== memoSig.length || k.some((x, i) => x !== memoSig[i])) { memoSig = k; memoGen++; }
+  return memoGen;
+}
+const memo = (f) => { let g = -1, m = new Map(); return function (...a) { const cg = memoCheck(); if (cg !== g) { g = cg; m = new Map(); } const k = a.join('|'); if (!m.has(k)) m.set(k, f.apply(this, a)); return m.get(k); }; };
+/* výsledky jednoho hráče bez procházení všech výsledků klubu */
+const resultsOf = (pid) => resultsIdx()[pid] || [];
+const resultsIdx = memo(() => { const o = {}; for (const r of Object.values(S.d.results || {})) if (r && r.pid) (o[r.pid] = o[r.pid] || []).push(r); return o; });
 function useStore() {
   const [, force] = useState(0);
   useEffect(() => { const l = () => force((x) => x + 1); listeners.add(l); l(); return () => listeners.delete(l); }, []);
@@ -480,7 +492,7 @@ function loadEntries(pid) {
     if (r && num(r.rpe) != null) out.push({ date: s.date, min: num(r.min) ?? num(s.duration) ?? 0, rpe: num(r.rpe), type: s.type, sessionId: s.id });
   }
   for (const [id, l] of Object.entries(S.d.loads)) if (l.pid === pid && num(l.rpe) != null) out.push({ date: l.date, min: num(l.min) || 0, rpe: num(l.rpe), type: l.kind || 'jine', loadId: id });
-  for (const [id, r] of Object.entries(S.d.results)) if (r.pid === pid && r.status === 'done' && num(r.rpe) != null && !(S.d.sessions[r.sessionId] && S.d.sessions[r.sessionId].rpe && S.d.sessions[r.sessionId].rpe[pid])) out.push({ date: r.date, min: num(r.min) || 0, rpe: num(r.rpe), type: 'gym', resultId: id });
+  for (const r of resultsOf(pid)) if (r.status === 'done' && num(r.rpe) != null && !(S.d.sessions[r.sessionId] && S.d.sessions[r.sessionId].rpe && S.d.sessions[r.sessionId].rpe[pid])) out.push({ date: r.date, min: num(r.min) || 0, rpe: num(r.rpe), type: 'gym' });
   return out.filter((e) => e.date).sort(byKey('date'));
 }
 function loadSummary(pid, refDate = today()) {
@@ -555,8 +567,8 @@ function best1RM(pid, exName) {
     const v = num(e.oneRmKg) || e1rm(e.loadKg, e.reps || 1);
     if (v && (!best || v > best)) best = v;
   }
-  for (const r of Object.values(S.d.results)) {
-    if (r.pid !== pid || !r.log) continue;
+  for (const r of resultsOf(pid)) {
+    if (!r.log) continue;
     const s = S.d.sessions[r.sessionId];
     for (const b of (s && s.blocks) || []) for (const ex of b.exercises || []) {
       if ((ex.name || '').trim().toLowerCase() !== key) continue;
@@ -642,3 +654,4 @@ const isYoung = (cat) => !!cat && (YOUNG_CATS.includes(cat) || !!(categories().f
 const YOUNG_TYPES = ['florbal', 'pohyb', 'zapas', 'regen', 'jine'];
 const typesFor = (cat) => Object.entries(SESSION_TYPES).filter(([k]) => !isYoung(cat) || YOUNG_TYPES.includes(k));
 const olderInScope = () => playersInScope().filter((p) => !isYoung(p.cat));
+loadEntries = memo(loadEntries); attendanceStats = memo(attendanceStats); wellBaseline = memo(wellBaseline); best1RM = memo(best1RM);

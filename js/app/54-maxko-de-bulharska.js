@@ -40,8 +40,8 @@ function meEvents(pid) {
     add({ date: e.date || '', at: 0, body: e.body, ex: e.exercise, kg: num(e.loadKg), reps: num(e.reps) || 1, rm, src: 'ruční zápis', manual: true });
   }
   /* všechny odcvičené série z tréninků (i přidané cviky), kromě Dynamic Effort */
-  for (const r of Object.values(S.d.results || {})) {
-    if (!r || r.pid !== pid || !r.log) continue;
+  for (const r of resultsOf(pid)) {
+    if (!r.log) continue;
     const s = S.d.sessions[r.sessionId];
     const date = r.date || (s && s.date) || '';
     const exs = [...((s && s.blocks) || []).flatMap((b) => b.exercises || []), ...(r.extra || [])];
@@ -53,7 +53,7 @@ function meEvents(pid) {
   }
   /* hráč v aplikaci: odcvičené série z veřejného přehledu (pub/_info.lev), pokud výsledek není přímo k dispozici */
   if (S.mode === 'portal') {
-    const have = new Set(Object.values(S.d.results || {}).filter((r) => r && r.pid === pid).map((r) => r.sessionId));
+    const have = new Set(resultsOf(pid).map((r) => r.sessionId));
     for (const row of (((S.d.pub || {})._info || {}).lev || [])) { const [date, sid, name, kg, reps] = row || []; if (!sid || have.has(sid) || !num(kg)) continue; add({ date: date || '', at: 0, ex: name, kg: num(kg), reps: num(reps) || 1, rm: num(kg), src: 'trénink' }); }
   }
   /* vlastní tréninky z hráčské aplikace (Moje odcvičené) */
@@ -87,8 +87,8 @@ function relStrength(pid, body) {
 function deEvents(pid) {
   const out = [];
   for (const t of testEntries(pid)) if (t.mode === 'de' && num(t.speedMps)) out.push({ date: t.date || '', body: t.body || sbBody(t.exercise) || 'lower', ex: t.exercise || '', kg: num(t.loadKg), ms: num(t.speedMps) });
-  for (const r of Object.values(S.d.results || {})) {
-    if (!r || r.pid !== pid || !r.log) continue;
+  for (const r of resultsOf(pid)) {
+    if (!r.log) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     for (const b of s.blocks || []) for (const e0 of b.exercises || []) {
       const e = sbEx(e0, pid); if (!e) continue;
@@ -306,3 +306,4 @@ function PdfCondition({ pid, audience }) {
 }
 
 if (typeof notify === 'function') notify();
+meEvents = memo(meEvents); deEvents = memo(deEvents); curMax = memo(curMax);

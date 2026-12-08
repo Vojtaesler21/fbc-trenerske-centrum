@@ -380,7 +380,7 @@ const MVT = [[/bench|tlak.*lavic/i, 0.17], [/deadlift|trap|rack|mrtv/i, 0.15], [
 const mvtFor = (name) => (MVT.find(([re]) => re.test(name || '')) || [null, 0.3])[1];
 function lvPoints(pid, exName) {
   const key = (exName || '').trim().toLowerCase(); const pts = [];
-  for (const r of Object.values(S.d.results)) {
+  for (const r of resultsOf(pid)) {
     if (r.pid !== pid || !r.log) continue;
     const s = S.d.sessions[r.sessionId]; if (!s) continue;
     for (const b of s.blocks || []) for (const e0 of b.exercises || []) {
@@ -402,7 +402,7 @@ function lvProfile(pts, mvt) {
   return { a, b, r2, n, e1rm: (mvt - a) / b, loadFor: (v) => (v - a) / b };
 }
 function VbtCard({ pid }) {
-  const names = [...new Set([...testEntries(pid).filter((t) => t.mode === 'de').map((t) => t.exercise), ...Object.values(S.d.results).filter((r) => r.pid === pid && r.log).flatMap((r) => { const s = S.d.sessions[r.sessionId]; return s ? (s.blocks || []).flatMap((b) => (b.exercises || []).filter((e) => (r.log[e.id] || []).some((x) => num(x.ms))).map((e) => (effectiveEx(e, pid) || e).name)) : []; })].filter(Boolean))];
+  const names = [...new Set([...testEntries(pid).filter((t) => t.mode === 'de').map((t) => t.exercise), ...resultsOf(pid).filter((r) => r.pid === pid && r.log).flatMap((r) => { const s = S.d.sessions[r.sessionId]; return s ? (s.blocks || []).flatMap((b) => (b.exercises || []).filter((e) => (r.log[e.id] || []).some((x) => num(x.ms))).map((e) => (effectiveEx(e, pid) || e).name)) : []; })].filter(Boolean))];
   const [ex, setEx] = useState(names[0] || '');
   const [mvt, setMvt] = useState(null);
   const [tv, setTv] = useState('0.75');

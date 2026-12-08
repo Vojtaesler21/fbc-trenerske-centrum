@@ -100,3 +100,4 @@ function LoadLadder({ f, onSet }) {
       ${i === n && canMed() && html`<${Btn} small kind="primary" onClick=${() => onSet({ lp: n + 1, lpLog: [...(f.lpLog || []), { step: i + 1, date: today(), by: S.me.id }] })}>Potvrdit<//>`}
       ${i === n - 1 && canMed() && html`<button type="button" class="link small" onClick=${() => onSet({ lp: n - 1 })}>Vrátit</button>`}</li>`)}</ol></div>`;
 }
+stagnation = memo(stagnation);

@@ -121,3 +121,4 @@ function RecordsTab() {
 function DashRecords() {
   return html`<div class="dash-rec stack"><${LiftRecords} /><${WeekBoard} b=${weekBoard()} /><div class="row end"><${Btn} small icon="trophy" onClick=${() => go('kondice-rekordy')}>Všechny rekordy<//></div></div>`;
 };
+recTables = memo(recTables);
