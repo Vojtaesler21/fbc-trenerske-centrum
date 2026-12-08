@@ -121,42 +121,50 @@ const mdRot = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Bool
 const mdEx = (name, method, body, sets, accom) => ({ id: uid(), name, notes: '', videoUrl: '', tempo: '', restSeconds: null, targetRpe: null, body, method, track: METHOD_TRACK[method] || ['kg', 'reps'], ...(accom ? { accom } : {}), sets });
 const deSets = ([n, r, pct]) => sx(Array.from({ length: n }, () => ({ reps: String(r), pct: String(pct) })));
 const meEx = (rot, k, body) => { const r = mdRot(rot); return mdEx(r.length ? r[k % r.length] : body === 'upper' ? 'Bench Press' : 'Box Squat', 'me', body, METHODS.me.make()); };
+/* nastavení cviků: zvlášť pro každý typ tréninku (ml, mu, dl, du, ru, rl, gpp, car) + změny jen pro konkrétní týden */
+const MD_LEG = { ml: 'meLow', mu: 'meUp', ru: 'recU', rl: 'recL', gpp: 'gpp', car: 'car' }; // starší uložení (jedno nastavení pro vše)
+function mdCfg(md, ck, w) {
+  const e = md.ex || {}, a = md.acc || {};
+  return { ...e, accSq: a.sq, accDl: a.dl, accUp: a.up, main: e[MD_LEG[ck]], ...((md.exBy || {})[ck] || {}), ...(((md.wk || {})[ck] || {})[w] || {}) };
+}
 function mdSessions(p) {
-  const md = p.md, W = p.weeks || 4, ex = md.ex || {}, acc = md.acc || {}, out = [];
+  const md = p.md, W = p.weeks || 4, out = [];
   // kostra A–E: hlavní ME/DE do B1, ostatní sloty z vybraných cviků (prázdné se vynechají)
   const opt = (n, m, sets, extra) => (n ? [skelEx(n, m, sets, extra)] : []);
-  const a3 = opt(ex.a3, '', sx([1, 2].map(() => ({ reps: '19-25' }))), { targetRir: '3+' });
-  const day = (w, wd, name, list, light) => {
-    const blocks = GYM_TEMPLATE(); blocks[0].exercises.push(...a3);
-    if (ex.a1) blocks[0].exercises[0].name = ex.a1; if (ex.a2) blocks[0].exercises[1].name = ex.a2;
+  const day = (w, wd, name, ck, list, light) => {
+    const c = mdCfg(md, ck, w), blocks = GYM_TEMPLATE();
+    if (c.a1) blocks[0].exercises[0].name = c.a1; if (c.a2) blocks[0].exercises[1].name = c.a2;
+    blocks[0].exercises.push(...opt(c.a3, '', sx([1, 2].map(() => ({ reps: '19-25' }))), { targetRir: '3+' }));
     if (light) { blocks.length = 2; blocks[1] = { ...blocks[1], title: 'B · ' + name, notes: '', exercises: list }; } else {
-    blocks[1].exercises = [...list, ...opt(ex.plyo, ''), skelEx('CARs 1:1 (kloub hlavního cviku)', 'cars', sx([{ reps: '1' }]))];
-    blocks[2].exercises = mdRot(ex.he).map((n) => skelEx(n, 'he'));
-    blocks[3].exercises = mdRot(ex.dop).map((n) => skelEx(n, 'rm', sx([1, 2].map(() => ({ reps: '6-12' }))), { targetRir: '1–2' }));
-    blocks[4].exercises = opt(ex.e1, 'himas'); }
-    out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
+      blocks[1].exercises = [...list, ...opt(c.plyo, ''), skelEx('CARs 1:1 (kloub hlavního cviku)', 'cars', sx([{ reps: '1' }]))];
+      blocks[2].exercises = mdRot(c.he).map((n) => skelEx(n, 'he'));
+      blocks[3].exercises = mdRot(c.dop).map((n) => skelEx(n, 'rm', sx([1, 2].map(() => ({ reps: '6-12' }))), { targetRir: '1–2' }));
+      blocks[4].exercises = opt(c.e1, 'himas');
+    }
+    out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks });
+  };
+  const mainOf = (ck, w) => {
+    const c = mdCfg(md, ck, w), k = w % 3;
+    if (ck === 'ml' || ck === 'mu') return [meEx(c.main, w, ck === 'ml' ? 'lower' : 'upper')];
+    if (ck === 'dl') return [mdEx(c.sq || 'Box Squat', 'de', 'lower', deSets(DE_WAVE.sq[k]), c.accSq), mdEx(c.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.dl[k]), c.accDl)];
+    if (ck === 'du') return [mdEx(c.up || 'Bench Press', 'de', 'upper', deSets(DE_WAVE.up[k]), c.accUp)];
+    return mdRot(c.main).map((n) => (ck === 'car' ? skelEx(n, '', sx([{ label: '20 min', seconds: '1200' }]), { track: ['sec'] }) : skelEx(n, 'gpp')));
+  };
   if (md.mode === 'team') {
     let me = 0, de = 0; // % podle pořadí DE týdnů (40 / 45 / 50), dřep a deadlift se střídají; bez horní poloviny
     mdSeq(md, W).forEach((m, w) => {
-      if (m === 'me') { day(w, md.wd, 'ME', [meEx(ex.meLow, me++, 'lower')]); return; }
-      const sq = de % 2 === 0;
-      day(w, md.wd, 'DE', [mdEx(sq ? ex.sq || 'Box Squat' : ex.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.team[de % 3]), sq ? acc.sq : acc.dl)]); de++;
+      if (m === 'me') { day(w, md.wd, 'ME', 'ml', [meEx(mdCfg(md, 'ml', w).main, me++, 'lower')]); return; }
+      const c = mdCfg(md, 'dl', w), sq = de % 2 === 0;
+      day(w, md.wd, 'DE', 'dl', [mdEx(sq ? c.sq || 'Box Squat' : c.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.team[de % 3]), sq ? c.accSq : c.accDl)]); de++;
     });
   } else {
     const slots = mdSlots(md);
-    for (let w = 0; w < W; w++) {
-      const k = w % 3, meL = meEx(ex.meLow, w, 'lower'), meU = meEx(ex.meUp, w, 'upper');
-      const deL = [mdEx(ex.sq || 'Box Squat', 'de', 'lower', deSets(DE_WAVE.sq[k]), acc.sq), mdEx(ex.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.dl[k]), acc.dl)];
-      const deU = [mdEx(ex.up || 'Bench Press', 'de', 'upper', deSets(DE_WAVE.up[k]), acc.up)];
-      const gpp = (k) => mdRot(ex[k]).map((n) => skelEx(n, 'gpp'));
-      const part = { ml: [meL], mu: [meU], dl: deL, du: deU, ru: gpp('recU'), rl: gpp('recL'), gpp: gpp('gpp'), car: mdRot(ex.car).map((n) => skelEx(n, '', sx([{ label: '20 min', seconds: '1200' }]), { track: ['sec'] })) };
-      slots.forEach((sl) => day(w, sl.wd, MD_KIND[sl.k], MD_PARTS[sl.k].flatMap((x) => part[x]), MD_LIGHT.includes(sl.k)));
-    }
+    for (let w = 0; w < W; w++) slots.forEach((sl) => { const parts = MD_PARTS[sl.k]; day(w, sl.wd, MD_KIND[sl.k], parts[0], parts.flatMap((ck) => mainOf(ck, w)), MD_LIGHT.includes(sl.k)); });
   }
   return out;
 }
-const mdMain = (s) => s.blocks[1].exercises.filter((e) => e.method === 'me' || e.method === 'de');
-const mdExTxt = (e) => `${e.name} ${e.method === 'me' ? 'ME' : `${e.sets.length}×${e.sets[0].reps} @${e.sets[0].pct} %`}${e.accom ? ' · ' + ACCOM[e.accom] : ''}`;
+const mdMain = (s) => s.blocks[1].exercises.filter((e) => e.method === 'me' || e.method === 'de' || s.blocks.length === 2);
+const mdExTxt = (e) => `${e.name} ${e.method === 'me' ? 'ME' : e.method === 'de' ? `${e.sets.length}×${e.sets[0].reps} @${e.sets[0].pct} %` : ''}${e.accom ? ' · ' + ACCOM[e.accom] : ''}`;
 /* výběr cviku přes vyhledávač knihovny (i vytvoření nového) */
 function ExSlot({ value, ph, onChange }) {
   const [open, setOpen] = useState(false);
@@ -180,10 +188,13 @@ const MD_LIGHT = ['ru', 'rl', 'gpp', 'car'];
 const wdOrd = (d) => ((num(d) ?? 1) + 6) % 7; // po = 0 … ne = 6
 const mdSlots = (md) => (md.slots && md.slots.length ? md.slots : [{ k: 'ml', wd: 1 }, { k: 'mu', wd: 3 }, { k: 'dl', wd: 5 }, { k: 'du', wd: 6 }]);
 const ACC_OPT = [['', 'Bez gum'], ['band', 'Gumy +25 %'], ['chain', 'Řetězy +25 %'], ['both', 'Gumy + řetězy']];
+const CK_LABEL = { ml: 'ME spodní', mu: 'ME horní', dl: 'DE spodní', du: 'DE horní', ru: 'Upper recovery', rl: 'Lower recovery', gpp: 'GPP', car: 'Cardio' };
 function MdBlockCard({ p, P }) {
   const md = p.md, W = p.weeks || 4;
   const [drag, setDrag] = useState(null);
-  const start = (mode) => { if (W % 4) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'], wd: 2, start: '16:00', ex: {}, acc: {} }); };
+  const [tab, setTab] = useState('ml');
+  const [wk, setWk] = useState(null); // null = všechny týdny, jinak index týdne (změna jen pro ten týden)
+  const start = (mode) => { if (W % 4) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'], wd: 2, start: '16:00', exBy: {}, wk: {} }); };
   if (!md) return html`<${Card} title="Blok ME / DE">
     <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="dumbbell" onClick=${() => start('ind')}>Individuálně · 1–7× týdně<//></div><//>`;
   const set = (f) => P('md')({ ...md, ...f });
@@ -191,35 +202,43 @@ function MdBlockCard({ p, P }) {
   const setSlots = (l) => set({ slots: l.slice().sort((a, b) => wdOrd(a.wd) - wdOrd(b.wd)) });
   const upd = (i, x) => setSlots(slots.map((sl, j) => (j === i ? { ...sl, ...x } : sl)));
   const swap = (i, j) => { if (i == null || i === j) return; setSlots(slots.map((sl, k) => (k === i ? { ...sl, k: slots[j].k } : k === j ? { ...sl, k: slots[i].k } : sl))); };
-  const has = (k) => md.mode === 'ind' && slots.some((sl) => sl.k === k);
-  const seq = mdSeq(md, W), sess = mdSessions(p), ex = md.ex || {};
-  const setEx = (k) => (v) => set({ ex: { ...ex, [k]: v } });
-  const one = (k, label, ph, acc) => html`<div class="mdx-r"><span class="mdx-l">${label}</span><${ExSlot} value=${ex[k] || ''} ph=${ph} onChange=${setEx(k)} />${acc && html`<${Sel} value=${(md.acc || {})[k] || ''} onChange=${(v) => set({ acc: { ...md.acc, [k]: v } })} options=${ACC_OPT} />`}</div>`;
-  const many = (k, label) => html`<div class="mdx-r"><span class="mdx-l">${label}</span><${RotPick} value=${ex[k] || ''} onChange=${setEx(k)} /></div>`;
+  const team = md.mode === 'team';
+  const cks = team ? ['ml', 'dl'] : [...new Set(slots.flatMap((sl) => MD_PARTS[sl.k]))];
+  const ck = cks.includes(tab) ? tab : cks[0], w = wk != null && wk < W ? wk : null;
+  const c = mdCfg(md, ck, w ?? -1), wkOv = ((md.wk || {})[ck] || {});
+  const setK = (k) => (v) => (w == null ? set({ exBy: { ...md.exBy, [ck]: { ...((md.exBy || {})[ck] || {}), [k]: v } } })
+    : set({ wk: { ...md.wk, [ck]: { ...wkOv, [w]: { ...(wkOv[w] || {}), [k]: v } } } }));
+  const one = (k, label, ph, acc) => html`<div class="mdx-r"><span class="mdx-l">${label}</span><${ExSlot} value=${c[k] || ''} ph=${ph} onChange=${setK(k)} />${acc && html`<${Sel} value=${c[acc] || ''} onChange=${setK(acc)} options=${ACC_OPT} />`}</div>`;
+  // v konkrétním týdnu je ME / hlavní jen jeden cvik (ten, který na týden vychází z pořadí)
+  const many = (k, label) => (w != null && k === 'main' && (ck === 'ml' || ck === 'mu') ? html`<div class="mdx-r"><span class="mdx-l">${label}</span><${ExSlot} value=${(mdRot(c[k]))[(team ? mdSeq(md, w + 1).filter((x) => x === 'me').length - 1 : w) % Math.max(1, mdRot(c[k]).length)] || ''} ph="Vybrat cvik" onChange=${setK(k)} /></div>`
+    : html`<div class="mdx-r"><span class="mdx-l">${label}</span><${RotPick} value=${c[k] || ''} onChange=${setK(k)} /></div>`);
   const wdSel = (v, on) => html`<${Sel} value=${String(num(v) ?? 1)} onChange=${(x) => on(Number(x))} options=${[1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), DAYS_LONG[(n + 6) % 7]])} />`;
-  const weeks = [...new Set([...MD_WEEKS, W])].sort((x, y) => x - y);
+  const weeks = [...new Set([...MD_WEEKS, W])].sort((x, y) => x - y), seq = mdSeq(md, W), sess = mdSessions(p);
+  const light = MD_LIGHT.includes(ck);
   return html`<${Card} title="Blok ME / DE">
     <div class="row gap-s wrap"><${Seg} small value=${md.mode} onChange=${(v) => set({ mode: v })} options=${[['team', 'Tým'], ['ind', 'Individuálně']]} />
       <${Seg} small value=${String(W)} onChange=${(v) => P('weeks')(Number(v))} options=${weeks.map((n) => [String(n), n + ' t.'])} /><${Btn} small icon="plus" onClick=${() => P('weeks')(W + 4)}>4 týdny<//></div>
-    ${md.mode === 'team' ? html`
+    ${team ? html`
       <div class="chips">${seq.map((m, i) => html`<button type="button" class=${cls('chip', m === 'me' && 'on')} onClick=${() => { const q = mdSeq(md, Math.max(W, 20)); q[i] = m === 'me' ? 'de' : 'me'; set({ seq: q }); }}>T${i + 1} ${m.toUpperCase()}</button>`)}</div>
       <div class="chips">${Object.entries(MD_SEQ).map(([k, q]) => html`<button type="button" class="chip chip-s" onClick=${() => set({ seq: q })}>${k}</button>`)}</div>
       <div class="row gap-s wrap">${wdSel(md.wd, (v) => set({ wd: v }))}<${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`
     : html`<div class="mdx">${slots.map((sl, i) => html`<div class=${cls('mdx-r mdx-slot', drag === i && 'rotp-drag')} draggable="true" onDragStart=${() => setDrag(i)} onDragEnd=${() => setDrag(null)} onDragOver=${(e) => e.preventDefault()} onDrop=${(e) => { e.preventDefault(); swap(drag, i); setDrag(null); }}><span class="mdx-grip" aria-hidden="true">⋮⋮</span><b class="mdx-n">${i + 1}.</b><${Sel} value=${sl.k} onChange=${(v) => upd(i, { k: v })} options=${Object.entries(MD_KIND)} />${wdSel(sl.wd, (v) => upd(i, { wd: v }))}${slots.length > 1 && html`<button type="button" class="rotp-b" aria-label=${'Odebrat trénink ' + (i + 1)} onClick=${() => setSlots(slots.filter((_, j) => j !== i))}>×</button>`}</div>`)}</div>
-      <div class="row gap-s wrap">${slots.length < 7 && html`<${Btn} small icon="plus" onClick=${() => setSlots([...slots, { k: 'gpp', wd: [1, 2, 3, 4, 5, 6, 0].find((d) => !slots.some((sl) => sl.wd === d)) ?? 2 }])}>Trénink<//>`}<span class="muted small">${slots.length}× týdně · opakuje se každý týden</span><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`}
+      <div class="row gap-s wrap">${slots.length < 7 && html`<${Btn} small icon="plus" onClick=${() => setSlots([...slots, { k: 'gpp', wd: [1, 2, 3, 4, 5, 6, 0].find((d) => !slots.some((sl) => sl.wd === d)) ?? 2 }])}>Trénink<//>`}<span class="muted small">${slots.length}× týdně</span><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`}
+    <div class="mdx-tabs"><${Seg} value=${ck} onChange=${setTab} options=${cks.map((k) => [k, team ? (k === 'ml' ? 'ME' : 'DE') : CK_LABEL[k]])} /></div>
+    <div class="chips mdx-wk"><button type="button" class=${cls('chip', w == null && 'on')} onClick=${() => setWk(null)}>Všechny týdny</button>${Array.from({ length: W }, (_, i) => html`<button type="button" class=${cls('chip chip-s', w === i && 'on', wkOv[i] && Object.keys(wkOv[i]).length && 'mdx-ov')} title=${wkOv[i] ? 'Tento týden má vlastní změny' : ''} onClick=${() => setWk(i)}>T${i + 1}</button>`)}</div>
+    ${w != null && html`<div class="row gap-s wrap"><span class="muted small">Měníš jen týden T${w + 1} · ostatní týdny zůstanou</span>${wkOv[w] && html`<${Btn} small icon="x" onClick=${() => { const n = { ...wkOv }; delete n[w]; set({ wk: { ...md.wk, [ck]: n } }); }}>Zrušit změny T${w + 1}<//>`}</div>`}
     <div class="mdx">
       <b class="mdx-h">A · Příprava</b>
       ${one('a1', 'A1', 'Fullbody CARs')}${one('a2', 'A2', 'PAILs / RAILs')}${one('a3', 'A3', 'Rotační svaly')}
       <b class="mdx-h">B · Hlavní</b>
-      ${many('meLow', 'ME spodní')}${md.mode === 'ind' && many('meUp', 'ME horní')}
-      ${one('sq', 'DE dřep', 'Box Squat', true)}${one('dl', 'DE deadlift', 'Deadlift', true)}${md.mode === 'ind' && one('up', 'DE horní', 'Bench Press', true)}
-      ${one('plyo', 'B1b', 'Plyometrie')}
-      <b class="mdx-h">C · Heavy Effort · D · Doplňkové · E · Reaktivní</b>
-      ${many('he', 'C')}${many('dop', 'D')}${one('e1', 'E', 'OIMAs / HIMAs')}
-      ${MD_LIGHT.some(has) && html`<b class="mdx-h">Další tréninky</b>`}
-      ${has('ru') && many('recU', 'Upper recovery')}${has('rl') && many('recL', 'Lower recovery')}${has('gpp') && many('gpp', 'GPP')}${has('car') && many('car', 'Cardio')}
+      ${(ck === 'ml' || ck === 'mu' || light) && many('main', light ? CK_LABEL[ck] : 'ME cvik')}
+      ${ck === 'dl' && html`${one('sq', 'DE dřep', 'Box Squat', 'accSq')}${one('dl', 'DE deadlift', 'Deadlift', 'accDl')}`}
+      ${ck === 'du' && one('up', 'DE horní', 'Bench Press', 'accUp')}
+      ${!light && html`${one('plyo', 'B1b', 'Plyometrie')}
+        <b class="mdx-h">C · Heavy Effort · D · Doplňkové · E · Reaktivní</b>
+        ${many('he', 'C')}${many('dop', 'D')}${one('e1', 'E', 'OIMAs / HIMAs')}`}
     </div>
-    <details class="md-prev"><summary>Náhled ${W} týdnů</summary>${Array.from({ length: W }, (_, w) => html`<div class="small"><b>T${w + 1}</b> ${sess.filter((x) => x.w === w).map((x) => `${DAYS[wdIdx(x.date)]} ${x.name}: ${mdMain(x).map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</details>
+    <details class="md-prev"><summary>Náhled ${W} týdnů</summary>${Array.from({ length: W }, (_, i) => html`<div class="small"><b>T${i + 1}</b> ${sess.filter((x) => x.w === i).map((x) => `${DAYS[wdIdx(x.date)]} ${x.name}: ${mdMain(x).map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</details>
     <div class="row end"><${ConfirmBtn} small confirm="Vypnout blok ME / DE?" onConfirm=${() => P('md')(null)}>Vypnout blok<//></div>
   <//>`;
 }

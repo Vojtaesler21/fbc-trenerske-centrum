@@ -563,3 +563,7 @@ p, li { line-height: 1.45; }
 
 .mdx-slot { cursor: grab; }
 .mdx-grip { opacity: .45; letter-spacing: -2px; user-select: none; }
+
+.mdx-tabs { margin-top: 12px; overflow-x: auto; }
+.mdx-wk { margin-top: 8px; }
+.mdx-ov { box-shadow: inset 0 -3px 0 var(--accent, #e33); }
