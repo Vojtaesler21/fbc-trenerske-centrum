@@ -46,8 +46,8 @@ function LeagueTable() {
 }
 
 /* Statistiky hráčů: dokument cfg/statistiky = { updated, rows: [{ pid?, name, z, g, a, pm, tm }] } — plní automatizace */
-function statsData() {
-  const L = ligyDoc()[ligaCat()];
+function statsData(cat = ligaCat()) {
+  const L = ligyDoc()[cat];
   if (L && L.stats && L.stats.length) {
     const norm = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
     const byName = Object.fromEntries(Object.entries(S.d.players || {}).map(([id, p]) => [norm(p.name), id]));
@@ -57,6 +57,33 @@ function statsData() {
   const ps = playersInScope().slice(0, 12);
   const rows = ps.map((p, i) => { const h = [...p.id].reduce((a, c) => a + c.charCodeAt(0), i * 7); return { pid: p.id, name: p.name, z: 6 + h % 5, g: h % 9, a: (h >> 2) % 8, pm: (h % 11) - 4, tm: (h % 4) * 2 }; });
   return { demo: true, rows };
+}
+/* statistiky ze svazu na kartě hráče (trenér: Přehled hráče, hráč: Moje karta) */
+function LigaStatCard({ pid }) {
+  const p = S.d.players[pid] || {};
+  const D = statsData(p.cat || ligaCat()); const r = (D.rows || []).find((x) => x.pid === pid);
+  if (!r) return null;
+  return html`<${Card} title="Statistiky v soutěži" eyebrow=${D.demo ? 'ukázka' : 'ceskyflorbal.cz · ' + (D.updated ? fmtShort(D.updated.slice(0, 10)) : '')}>
+    <div class="stats">${[['Zápasy', r.z], ['Góly', r.g], ['Asistence', r.a], ['Body', (r.g || 0) + (r.a || 0)], ['+/−', r.pm], ['Trestné min.', r.tm]].map(([l, v]) => html`<${Stat} label=${l} value=${v ?? '—'} />`)}</div>
+  <//>`;
+}
+/* týdenní report pro trenéra: minulý týden (po–ne) v aktuální kategorii */
+function weekReport(from) {
+  const to = addDays(from, 6), avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  const ss = sessionsList().filter((s) => inScope(s.cat) && s.date >= from && s.date <= to);
+  const att = ss.flatMap((s) => Object.values(s.attendance || {})); const rpe = ss.flatMap((s) => Object.values(s.rpe || {}).map((r) => num(r && r.rpe)).filter((x) => x != null));
+  const ps = playersInScope().filter((p) => p.active !== false), days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(from, i));
+  const ws = ps.flatMap((p) => days.map((d) => wellnessFor(p.id, d)).filter(Boolean));
+  return { to, n: ss.length, att: att.length ? Math.round(100 * att.filter((x) => x === 'present').length / att.length) : null, rpe: avg(rpe),
+    fill: ps.length ? Math.round(100 * ws.length / (ps.length * 7)) : null, well: avg(ws.map((w) => avg(WELLNESS_Q.map((q) => num(w[q.id])).filter((x) => x != null))).filter((x) => x != null)),
+    inj: ps.reduce((a, p) => a + activeInjuries(p.id).length, 0), prs: recentPRs(7 + (new Date().getDay() + 6) % 7).filter((r) => r.date >= from && r.date <= to).length };
+}
+function WeekReport() {
+  const from = addDays(weekStart(today()), -7), r = weekReport(from), pc = (v) => (v == null ? '—' : v + ' %'), f1 = (v) => (v == null ? '—' : fmtNum(v, 1));
+  return html`<${Card} title="Týdenní report" eyebrow=${`Minulý týden · ${fmtShort(from)} – ${fmtShort(r.to)}`}>
+    <div class="stats">${[['Tréninky', r.n], ['Docházka', pc(r.att)], ['Wellness vyplněno', pc(r.fill)], ['Wellness průměr', f1(r.well) + ' / 5'], ['Průměr RPE', f1(r.rpe)], ['Aktivní zranění', r.inj], ['Nové rekordy', r.prs]].map(([l, v]) => html`<${Stat} label=${l} value=${v} />`)}</div>
+    ${typeof exportPhysioPdf === 'function' && html`<div class="row end"><${Btn} small icon="download" onClick=${() => exportPhysioPdf(from, r.to)}>PDF zpráva<//></div>`}
+  <//>`;
 }
 /* na telefonu jen příjmení (+ iniciála), na počítači celé jméno */
 function shortName(n) { const p = (n || '').trim().split(/\s+/); return p.length < 2 ? n : html`<span class="nm-f">${p.slice(0, -1).join(' ')} </span><span class="nm-i">${p[0][0]}. </span>${p[p.length - 1]}`; }
@@ -116,6 +143,7 @@ function Dashboard() {
     <${PendingBanner} />
     <${CoachCardNudge} />
     <${CoachWellNudge} />
+    <${WeekReport} />
 
     <${MatchBanner} t=${t} ws=${ws} />
     <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden · Po–Ne`} pad=${false}>

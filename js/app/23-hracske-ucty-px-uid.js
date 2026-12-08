@@ -150,6 +150,7 @@ function PlayerCardView({ pid, c }) {
       <${Stat} icon="check" label="Docházka · 60 dní" value=${c.att != null ? c.att + ' %' : '—'} />
       <${Stat} icon="pulse" info="acwr" label="Zátěž (ACWR)" value=${c.acwr != null ? fmtNum(c.acwr, 2) : '—'} sub=${c.acwr == null ? 'málo dat' : c.acwr > 1.5 ? 'pozor, rychlý nárůst' : c.acwr < 0.8 ? 'nízká zátěž' : 'v normě'} tone=${c.acwr == null ? null : c.acwr > 1.5 ? 'bad' : 'ok'} />
     </div>
+    <${LigaStatCard} pid=${pid} />
     <${Card} title=${html`Moje maxima <${Info} k="onerm" />`} eyebrow="Nejlepší 1RM">
       ${(c.lifts || []).length ? html`<div class="list">${c.lifts.map((l) => html`<div class="list-row"><b class="grow">${l.ex}</b><span class="tnum"><b>${fmtNum(l.rm, 1)} kg</b>${l.rel ? html` <span class="muted">${fmtNum(l.rel, 2)}×</span>` : ''}</span></div>`)}</div>` : html`<p class="muted">Zatím žádné maximum. Zapisuj váhy v gymu.</p>`}
     <//>

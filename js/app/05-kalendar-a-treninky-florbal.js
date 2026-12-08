@@ -9,7 +9,16 @@ const POHYB_TEMPLATE = [
   { title: 'D · Síla', mode: 'kondice', minutes: 10, focus: 'Vlastní váha, stabilita trupu' },
   { title: 'E · Zklidnění', mode: 'other', minutes: 5, focus: 'Dechová cvičení, protažení' },
 ];
-const GYM_TEMPLATE = () => ['Zahřátí a aktivace', 'Pohyb a rychlost', 'Hlavní část', 'Doplňková část', 'Zklidnění'].map((t) => ({ id: uid(), title: t, notes: '', exercises: [] }));
+/* kostra gym tréninku A–E; A1 CARs a A2 PAILs/RAILs jsou předvyplněné, ostatní cviky si trenér vybere */
+const GYM_SKELETON = [
+  ['A · Příprava', 'A1 CARs · A2 PAILs/RAILs 30–70 % udržení, 80–100 % zlepšení · A3 rotační svaly 1–2× 19–25, 3+ RIR'],
+  ['B · Hlavní cvik', 'B1 hlavní cvik ME / DE · B1b plyometrie · B2 CARs 1:1'],
+  ['C · Heavy Effort', '2× 4–7, 0 RIR · lze přidat další cviky'],
+  ['D · Doplňkové cviky', '1–2× 6–12, 1–2 RIR'],
+  ['E · Reaktivní síla', 'OIMAs / HIMAs'],
+];
+const skelEx = (name, method, sets, extra) => ({ id: uid(), name, notes: '', videoUrl: '', tempo: '', restSeconds: null, targetRpe: null, body: '', method, track: METHOD_TRACK[method] || ['kg', 'reps'], ...(method && METHODS[method] && METHODS[method].extra || {}), ...(extra || {}), sets: sets || (METHODS[method] ? METHODS[method].make() : sx([{ reps: '' }])) });
+const GYM_TEMPLATE = () => GYM_SKELETON.map(([title, notes], i) => ({ id: uid(), title, notes, exercises: i ? [] : [skelEx('Fullbody CARs', 'cars', sx([{ reps: '1/kloub' }])), skelEx('PAILs / RAILs', 'pails')] }));
 
 function newSession(type = 'florbal', date = today(), cat) {
   const id = uid();
@@ -34,6 +43,22 @@ function duplicateSession(id, date) {
   go('t-' + nid);
 }
 const sessionTitle = (s) => s.title || (SESSION_TYPES[s.type] || SESSION_TYPES.jine).label;
+/* kalendář do telefonu: .ics soubor s tréninky od minulého týdne dál (jednorázový import, ne živé předplatné) */
+function icsText(list, name) {
+  const esc = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\n/g, '\\n');
+  const dt = (d, t) => d.replace(/-/g, '') + (t ? 'T' + t.replace(':', '') + '00' : '');
+  const end = (s) => { const [h, m] = s.start.split(':').map(Number), e = h * 60 + m + (num(s.duration) || 90); return e >= 1440 ? '23:59' : String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'); };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ev = list.filter((s) => s.date && s.date >= addDays(today(), -7)).map((s) => ['BEGIN:VEVENT', `UID:${s.id}@fbc-strakonice`, 'DTSTAMP:' + stamp,
+    s.start ? `DTSTART:${dt(s.date, s.start)}` : `DTSTART;VALUE=DATE:${dt(s.date)}`, s.start ? `DTEND:${dt(s.date, end(s))}` : `DTEND;VALUE=DATE:${dt(addDays(s.date, 1))}`,
+    'SUMMARY:' + esc(sessionTitle(s)), s.location ? 'LOCATION:' + esc(s.location) : '', s.focus ? 'DESCRIPTION:' + esc(s.focus) : '', 'END:VEVENT'].filter(Boolean).join('\r\n'));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FBC Strakonice//Trenerske centrum//CS', 'X-WR-CALNAME:' + esc(name), ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+function icsDownload(list, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsText(list, name)], { type: 'text/calendar' })); a.download = 'fbc-treninky.ics';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast('Otevři stažený soubor – tréninky se přidají do kalendáře v telefonu.');
+}
 const sessionMinutes = (s) => (s.items || []).reduce((a, i) => a + (num(i.minutes) || 0), 0);
 
 
@@ -97,7 +122,7 @@ function CalendarView() {
     <${PeriodsView} embedded />
   </div>`;
   return html`<div class="page">
-    <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
+    <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${Btn} icon="download" title="Tréninky do kalendáře v telefonu (.ics)" onClick=${() => icsDownload(list, 'FBC Strakonice')}>Do telefonu<//><${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
     <div class="calbar">
       <div class="row gap-s"><${Btn} icon="chevL" title="Předchozí" onClick=${() => shift(-1)} /><${Btn} small onClick=${() => setAnchor(today())}>Dnes<//><${Btn} icon="chevR" title="Další" onClick=${() => shift(1)} /><h2 class="calbar-t">${title}</h2></div>
       <${Seg} value=${mode} onChange=${setM} options=${segOpts} />

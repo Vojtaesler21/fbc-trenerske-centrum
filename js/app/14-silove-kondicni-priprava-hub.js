@@ -124,7 +124,15 @@ const deSets = ([n, r, pct]) => sx(Array.from({ length: n }, () => ({ reps: Stri
 const meEx = (rot, k, body) => { const r = mdRot(rot); return mdEx(r.length ? r[k % r.length] : body === 'upper' ? 'Bench Press' : 'Box Squat', 'me', body, METHODS.me.make()); };
 function mdSessions(p) {
   const md = p.md, W = p.weeks || 4, ex = md.ex || {}, acc = md.acc || {}, out = [];
-  const day = (w, wd, name, list) => { const blocks = GYM_TEMPLATE(); blocks[2].exercises = list; out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
+  // kostra A–E: hlavní ME/DE do B1, ostatní sloty z vybraných cviků (prázdné se vynechají)
+  const opt = (n, m, sets, extra) => (n ? [skelEx(n, m, sets, extra)] : []);
+  const a3 = opt(ex.a3, '', sx([1, 2].map(() => ({ reps: '19-25' }))), { targetRir: '3+' });
+  const day = (w, wd, name, list) => {
+    const blocks = GYM_TEMPLATE(); blocks[0].exercises.push(...a3);
+    blocks[1].exercises = [...list, ...opt(ex.plyo, ''), skelEx('CARs 1:1 (kloub hlavního cviku)', 'cars', sx([{ reps: '1' }]))];
+    blocks[2].exercises = mdRot(ex.he).map((n) => skelEx(n, 'he'));
+    blocks[3].exercises = mdRot(ex.dop).map((n) => skelEx(n, 'rm', sx([1, 2].map(() => ({ reps: '6-12' }))), { targetRir: '1–2' }));
+    blocks[4].exercises = opt(ex.e1, 'himas'); out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
   if (md.mode === 'team') {
     let me = 0, de = 0; // % podle pořadí DE týdnů (40 / 45 / 50), dřep a deadlift se střídají; bez horní poloviny
     mdSeq(md, W).forEach((m, w) => {
@@ -144,6 +152,7 @@ function mdSessions(p) {
   }
   return out;
 }
+const mdMain = (s) => s.blocks[1].exercises.filter((e) => e.method === 'me' || e.method === 'de');
 const mdExTxt = (e) => `${e.name} ${e.method === 'me' ? 'ME' : `${e.sets.length}×${e.sets[0].reps} @${e.sets[0].pct} %`}${e.accom ? ' · ' + ACCOM[e.accom] : ''}`;
 function MdBlockCard({ p, P }) {
   const md = p.md, W = p.weeks || 4;
@@ -175,8 +184,16 @@ function MdBlockCard({ p, P }) {
       <div>${exIn('dl', 'DE deadlift', 'Deadlift')}${accIn('dl')}</div>
       ${md.mode === 'ind' && html`<div>${exIn('up', 'DE horní', 'Bench Press')}${accIn('up')}</div>`}
     </div>
+    <p class="eyebrow">Kostra tréninku A–E · A1 CARs, A2 PAILs/RAILs a B2 CARs 1:1 jsou vždy</p>
+    <div class="form-grid">
+      ${exIn('a3', 'A3 · rotační svaly (1–2× 19–25, 3+ RIR)', 'Pallof press')}
+      ${exIn('plyo', 'B1b · plyometrie', 'Box jump')}
+      ${exIn('he', 'C · Heavy Effort (2× 4–7, 0 RIR), víc cviků čárkou', 'Bulgarian Split Squat, Pull-up')}
+      ${exIn('dop', 'D · doplňkové (1–2× 6–12, 1–2 RIR), čárkou', 'Nordic curl, Face pull')}
+      ${exIn('e1', 'E · reaktivní síla OIMAs / HIMAs', 'HIMAs – split squat')}
+    </div>
     <p class="muted small">${md.mode === 'team' ? 'DE vždy 6×3, střídá dřep / deadlift, % podle pořadí DE týdnů 40 → 45 → 50. ME týden = další cvik z rotace.' : 'DE dřep 12×2 @40 → 10×2 @45 → 8×2 @50, deadlift 8×2 @45 → 6×2 @50 → 4×2 @55, horní 9×3 @40 → 45 → 50; 4. týden znovu od začátku.'} Gumy / řetězy = +25 % odporu nahoře.</p>
-    <div class="md-prev">${Array.from({ length: W }, (_, w) => html`<div class="small"><b>T${w + 1}</b> ${sess.filter((s) => s.w === w).map((s) => `${DAYS[((num(new Date(s.date).getDay()) ?? 1) + 6) % 7]} ${s.name}: ${s.blocks[2].exercises.map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</div>
+    <div class="md-prev">${Array.from({ length: W }, (_, w) => html`<div class="small"><b>T${w + 1}</b> ${sess.filter((s) => s.w === w).map((s) => `${DAYS[((num(new Date(s.date).getDay()) ?? 1) + 6) % 7]} ${s.name}: ${mdMain(s).map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</div>
     <div class="row end"><${ConfirmBtn} small confirm="Vypnout blok ME / DE?" onConfirm=${() => P('md')(null)}>Vypnout blok<//></div>
   <//>`;
 }

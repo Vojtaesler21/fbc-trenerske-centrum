@@ -38,9 +38,9 @@ ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:9
 04 · TAKTICKÁ TABULE — florbalové hřiště 40 × 20 m (1000 × 500)
 M:5 emptyBoard:6 smoothPath:11 simplify:24 r1:31 VERT_MQ:35 useVertBoard:36 upright:43 Rink:45 Equip:64 Token:84 Drawing:97 Trails:117 BoardSVG:130 BoardView:150 BoardEditor:211
 
-## `js/app/05-kalendar-a-treninky-florbal.js` (561 ř.)
+## `js/app/05-kalendar-a-treninky-florbal.js` (586 ř.)
 05 · KALENDÁŘ A TRÉNINKY (florbal, gym, pohybovka, zápas…)
-POHYB_TEMPLATE:5 GYM_TEMPLATE:12 newSession:14 duplicateSession:25 sessionTitle:36 sessionMinutes:37 SessionChip:40 CalendarView:48 SessionView:112 ItemsEditor:180 GymProgram:259 BlocksEditor:262 parseQuick:292 MOD_MODES:300 exMod:301 needsMethod:303 altEx:304 effectiveEx:310 modSummary:324 ModsEditor:325 sessionRiskFor:341 MVT:350 mvtFor:351 lvPoints:352 lvProfile:365 VbtCard:375 LibPick:410 GymExRow:417 GymResults:483 AttendancePanel:499 RpePanel:520 FeedbackPanel:545
+POHYB_TEMPLATE:5 GYM_SKELETON:13 skelEx:20 GYM_TEMPLATE:21 newSession:23 duplicateSession:34 sessionTitle:45 icsText:47 icsDownload:57 sessionMinutes:62 SessionChip:65 CalendarView:73 SessionView:137 ItemsEditor:205 GymProgram:284 BlocksEditor:287 parseQuick:317 MOD_MODES:325 exMod:326 needsMethod:328 altEx:329 effectiveEx:335 modSummary:349 ModsEditor:350 sessionRiskFor:366 MVT:375 mvtFor:376 lvPoints:377 lvProfile:390 VbtCard:400 LibPick:435 GymExRow:442 GymResults:508 AttendancePanel:524 RpePanel:545 FeedbackPanel:570
 
 ## `js/app/06-hraci-soupiska-profil-kondicni.js` (251 ř.)
 06 · HRÁČI — soupiska, profil, kondiční karta, testy
@@ -74,9 +74,9 @@ SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 Staf
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
 go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:50 SyncBadge:52 Onboarding:62 App:91
 
-## `js/app/14-silove-kondicni-priprava-hub.js` (261 ř.)
+## `js/app/14-silove-kondicni-priprava-hub.js` (278 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
-SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 MD_IND:119 mdSeq:120 mdRot:121 mdEx:122 deSets:123 meEx:124 mdSessions:125 mdExTxt:147 MdBlockCard:148 ProgramEditor:183
+SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 MD_IND:119 mdSeq:120 mdRot:121 mdEx:122 deSets:123 meEx:124 mdSessions:125 mdMain:155 mdExTxt:156 MdBlockCard:157 ProgramEditor:200
 
 ## `js/app/15-taktika-playbook-zasobnik-cviceni.js` (155 ř.)
 15 · TAKTIKA (playbook) + ZÁSOBNÍK CVIČENÍ ve stylu XPS
@@ -110,9 +110,9 @@ TOPICS:5 muteDepth:15 quiet:16 recentEv:17 logEvent:18 EV_COLS:32 autoEvent:45 n
 22 · PDF ZPRÁVY — hráč (rodiče / lékař / trenér), případ, fyzio
 loadedScripts:5 loadScript:6 htmlToPdf:10 PDF_STATE:41 openPdf:42 exportPlayerPdf:43 exportCasePdf:44 exportPhysioPdf:45 PdfHost:46 PdfPreview:52 PdfHead:69 PSec:72 PlayerReport:73 CaseReport:121 PhysioReport:135
 
-## `js/app/23-hracske-ucty-px-uid.js` (263 ř.)
+## `js/app/23-hracske-ucty-px-uid.js` (264 ř.)
 23 · HRÁČSKÉ ÚČTY (px/<uid>) — hráč zapisuje do svého dokumentu,
-normTxt:6 myPx:7 portalWrite:11 hydratePortal:30 startPx:69 pxTimer:85 schedulePx:86 buildCard:87 syncPx:106 PlayerCardView:144 POS_OPTS:163 cleanProfile:164 pxRequest:167 PlayerProfileForm:168 PxLink:186 PlayerAccounts:227
+normTxt:6 myPx:7 portalWrite:11 hydratePortal:30 startPx:69 pxTimer:85 schedulePx:86 buildCard:87 syncPx:106 PlayerCardView:144 POS_OPTS:164 cleanProfile:165 pxRequest:168 PlayerProfileForm:169 PxLink:187 PlayerAccounts:228
 
 ## `js/app/24-rychly-zapis-jeden-radek.js` (56 ř.)
 24 · RYCHLÝ ZÁPIS — jeden řádek = test do karty, grafu i maxim
@@ -206,13 +206,13 @@ REC_SKIP:9 REC_LIFTS:10 recLiftOf:15 recBests:18 recTables:40 recRank:51 REC_TIM
 46 · DATABÁZE CVIKŮ — 876 cviků z free-exercise-db (github.com/yuhonas/free-exercise-db, licence Unlicense = volné dílo)
 DB_MUS:8 DB_EX:10
 
-## `js/app/47-oznameni-do-telefonu.js` (168 ř.)
+## `js/app/47-oznameni-do-telefonu.js` (169 ř.)
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
-PUSH_TYPES:7 pushSb:12 pushOk:13 pushIOS:14 pushStandalone:15 pushKeyBytes:16 pushB64:17 pushReg:19 pushSub:23 pushRpc:24 pushPublicKey:25 pushSave:33 pushDefaults:37 pushEnable:39 pushDisable:52 pushRefresh:59 pushGo:75 usePushGo:101 usePushState:111 PushCard:125
+PUSH_TYPES:7 pushSb:12 pushOk:13 pushIOS:14 pushStandalone:15 pushKeyBytes:16 pushB64:17 pushReg:19 pushSub:23 pushRpc:24 pushPublicKey:25 pushSave:33 pushDefaults:37 pushEnable:39 pushDisable:52 pushRefresh:59 pushGo:75 usePushGo:102 usePushState:112 PushCard:126
 
-## `js/app/48-prehled-zapasy-liga.js` (135 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (163 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
-LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 shortName:62 PlayerStats:63 MatchBanner:83 Dashboard:99
+LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 LigaStatCard:62 weekReport:71 WeekReport:81 shortName:89 PlayerStats:90 MatchBanner:110 Dashboard:126
 
 ## `js/app/49-kalendar-gym-rezervace.js` (172 ř.)
 49 · KALENDÁŘ — přidání (florbal, týmový gym, zápas), povinný gym každou středu,
@@ -276,6 +276,9 @@ push_rpe_reminder:5
 
 ## `supabase/10-liga-tabulka.sql`
 
+
+## `supabase/11-wellness-trener.sql`
+push_wellness_reminder:5
 
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137

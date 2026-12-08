@@ -30,7 +30,7 @@ const GLOSSARY = {
   m_gpp: { t: 'GPP', d: 'Obecná kondice: 1–3 série po 15–50 opakováních lehce, 5+ RIR. Zlepšuje práceschopnost a regeneraci.' },
   m_de: { t: 'Dynamic Effort (Westside)', d: '6–9 sérií po 2–3 opakováních na 40 / 45 / 50 % maxima, co nejrychleji, krátké pauzy. Případně s gumami nebo řetězy.' },
   m_cars: { t: 'CARs (FRS)', d: 'Pomalé kroužení kloubem po největší možné dráze, zbytek těla zpevněný. Udržovací 40–70 % úsilí, stimulující 80–100 %.' },
-  m_pails: { t: 'PAILs / RAILs (FRS)', d: 'PAILs: tlač proti podložce (zpevni natažený sval) → RAILs: aktivně táhni hlouběji do rozsahu. Každá fáze má jen % úsilí (i rozmezí) a čas.' },
+  m_pails: { t: 'PAILs / RAILs (FRS)', d: 'PAILs: tlač proti podložce (zpevni natažený sval) → RAILs: aktivně táhni hlouběji do rozsahu. Každá fáze má jen % úsilí (i rozmezí) a čas. 30–70 % = udržení rozsahu, 80–100 % = zlepšení.' },
   m_pimas: { t: 'PIMAs (FRS)', d: 'Progresivní izometrie: postupně zvyšuješ úsilí v poloze uvnitř rozsahu. Zapisuj čas a % úsilí.' },
   m_himas: { t: 'HIMAs (FRS)', d: 'Izometrie na hraně rozsahu proti odporu. Zapisuj čas a % úsilí.' },
   band: { t: 'Guma', d: 'Jakou gumu jsi použil (např. lehká, střední, silná, nebo barva). Ať příště víš, s jakým odporem jsi dal jakou rychlost.' },
