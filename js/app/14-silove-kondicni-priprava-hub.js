@@ -126,13 +126,15 @@ function mdSessions(p) {
   // kostra A–E: hlavní ME/DE do B1, ostatní sloty z vybraných cviků (prázdné se vynechají)
   const opt = (n, m, sets, extra) => (n ? [skelEx(n, m, sets, extra)] : []);
   const a3 = opt(ex.a3, '', sx([1, 2].map(() => ({ reps: '19-25' }))), { targetRir: '3+' });
-  const day = (w, wd, name, list) => {
+  const day = (w, wd, name, list, light) => {
     const blocks = GYM_TEMPLATE(); blocks[0].exercises.push(...a3);
     if (ex.a1) blocks[0].exercises[0].name = ex.a1; if (ex.a2) blocks[0].exercises[1].name = ex.a2;
+    if (light) { blocks.length = 2; blocks[1] = { ...blocks[1], title: 'B · ' + name, notes: '', exercises: list }; } else {
     blocks[1].exercises = [...list, ...opt(ex.plyo, ''), skelEx('CARs 1:1 (kloub hlavního cviku)', 'cars', sx([{ reps: '1' }]))];
     blocks[2].exercises = mdRot(ex.he).map((n) => skelEx(n, 'he'));
     blocks[3].exercises = mdRot(ex.dop).map((n) => skelEx(n, 'rm', sx([1, 2].map(() => ({ reps: '6-12' }))), { targetRir: '1–2' }));
-    blocks[4].exercises = opt(ex.e1, 'himas'); out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
+    blocks[4].exercises = opt(ex.e1, 'himas'); }
+    out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
   if (md.mode === 'team') {
     let me = 0, de = 0; // % podle pořadí DE týdnů (40 / 45 / 50), dřep a deadlift se střídají; bez horní poloviny
     mdSeq(md, W).forEach((m, w) => {
@@ -146,8 +148,9 @@ function mdSessions(p) {
       const k = w % 3, meL = meEx(ex.meLow, w, 'lower'), meU = meEx(ex.meUp, w, 'upper');
       const deL = [mdEx(ex.sq || 'Box Squat', 'de', 'lower', deSets(DE_WAVE.sq[k]), acc.sq), mdEx(ex.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.dl[k]), acc.dl)];
       const deU = [mdEx(ex.up || 'Bench Press', 'de', 'upper', deSets(DE_WAVE.up[k]), acc.up)];
-      const part = { ml: [meL], mu: [meU], dl: deL, du: deU };
-      slots.forEach((sl) => day(w, sl.wd, MD_KIND[sl.k], MD_PARTS[sl.k].flatMap((x) => part[x])));
+      const gpp = (k) => mdRot(ex[k]).map((n) => skelEx(n, 'gpp'));
+      const part = { ml: [meL], mu: [meU], dl: deL, du: deU, ru: gpp('recU'), rl: gpp('recL'), gpp: gpp('gpp'), car: mdRot(ex.car).map((n) => skelEx(n, '', sx([{ label: '20 min', seconds: '1200' }]), { track: ['sec'] })) };
+      slots.forEach((sl) => day(w, sl.wd, MD_KIND[sl.k], MD_PARTS[sl.k].flatMap((x) => part[x]), MD_LIGHT.includes(sl.k)));
     }
   }
   return out;
@@ -171,17 +174,24 @@ function RotPick({ value, onChange }) {
     ${open && html`<${ExPickSheet} onClose=${() => setOpen(false)} onPick=${(e) => { if (!list.includes(e.name)) set([...list, e.name]); setOpen(false); }} />`}</div>`;
 }
 // individuál: 1–7 tréninků týdně, každý s typem a dnem; výchozí ME spodní po, ME horní st, DE spodní pá, DE horní so
-const MD_KIND = { ml: 'ME spodní', mu: 'ME horní', dl: 'DE spodní', du: 'DE horní', m: 'ME spodní + horní', d: 'DE spodní + horní' };
-const MD_PARTS = { ml: ['ml'], mu: ['mu'], dl: ['dl'], du: ['du'], m: ['ml', 'mu'], d: ['dl', 'du'] };
+const MD_KIND = { ml: 'ME spodní', mu: 'ME horní', dl: 'DE spodní', du: 'DE horní', m: 'ME spodní + horní', d: 'DE spodní + horní', ru: 'Upper body recovery', rl: 'Lower body recovery', gpp: 'GPP', car: 'Cardio' };
+const MD_PARTS = { ml: ['ml'], mu: ['mu'], dl: ['dl'], du: ['du'], m: ['ml', 'mu'], d: ['dl', 'du'], ru: ['ru'], rl: ['rl'], gpp: ['gpp'], car: ['car'] };
+const MD_LIGHT = ['ru', 'rl', 'gpp', 'car'];
+const wdOrd = (d) => ((num(d) ?? 1) + 6) % 7; // po = 0 … ne = 6
 const mdSlots = (md) => (md.slots && md.slots.length ? md.slots : [{ k: 'ml', wd: 1 }, { k: 'mu', wd: 3 }, { k: 'dl', wd: 5 }, { k: 'du', wd: 6 }]);
 const ACC_OPT = [['', 'Bez gum'], ['band', 'Gumy +25 %'], ['chain', 'Řetězy +25 %'], ['both', 'Gumy + řetězy']];
 function MdBlockCard({ p, P }) {
   const md = p.md, W = p.weeks || 4;
+  const [drag, setDrag] = useState(null);
   const start = (mode) => { if (W % 4) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'], wd: 2, start: '16:00', ex: {}, acc: {} }); };
   if (!md) return html`<${Card} title="Blok ME / DE">
     <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="dumbbell" onClick=${() => start('ind')}>Individuálně · 1–7× týdně<//></div><//>`;
   const set = (f) => P('md')({ ...md, ...f });
-  const slots = mdSlots(md), upd = (i, x) => set({ slots: slots.map((sl, j) => (j === i ? { ...sl, ...x } : sl)) });
+  const slots = mdSlots(md).slice().sort((a, b) => wdOrd(a.wd) - wdOrd(b.wd));
+  const setSlots = (l) => set({ slots: l.slice().sort((a, b) => wdOrd(a.wd) - wdOrd(b.wd)) });
+  const upd = (i, x) => setSlots(slots.map((sl, j) => (j === i ? { ...sl, ...x } : sl)));
+  const swap = (i, j) => { if (i == null || i === j) return; setSlots(slots.map((sl, k) => (k === i ? { ...sl, k: slots[j].k } : k === j ? { ...sl, k: slots[i].k } : sl))); };
+  const has = (k) => md.mode === 'ind' && slots.some((sl) => sl.k === k);
   const seq = mdSeq(md, W), sess = mdSessions(p), ex = md.ex || {};
   const setEx = (k) => (v) => set({ ex: { ...ex, [k]: v } });
   const one = (k, label, ph, acc) => html`<div class="mdx-r"><span class="mdx-l">${label}</span><${ExSlot} value=${ex[k] || ''} ph=${ph} onChange=${setEx(k)} />${acc && html`<${Sel} value=${(md.acc || {})[k] || ''} onChange=${(v) => set({ acc: { ...md.acc, [k]: v } })} options=${ACC_OPT} />`}</div>`;
@@ -195,8 +205,8 @@ function MdBlockCard({ p, P }) {
       <div class="chips">${seq.map((m, i) => html`<button type="button" class=${cls('chip', m === 'me' && 'on')} onClick=${() => { const q = mdSeq(md, Math.max(W, 20)); q[i] = m === 'me' ? 'de' : 'me'; set({ seq: q }); }}>T${i + 1} ${m.toUpperCase()}</button>`)}</div>
       <div class="chips">${Object.entries(MD_SEQ).map(([k, q]) => html`<button type="button" class="chip chip-s" onClick=${() => set({ seq: q })}>${k}</button>`)}</div>
       <div class="row gap-s wrap">${wdSel(md.wd, (v) => set({ wd: v }))}<${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`
-    : html`<div class="mdx">${slots.map((sl, i) => html`<div class="mdx-r"><b class="mdx-n">${i + 1}.</b><${Sel} value=${sl.k} onChange=${(v) => upd(i, { k: v })} options=${Object.entries(MD_KIND)} />${wdSel(sl.wd, (v) => upd(i, { wd: v }))}${slots.length > 1 && html`<button type="button" class="rotp-b" aria-label=${'Odebrat trénink ' + (i + 1)} onClick=${() => set({ slots: slots.filter((_, j) => j !== i) })}>×</button>`}</div>`)}</div>
-      <div class="row gap-s wrap">${slots.length < 7 && html`<${Btn} small icon="plus" onClick=${() => set({ slots: [...slots, { k: 'm', wd: 2 }] })}>Trénink<//>`}<span class="muted small">${slots.length}× týdně · opakuje se každý týden</span><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`}
+    : html`<div class="mdx">${slots.map((sl, i) => html`<div class=${cls('mdx-r mdx-slot', drag === i && 'rotp-drag')} draggable="true" onDragStart=${() => setDrag(i)} onDragEnd=${() => setDrag(null)} onDragOver=${(e) => e.preventDefault()} onDrop=${(e) => { e.preventDefault(); swap(drag, i); setDrag(null); }}><span class="mdx-grip" aria-hidden="true">⋮⋮</span><b class="mdx-n">${i + 1}.</b><${Sel} value=${sl.k} onChange=${(v) => upd(i, { k: v })} options=${Object.entries(MD_KIND)} />${wdSel(sl.wd, (v) => upd(i, { wd: v }))}${slots.length > 1 && html`<button type="button" class="rotp-b" aria-label=${'Odebrat trénink ' + (i + 1)} onClick=${() => setSlots(slots.filter((_, j) => j !== i))}>×</button>`}</div>`)}</div>
+      <div class="row gap-s wrap">${slots.length < 7 && html`<${Btn} small icon="plus" onClick=${() => setSlots([...slots, { k: 'gpp', wd: [1, 2, 3, 4, 5, 6, 0].find((d) => !slots.some((sl) => sl.wd === d)) ?? 2 }])}>Trénink<//>`}<span class="muted small">${slots.length}× týdně · opakuje se každý týden</span><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /></div>`}
     <div class="mdx">
       <b class="mdx-h">A · Příprava</b>
       ${one('a1', 'A1', 'Fullbody CARs')}${one('a2', 'A2', 'PAILs / RAILs')}${one('a3', 'A3', 'Rotační svaly')}
@@ -206,6 +216,8 @@ function MdBlockCard({ p, P }) {
       ${one('plyo', 'B1b', 'Plyometrie')}
       <b class="mdx-h">C · Heavy Effort · D · Doplňkové · E · Reaktivní</b>
       ${many('he', 'C')}${many('dop', 'D')}${one('e1', 'E', 'OIMAs / HIMAs')}
+      ${MD_LIGHT.some(has) && html`<b class="mdx-h">Další tréninky</b>`}
+      ${has('ru') && many('recU', 'Upper recovery')}${has('rl') && many('recL', 'Lower recovery')}${has('gpp') && many('gpp', 'GPP')}${has('car') && many('car', 'Cardio')}
     </div>
     <details class="md-prev"><summary>Náhled ${W} týdnů</summary>${Array.from({ length: W }, (_, w) => html`<div class="small"><b>T${w + 1}</b> ${sess.filter((x) => x.w === w).map((x) => `${DAYS[wdIdx(x.date)]} ${x.name}: ${mdMain(x).map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</details>
     <div class="row end"><${ConfirmBtn} small confirm="Vypnout blok ME / DE?" onConfirm=${() => P('md')(null)}>Vypnout blok<//></div>

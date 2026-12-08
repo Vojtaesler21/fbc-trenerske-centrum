@@ -560,3 +560,6 @@ p, li { line-height: 1.45; }
 .mdx-days label { display: grid; gap: 4px; }
 .exslot { display: inline-flex; align-items: center; }
 .md-prev summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
+
+.mdx-slot { cursor: grab; }
+.mdx-grip { opacity: .45; letter-spacing: -2px; user-select: none; }
