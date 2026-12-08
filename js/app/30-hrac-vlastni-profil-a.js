@@ -261,6 +261,7 @@ function PlayerApp() {
         ${typeof OwnIllnessCard === 'function' && html`<${OwnIllnessCard} />`}
         ${typeof OpenGymCard === 'function' && html`<${OpenGymCard} />`}
         <${TeamChallenge} pid=${pid} cat=${cat} />
+        ${typeof LeagueTable === 'function' && html`<${LeagueTable} /><${PlayerStats} />`}
         <button type="button" class="pa-tile pa-start" onClick=${() => setTab('trenink')}><${Icon} n="dumbbell" /><div class="grow"><b>Trénuješ sám?</b><span class="muted small">Začni vlastní trénink nebo si vyber trénink od trenéra</span></div><${Icon} n="chevR" /></button>
       </div>`
     : tab === 'plan' ? html`<${PortalApp} fixedMe=${pid} />`
@@ -268,7 +269,7 @@ function PlayerApp() {
     : tab === 'chat' ? html`<${PlayerChatTabs} />`
     : html`<${PlayerProfile} pid=${pid} c=${c} />`;
   return html`<div class="portal">
-    <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${SyncBadge} /></header>
+    <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${TodayBar} /><${SyncBadge} /></header>
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
     ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}

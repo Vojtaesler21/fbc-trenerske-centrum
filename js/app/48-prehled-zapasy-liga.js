@@ -14,11 +14,26 @@ const LIGA_DEMO = { name: 'Ukázková tabulka', demo: true, rows: [
   { team: 'TJ Sokol Č. Budějovice', z: 10, v: 3, vp: 1, pp: 0, p: 6, gf: 40, ga: 57, b: 11 },
   { team: 'FbK Klatovy', z: 10, v: 1, vp: 0, pp: 0, p: 9, gf: 31, ga: 65, b: 3 },
 ] };
-function ligaData() { const d = S.d.cfg && S.d.cfg.liga; return d && d.rows && d.rows.length ? d : LIGA_DEMO; }
+/* cfg/ligy (trenéři) nebo pub/_ligy (hráči) = { updated, byCat: { dor: { name, rows, stats }, sz: … } } — plní Edge Function „liga“ */
+const ligyDoc = () => ((S.d.cfg && S.d.cfg.ligy) || (S.d.pub && S.d.pub._ligy) || {}).byCat || {};
+/* kategorie pro tabulku: hráč = jeho kategorie, trenér = vybraná nahoře („Celý klub“ = Dorost) */
+function ligaCat() {
+  if (S.mode === 'portal') { const px = typeof myPx === 'function' && myPx(); return (px && px.card && px.card.cat) || 'dor'; }
+  return S.ui.cat && S.ui.cat !== 'all' ? S.ui.cat : 'dor';
+}
+function ligaData() {
+  const c = ligaCat(); const d = ligyDoc()[c];
+  if (d && d.rows && d.rows.length) { const us = d.rows.find((r) => r.us); return { ...d, rows: us && us.pot ? d.rows.filter((r) => r.pot === us.pot) : d.rows }; }
+  const old = S.d.cfg && S.d.cfg.liga;
+  if (c === 'dor' && old && old.rows && old.rows.length) return old;
+  if (S.mode !== 'local') return { none: true, rows: [], name: (catById(c) || {}).name || '' };
+  return LIGA_DEMO;
+}
 
 function LeagueTable() {
   const L = ligaData();
-  const rows = L.rows.slice().sort((a, b) => (b.b - a.b) || ((b.gf - b.ga) - (a.gf - a.ga)));
+  if (L.none) return html`<${Card} cls="duo-c" title="Tabulka ligy" eyebrow=${L.name}><p class="muted small">Tahle kategorie hraje turnajový přebor bez tabulky.</p><//>`;
+  const rows = L.rows; /* pořadí přebíráme ze svazu (rozhoduje i vzájemný zápas) */
   const [full, setFull] = useState(false);
   return html`<${Card} cls=${cls('duo-c', full && 'is-full')} actions=${html`<button type="button" class="duo-more" onClick=${() => setFull(!full)}>${full ? 'Méně' : 'Vše'}</button>`} title="Tabulka ligy" eyebrow=${L.demo ? 'Ukázka · napojí se automatizace' : (L.name || 'Liga') + (L.updated ? ' · ' + fmtDate(L.updated.slice(0, 10)) : '')} pad=${false}>
     <div class="liga-wrap"><table class="liga">
@@ -32,8 +47,13 @@ function LeagueTable() {
 
 /* Statistiky hráčů: dokument cfg/statistiky = { updated, rows: [{ pid?, name, z, g, a, pm, tm }] } — plní automatizace */
 function statsData() {
-  const d = S.d.cfg && S.d.cfg.statistiky;
-  if (d && d.rows && d.rows.length) return d;
+  const L = ligyDoc()[ligaCat()];
+  if (L && L.stats && L.stats.length) {
+    const norm = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    const byName = Object.fromEntries(Object.entries(S.d.players || {}).map(([id, p]) => [norm(p.name), id]));
+    return { updated: L.updated, rows: L.stats.filter((r) => r.post !== 'G' || r.g || r.a).map((r) => ({ ...r, pid: byName[norm(r.name)] })) };
+  }
+  if (S.mode !== 'local') return { rows: [], none: true };
   const ps = playersInScope().slice(0, 12);
   const rows = ps.map((p, i) => { const h = [...p.id].reduce((a, c) => a + c.charCodeAt(0), i * 7); return { pid: p.id, name: p.name, z: 6 + h % 5, g: h % 9, a: (h >> 2) % 8, pm: (h % 11) - 4, tm: (h % 4) * 2 }; });
   return { demo: true, rows };

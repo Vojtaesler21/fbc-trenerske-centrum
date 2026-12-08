@@ -100,7 +100,7 @@ function ProgramsView() {
   };
   if (open && S.d.programs[open]) return html`<${ProgramEditor} id=${open} onBack=${() => setOpen(null)} />`;
   return html`<div class="stack">
-    <div class="alert alert-info"><${Icon} n="layers" /><div>Program = šablona na několik týdnů (např. 4 týdny × 2 gymy). Nastavíte dny, cviky a týdenní progresi % 1RM a jedním klikem ho nasadíte do kalendáře. Každý hráč pak ve své aplikaci vidí svou vypočtenou váhu.</div></div>
+    <div class="alert alert-info"><${Icon} n="layers" /><div><b>Program</b> = několik týdnů dopředu: dny, cviky, progrese % 1RM. Jedním klikem do kalendáře, hráč vidí svou váhu.</div></div>
     <div class="row end gap-s"><${PresetBtn} onCreated=${setOpen} /><${Btn} kind="primary" icon="plus" onClick=${create}>Nový program<//></div>
     <div class="progs">${list.map((p) => { const deployed = sessionsList().filter((s) => s.programId === p.id); return html`<button type="button" class="prog" onClick=${() => setOpen(p.id)}>
       <span class="eyebrow">${catById(p.cat).name} · ${p.weeks} týdnů × ${(p.days || []).length} dny</span><b>${p.title || 'Nový program'}</b>

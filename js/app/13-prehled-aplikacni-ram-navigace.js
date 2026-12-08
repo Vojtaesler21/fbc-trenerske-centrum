@@ -124,6 +124,7 @@ function App() {
       <header class="top">
         <button type="button" class="btn btn-ghost btn-icon top-menu" aria-label="Menu" onClick=${() => setDrawer(!drawer)}><${Icon} n="menu" /></button>
         <${CatSwitch} />
+        <${TodayBar} />
         <span class="grow"></span>
         <${SyncBadge} />
         <${NotifyBell} />

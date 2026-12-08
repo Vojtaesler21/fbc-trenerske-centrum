@@ -88,7 +88,7 @@ function TimeSel({ value, onChange }) {
   const set = (hh, mm) => onChange({ target: { value: hh === '' ? '' : `${hh}:${mm || '00'}` } });
   const mins = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
   if (m && !mins.includes(m)) mins.push(m);
-  return html`<div class="row gap-s"><select class="inp sel" aria-label="Hodina" value=${h || ''} onChange=${(e) => set(e.target.value, m)}><option value="">--</option>${Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((x) => html`<option value=${x}>${x}</option>`)}</select><b>:</b><select class="inp sel" aria-label="Minuty" value=${m || '00'} disabled=${!h} onChange=${(e) => set(h, e.target.value)}>${mins.sort().map((x) => html`<option value=${x}>${x}</option>`)}</select></div>`;
+  return html`<div class="timesel"><select class="inp sel" aria-label="Hodina" value=${h || ''} onChange=${(e) => set(e.target.value, m)}><option value="">--</option>${Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((x) => html`<option value=${x}>${x}</option>`)}</select><b>:</b><select class="inp sel" aria-label="Minuty" value=${m || '00'} disabled=${!h} onChange=${(e) => set(h, e.target.value)}>${mins.sort().map((x) => html`<option value=${x}>${x}</option>`)}</select></div>`;
 }
 function Seg({ value, onChange, options, small }) {
   return html`<div class=${cls('seg', small && 'seg-sm')} role="tablist">${options.map(([v, l]) => html`<button type="button" role="tab" aria-selected=${value === v} class=${cls('seg-b', value === v && 'on')} onClick=${() => onChange(v)}>${l}</button>`)}</div>`;
@@ -116,7 +116,10 @@ function PageHead({ eyebrow, title, sub, actions }) {
   return html`<header class="ph"><div class="ph-t">${eyebrow && html`<div class="eyebrow">${eyebrow}</div>`}<h1>${title}</h1>${sub && html`<p class="ph-sub">${sub}</p>`}</div>${actions && html`<div class="ph-a">${actions}</div>`}</header>`;
 }
 function Tabs({ value, onChange, tabs }) {
-  return html`<nav class="tabs" role="tablist">${tabs.filter(Boolean).map(([v, l, badge]) => html`<button type="button" role="tab" aria-selected=${value === v} class=${cls('tab', value === v && 'on')} onClick=${() => onChange(v)}>${l}${badge != null && badge !== 0 && html`<span class="tab-b">${badge}</span>`}</button>`)}</nav>`;
+  const ref = useRef(null);
+  /* na telefonu se lišta posouvá — aktivní záložku vždy ukaž */
+  useEffect(() => { const el = ref.current && ref.current.querySelector('.tab.on'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [value]);
+  return html`<nav class="tabs" role="tablist" ref=${ref}>${tabs.filter(Boolean).map(([v, l, badge]) => html`<button type="button" role="tab" aria-selected=${value === v} class=${cls('tab', value === v && 'on')} onClick=${() => onChange(v)}>${l}${badge != null && badge !== 0 && html`<span class="tab-b">${badge}</span>`}</button>`)}</nav>`;
 }
 
 /* Modal / panel */
@@ -229,10 +232,16 @@ function AvailDot({ pid }) {
   return html`<span class=${cls('adot', 'adot-' + AVAIL[a].tone)} title=${AVAIL[a].label}></span>`;
 }
 
+/* lišta s dnešním datem v hlavičce */
+function TodayBar() {
+  const t = today();
+  return html`<span class="top-date" title=${fmtDate(t, { weekday: true, year: true })}><b>${DAYS[wdIdx(t)]}</b> <span class="tnum">${fmtShort(t)}</span><span class="top-date-y tnum">${fromISO(t).getFullYear()}</span><span class="top-date-w muted">· týden ${isoWeek(t)}</span></span>`;
+}
 /* Kategorie: přepínač v hlavičce */
 function CatSwitch() {
   const cats = categories().filter((c) => myCats().includes(c.id));
-  return html`<select class="inp sel catsw" aria-label="Kategorie" value=${S.ui.cat} onChange=${(e) => { S.ui.cat = e.target.value; pref.set('cat', S.ui.cat); notify(); }}>
+  if (S.ui.cat !== 'all' && cats.length && !cats.some((c) => c.id === S.ui.cat)) S.ui.cat = cats.length === 1 ? cats[0].id : 'all'; /* trenér bez Dorostu */
+  return html`<select class="inp sel catsw" aria-label="Kategorie" value=${S.ui.cat} onChange=${(e) => { S.ui.cat = e.target.value; notify(); }}>
     <option value="all">${canManage() ? 'Celý klub' : 'Moje kategorie'}</option>
     ${cats.map((c) => html`<option value=${c.id}>${c.name}</option>`)}
   </select>`;

@@ -2,15 +2,32 @@
 /* ============================================================
    07 · MONITORING (připravenost, zátěž, docházka, testy) + FYZIO
    ============================================================ */
+/* pruh dní: tým průměr za den, posun zpět po týdnech */
+function DayStrip({ value, onChange, ps }) {
+  const [end, setEnd] = useState(() => today());
+  const days = Array.from({ length: 14 }, (_, i) => addDays(end, i - 13));
+  const avgOf = (d) => { const v = ps.map((p) => readinessFlag(p.id, d).score).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const ref = useRef(null);
+  useEffect(() => { const el = ref.current && ref.current.querySelector('.on'); if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [end, value]);
+  return html`<div class="rday">
+    <button type="button" class="btn btn-ghost btn-icon" aria-label="O týden zpět" onClick=${() => setEnd(addDays(end, -7))}><${Icon} n="chevL" /></button>
+    <div class="rday-d" ref=${ref}>${days.map((d) => { const a = avgOf(d); return html`<button type="button" class=${cls('rday-b', 'tone-' + readinessTone(a), d === value && 'on', d === today() && 'is-today')} aria-pressed=${d === value} aria-label=${fmtDate(d, { weekday: true })} onClick=${() => onChange(d)}><span>${DAYS[wdIdx(d)]}</span><b class="tnum">${fromISO(d).getDate()}.</b><i class="tnum">${a != null ? fmtNum(a, 1) : '·'}</i></button>`; })}</div>
+    <button type="button" class="btn btn-ghost btn-icon" aria-label="O týden dopředu" disabled=${end >= today()} onClick=${() => setEnd(addDays(end, 7) > today() ? today() : addDays(end, 7))}><${Icon} n="chevR" /></button>
+  </div>`;
+}
 function ReadinessBoard({ ps }) {
-  const rows = ps.map((p) => { const f = readinessFlag(p.id); const w = f.w; const sc = f.score; const ls = loadSummary(p.id); return { p, w, sc, f, ls, pain: w && w.pain && w.pain.areas && w.pain.areas.length }; });
+  const [day, setDay] = useState(() => today());
+  const isToday = day === today();
+  const rows = ps.map((p) => { const f = readinessFlag(p.id, day); const w = f.w; const sc = f.score; const ls = loadSummary(p.id, day); return { p, w, sc, f, ls, pain: w && w.pain && w.pain.areas && w.pain.areas.length }; });
   const rank = (r) => (availability(r.p.id) === 'out' ? 0 : r.pain ? 1 : r.f.tone === 'bad' ? 2 : acwrTone(r.ls.acwr) === 'bad' ? 3 : !r.w ? 5 : r.f.tone === 'warn' ? 4 : 6);
   rows.sort((a, b) => rank(a) - rank(b) || czSort(a.p.name, b.p.name));
   const done = rows.filter((r) => r.w).length;
   const avg = rows.filter((r) => r.sc).reduce((a, r, _, arr) => a + r.sc / arr.length, 0);
   return html`<div class="stack">
+    <${DayStrip} value=${day} onChange=${setDay} ps=${ps} />
+    ${!isToday && html`<p class="small"><b>${fmtDate(day, { weekday: true, year: true })}</b> <button type="button" class="link" onClick=${() => setDay(today())}>zpět na dnes</button></p>`}
     <div class="stats">
-      <${Stat} label="Vyplnilo dnes" value=${`${done}/${rows.length}`} />
+      <${Stat} label=${isToday ? 'Vyplnilo dnes' : 'Vyplnilo'} value=${`${done}/${rows.length}`} />
       <${Stat} label="Průměr týmu" info="readiness" value=${done ? fmtNum(avg, 1) : '—'} tone=${done ? readinessTone(avg) : null} sub="wellness 1–5" />
       <${Stat} label="Hlášená bolest" value=${rows.filter((r) => r.pain).length} tone=${rows.some((r) => r.pain) ? 'warn' : null} />
       <${Stat} label="Mimo trénink" value=${rows.filter((r) => availability(r.p.id) === 'out').length} tone=${rows.some((r) => availability(r.p.id) === 'out') ? 'bad' : null} />

@@ -496,3 +496,40 @@ p, li { line-height: 1.45; }
 .cc-priv-b { padding: 0 16px 16px; }
 .cc-nudge { align-items: center; }
 @media (max-width: 600px) { .cc-nudge { flex-wrap: wrap; } .cc-nudge > .grow { flex-basis: calc(100% - 40px); } }
+
+/* lišta s datem v hlavičce */
+.top-date { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; font-size: .88rem; padding: 4px 10px; border-radius: 999px; background: var(--surface2, var(--surface)); border: 1px solid var(--line2); }
+.top-date-y { margin-left: 2px; }
+@media (max-width: 720px) { .top-date { padding: 3px 8px; font-size: .8rem; } .top-date-y, .top-date-w { display: none; } }
+
+/* Připravenost: pruh dní */
+.rday { display: flex; align-items: center; gap: 4px; }
+.rday-d { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; flex: 1; min-width: 0; padding: 2px; scrollbar-width: none; }
+.rday-d::-webkit-scrollbar { display: none; }
+.rday-b { flex: 0 0 auto; scroll-snap-align: center; display: grid; justify-items: center; gap: 1px; min-width: 46px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line2); background: var(--surface); color: inherit; font: inherit; cursor: pointer; }
+.rday-b span { font-size: .7rem; opacity: .7; }
+.rday-b i { font-style: normal; font-size: .72rem; font-weight: 600; }
+.rday-b.tone-ok i { color: var(--ok, #2e8b57); } .rday-b.tone-warn i { color: var(--warn, #c98a00); } .rday-b.tone-bad i { color: var(--bad, #c8102e); }
+.rday-b.is-today { border-color: var(--accent, #c8102e); }
+.rday-b.on { background: var(--accent, #c8102e); border-color: var(--accent, #c8102e); color: #fff; }
+.rday-b.on i { color: #fff; }
+
+/* 24h výběr času: dvě pole vedle sebe, vejdou se i do úzkého sloupce */
+.timesel { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.timesel .sel { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 22px; }
+
+/* telefon: kompaktnější Kondice / programming */
+@media (max-width: 720px) {
+  /* podzáložky v jednom řádku s posunem místo zalamování */
+  .page > .seg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .page > .seg::-webkit-scrollbar { display: none; }
+  .page > .seg .seg-b { flex: 0 0 auto; white-space: nowrap; }
+  /* koláč kvalit: menší graf vedle legendy, bez popisků metod */
+  .qp { gap: 12px; flex-wrap: nowrap; }
+  .qp > svg, .qp > .qdonut, .qp > div:first-child:not(.flegend) { flex: 0 0 96px; width: 96px !important; height: 96px !important; }
+  .qp .flegend { flex: 1 1 auto; min-width: 0; gap: 4px; }
+  .qp .flegend-i { font-size: 13px; gap: 8px; }
+  .qp .flegend-i .muted.small { display: none; }
+  .qp .flegend-i.zero { display: none; }
+  .alert { padding: 10px 12px; font-size: .88rem; }
+}

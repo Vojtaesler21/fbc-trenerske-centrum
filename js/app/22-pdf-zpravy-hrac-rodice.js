@@ -160,5 +160,5 @@ function PhysioReport({ from, to }) {
 }
 
 /* start */
-S.ui.cat = pref.get('cat', 'all');
+S.ui.cat = 'dor'; /* při každém otevření Dorost, přepnutí platí do zavření */
 try { applyTheme(); } catch {}
