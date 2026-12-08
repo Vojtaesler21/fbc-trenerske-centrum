@@ -130,7 +130,7 @@ function SessionView({ id }) {
       <${TF} cls="sess-title" value=${s.title} placeholder=${`Název (např. ${isGym ? 'Síla · spodní polovina' : 'Herní trénink'})`} onCommit=${P('title')} />
       <div class="sess-meta">
         <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
-        <${Field} label="Začátek"><input type="time" class="inp" value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
+        <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
         <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
         ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
       </div>
@@ -299,7 +299,16 @@ function parseQuick(str) {
 /* individuální úprava cviku pro hráče ve skupinovém tréninku */
 const MOD_MODES = { '': 'Podle plánu', skip: 'Vynechat', swap: 'Náhradní cvik', custom: 'Vlastní dávkování', pct: 'Zátěž ± %' };
 const exMod = (e, pid) => (e && e.mods && e.mods[pid] && e.mods[pid].mode ? e.mods[pid] : null);
-function effectiveEx(e, pid) {
+/* ME/DE: hráč, který podle Bodu B metodu nepotřebuje (síla / rychlost splněna), dostane variantu e.alt = { method, quick } */
+const needsMethod = (pid, m) => { if (typeof bodB !== 'function') return true; const b = bodB(pid); return (m === 'me' ? b.str : b.speed).st !== 'yes'; };
+function altEx(e, pid) {
+  const m = methodOf(e); const a = e.alt;
+  if (!a || !a.method || !['me', 'de'].includes(m) || needsMethod(pid, m)) return e;
+  const altNote = `Bod B splněn → ${METHODS[a.method] ? METHODS[a.method].label : 'varianta'} místo ${METHODS[m].label}`;
+  return { ...e, method: a.method, sets: parseQuick(a.quick) || (METHODS[a.method] ? METHODS[a.method].make() : e.sets), notes: [altNote, e.notes].filter(Boolean).join(' · '), altNote };
+}
+function effectiveEx(e0, pid) {
+  const e = e0 && altEx(e0, pid);
   const m = exMod(e, pid);
   if (!m) return e;
   if (m.mode === 'skip') return null;
@@ -442,7 +451,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
         ${sets.map((x, k) => html`<div class="sets-r" key=${x.id}>
           <span class="tnum muted">${x.label ? html`<input class="inp set-lbl" value=${x.label} aria-label="Fáze" onChange=${(ev) => updSet(k, { label: ev.target.value })} />` : k + 1}</span>
           <input class="inp" value=${x.reps} aria-label="Opakování" onChange=${(ev) => updSet(k, { reps: ev.target.value })} />
-          <input class="inp" inputMode="decimal" value=${x.pct || ''} aria-label="% 1RM" onChange=${(ev) => updSet(k, { pct: ev.target.value })} />
+          <input class="inp" inputMode=${isEffort(e) ? 'text' : 'decimal'} value=${x.pct || ''} aria-label=${isEffort(e) ? '% úsilí' : '% 1RM'} onChange=${(ev) => updSet(k, { pct: ev.target.value })} />
           <input class="inp" inputMode="decimal" value=${x.bwx || ''} aria-label="Násobek tělesné hmotnosti" onChange=${(ev) => updSet(k, { bwx: ev.target.value })} />
           <input class="inp" value=${x.weightKg} aria-label="Zátěž kg" onChange=${(ev) => updSet(k, { weightKg: ev.target.value })} />
           <input class="inp" inputMode="numeric" value=${x.seconds} aria-label="Sekundy" onChange=${(ev) => updSet(k, { seconds: ev.target.value })} />

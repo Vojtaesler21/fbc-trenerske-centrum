@@ -82,6 +82,14 @@ function Sel({ value, onChange, options, id, ariaLabel, cls: c, placeholder }) {
     ${options.map((o) => (Array.isArray(o) ? html`<option value=${o[0]}>${o[1]}</option>` : html`<option value=${o}>${o}</option>`))}
   </select>`;
 }
+/* 24h výběr času (nativní type="time" ukazuje AM/PM podle jazyka zařízení); onChange dostane { target: { value: 'HH:MM' } } jako u <input> */
+function TimeSel({ value, onChange }) {
+  const [h, m] = String(value || '').split(':');
+  const set = (hh, mm) => onChange({ target: { value: hh === '' ? '' : `${hh}:${mm || '00'}` } });
+  const mins = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+  if (m && !mins.includes(m)) mins.push(m);
+  return html`<div class="row gap-s"><select class="inp sel" aria-label="Hodina" value=${h || ''} onChange=${(e) => set(e.target.value, m)}><option value="">--</option>${Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map((x) => html`<option value=${x}>${x}</option>`)}</select><b>:</b><select class="inp sel" aria-label="Minuty" value=${m || '00'} disabled=${!h} onChange=${(e) => set(h, e.target.value)}>${mins.sort().map((x) => html`<option value=${x}>${x}</option>`)}</select></div>`;
+}
 function Seg({ value, onChange, options, small }) {
   return html`<div class=${cls('seg', small && 'seg-sm')} role="tablist">${options.map(([v, l]) => html`<button type="button" role="tab" aria-selected=${value === v} class=${cls('seg-b', value === v && 'on')} onClick=${() => onChange(v)}>${l}</button>`)}</div>`;
 }

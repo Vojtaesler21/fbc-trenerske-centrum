@@ -170,7 +170,7 @@ function ProgramEditor({ id, onBack }) {
       <div class="form-grid">
         <${Field} label="Název dne"><${TF} value=${d.name} onCommit=${(v) => updDay(d.id, { name: v })} /><//>
         <${Field} label="Den v týdnu"><${Sel} value=${String(num(d.weekday) ?? 1)} onChange=${(v) => updDay(d.id, { weekday: Number(v) })} options=${[1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), DAYS_LONG[(n + 6) % 7]])} /><//>
-        <${Field} label="Začátek"><input type="time" class="inp" value=${d.start || ''} onChange=${(e) => updDay(d.id, { start: e.target.value })} /><//>
+        <${Field} label="Začátek"><${TimeSel} value=${d.start || ''} onChange=${(e) => updDay(d.id, { start: e.target.value })} /><//>
       </div>
       <${BlocksEditor} blocks=${d.blocks || []} gym=${p.gymId && S.d.gyms[p.gymId]} players=${preview} onChange=${(b) => updDay(d.id, { blocks: b })} />
       <div class="row end"><${ConfirmBtn} small confirm="Smazat den?" onConfirm=${() => { setDays(days.filter((x) => x.id !== d.id)); setDay(null); }}>Smazat den<//></div>

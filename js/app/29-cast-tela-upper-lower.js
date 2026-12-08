@@ -38,13 +38,13 @@ function BodyTag({ e, onChange }) {
 const sx = (arr) => arr.map((x) => ({ id: uid(), reps: '', pct: '', weightKg: '', seconds: '', distanceM: '', bwx: '', label: '', ...x }));
 const ACCOM = { '': 'Bez gum a řetězů', band: 'Gumy +25 %', chain: 'Řetězy +25 %' };
 const METHODS = {
-  me: { label: 'Max Effort', hint: '90 % a více na 1 opakování', load: true, make: () => sx([90, 92.5, 95].map((p) => ({ reps: '1', pct: String(p) }))), check: (s) => s.every((x) => num(x.reps) === 1 && (num(x.pct) == null || num(x.pct) >= 90)) },
-  he: { label: 'Heavy Effort', hint: '2–7 opakování', load: true, make: () => sx([1, 2, 3, 4].map(() => ({ reps: '5', pct: '80' }))), check: (s) => s.every((x) => num(x.reps) >= 2 && num(x.reps) <= 7) },
-  rm: { label: 'Rep Method', hint: '4–25 opakování', load: true, make: () => sx([1, 2, 3].map(() => ({ reps: '10' }))), check: (s) => s.every((x) => num(x.reps) >= 4 && num(x.reps) <= 25) },
-  gpp: { label: 'GPP', hint: '25 a více opakování', make: () => sx([1, 2, 3].map(() => ({ reps: '30' }))), check: (s) => s.every((x) => num(x.reps) >= 25) },
-  de: { label: 'Dynamic Effort', hint: '6×3 · 40 / 45 / 50 % 1RM + gumy nebo řetězy 25 % (nebo bez)', load: true, make: (o = {}) => sx(Array.from({ length: 6 }, () => ({ reps: '3', pct: String(o.wave || 50) }))), check: (s) => s.length === 6 && s.every((x) => num(x.reps) === 3 && [40, 45, 50].includes(num(x.pct))) },
+  me: { label: 'Max Effort', hint: '3–5 přípravných sérií → série 90 % → nové maxko', load: true, make: () => sx([[3, 50], [3, 60], [2, 70], [1, 80], [1, 85]].map(([r, p]) => ({ label: 'Příprava', reps: String(r), pct: String(p) })).concat([{ label: '90 %', reps: '1', pct: '90' }, { label: 'Nové max', reps: '1', pct: '100' }])), check: (s) => s.length >= 5 && s.length <= 7 && num(s[s.length - 1].pct) >= 90 },
+  he: { label: 'Heavy Effort', hint: '2× 4–7 opakování · 0 RIR / RPE 10', load: true, extra: { targetRir: '0', targetRpe: '10' }, make: () => sx([1, 2].map(() => ({ reps: '5' }))), check: (s) => s.length === 2 && s.every((x) => num(x.reps) >= 4 && num(x.reps) <= 7) },
+  rm: { label: 'Repeated Effort', hint: '1–2× 6–12 opakování · 0–2 RIR', load: true, extra: { targetRir: '0–2', targetRpe: '' }, make: () => sx([1, 2].map(() => ({ reps: '10' }))), check: (s) => s.length <= 2 && s.every((x) => num(x.reps) >= 6 && num(x.reps) <= 12) },
+  gpp: { label: 'GPP', hint: '1–3× 15–50 opakování · 5+ RIR', extra: { targetRir: '5+', targetRpe: '' }, make: () => sx([1, 2, 3].map(() => ({ reps: '20' }))), check: (s) => s.length <= 3 && s.every((x) => num(x.reps) >= 15 && num(x.reps) <= 50) },
+  de: { label: 'Dynamic Effort', hint: '6–9× 2–3 opakování · 40 / 45 / 50 % 1RM · případně gumy nebo řetězy', load: true, make: (o = {}) => sx(Array.from({ length: 6 }, () => ({ reps: '3', pct: String(o.wave || 50) }))), check: (s) => s.length >= 6 && s.length <= 9 && s.every((x) => num(x.reps) >= 2 && num(x.reps) <= 3 && [40, 45, 50].includes(num(x.pct))) },
   cars: { label: 'CARs', hint: '3–6 opakování · udržovací 40–70 % · stimulující 80–100 %', effort: true, make: (o = {}) => sx([1, 2].map(() => ({ reps: '5', pct: String(o.int === 'stim' ? 90 : 60) }))), check: (s) => s.every((x) => num(x.reps) >= 3 && num(x.reps) <= 6 && ((num(x.pct) >= 40 && num(x.pct) <= 70) || (num(x.pct) >= 80 && num(x.pct) <= 100))) },
-  pails: { label: 'PAILs / RAILs', hint: 'Pasivní pozice → PAILs (tlak) → RAILs (tah) · u obou nastavíš % a čas', effort: true, make: () => sx([{ label: 'Pasivně', seconds: '120' }, { label: 'PAILs', pct: '50', seconds: '10' }, { label: 'RAILs', pct: '50', seconds: '10' }, { label: 'PAILs', pct: '80', seconds: '10' }, { label: 'RAILs', pct: '80', seconds: '10' }]) },
+  pails: { label: 'PAILs / RAILs', hint: 'PAILs (tlak) → RAILs (tah) · jen % úsilí (i rozmezí, např. 50-80) a čas', effort: true, make: () => sx([{ label: 'PAILs', pct: '20-50', seconds: '10' }, { label: 'RAILs', pct: '20-50', seconds: '10' }, { label: 'PAILs', pct: '50-80', seconds: '10' }, { label: 'RAILs', pct: '50-80', seconds: '10' }]) },
   pimas: { label: 'PIMAs', hint: 'Progresivní izometrie · nastav % úsilí a čas', effort: true, make: () => sx([1, 2].map(() => ({ label: 'PIMAs', pct: '70', seconds: '60' }))) },
   himas: { label: 'HIMAs', hint: 'Izometrie na hraně rozsahu · nastav % úsilí a čas', effort: true, make: () => sx([1, 2].map(() => ({ label: 'HIMAs', pct: '80', seconds: '60' }))) },
 };
@@ -61,7 +61,7 @@ const methodOf = (e) => e.method || guessMethod(e);
 function MethodPicker({ e, onChange }) {
   const m = methodOf(e); const M = METHODS[m];
   const sets = e.sets || [];
-  const apply = (key, o) => { const MM = METHODS[key]; if (!MM) { onChange({ method: '' }); return; } onChange({ method: key, sets: MM.make(o), track: METHOD_TRACK[key] || ['kg', 'reps'], ...(key === 'de' ? { accom: e.accom || '' } : {}) }); };
+  const apply = (key, o) => { const MM = METHODS[key]; if (!MM) { onChange({ method: '' }); return; } onChange({ method: key, sets: MM.make(o), ...(MM.extra || {}), track: METHOD_TRACK[key] || ['kg', 'reps'], ...(key === 'de' ? { accom: e.accom || '' } : {}) }); };
   const ok = !M || !M.check || !sets.length || M.check(sets);
   return html`<div class="method">
     <div class="row gap-s wrap"><span class="field-l">Metoda</span>

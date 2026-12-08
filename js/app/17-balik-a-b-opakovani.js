@@ -70,7 +70,7 @@ function WeekTemplateBtn({ anchor }) {
         <${Field} label="Kategorie"><${CatSelect} value=${cat} onChange=${setCat} /><//>
         <${Field} label="Týden od (pondělí)"><input type="date" class="inp" value=${ws} onChange=${(e) => setWs(weekStart(e.target.value))} /><//>
         ${T.match != null && html`<${Field} label="Den zápasu"><${Sel} value=${String(matchDay)} onChange=${(v) => setMatchDay(Number(v))} options=${DAYS_LONG.map((d, i) => [String(i), d])} /><//>`}
-        <${Field} label="Čas tréninků"><input type="time" class="inp" value=${start} onChange=${(e) => setStart(e.target.value)} /><//>
+        <${Field} label="Čas tréninků"><${TimeSel} value=${start} onChange=${(e) => setStart(e.target.value)} /><//>
       </div>
       <div class="list">${plan.map((x) => html`<div class="list-row"><span class="tnum muted" style="min-width:70px">${DAYS[wdIdx(x.date)]} ${fmtShort(x.date)}</span><${TypeTag} type=${x.type} small /><b class="grow">${x.title}</b></div>`)}</div>
     <//>`}`;

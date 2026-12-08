@@ -149,7 +149,15 @@ function ExSbExtras({ e, players, onChange }) {
     const g = { maintain: [], push: [], block: [] };
     for (const p of ps) { const bl = sbBlockers(p.id, e.name); if (bl.length) { g.block.push([p, bl.join(', ')]); continue; } g[sbPlan(p.id, body).mode].push([p, sbPlan(p.id, body)]); }
     const nm = (p) => surnameOf(p.name);
+    const need = ps.filter((p) => needsMethod(p.id, m)), dont = ps.filter((p) => !needsMethod(p.id, m));
+    const alt = e.alt || {}; const ML = METHODS[m].label;
     rows = html`<div class="sbx">
+      <div class="sbx-r"><${Pill} tone="warn">Potřebuje ${m.toUpperCase()}<//><span class="small muted">${need.map((p) => nm(p)).join(', ') || '—'}</span></div>
+      <div class="sbx-r"><${Pill} tone="ok">Nepotřebuje (Bod B)<//><span class="small muted">${dont.map((p) => nm(p)).join(', ') || '—'}</span></div>
+      <div class="row gap-s wrap small"><span class="field-l">Varianta pro hráče bez ${ML}</span>
+        <select class="inp sel" aria-label=${'Varianta pro hráče bez ' + ML} value=${alt.method || ''} onChange=${(ev) => onChange({ alt: ev.target.value ? { method: ev.target.value, quick: alt.quick || '' } : null })}><option value="">Stejně jako ostatní</option>${Object.entries(METHODS).filter(([k, x]) => k !== m && !x.effort).map(([k, x]) => html`<option value=${k}>${x.label}</option>`)}</select>
+        ${alt.method && html`<input class="inp" style="max-width:11rem" placeholder="výchozí, nebo 2x6@75%" aria-label="Série varianty" value=${alt.quick || ''} onChange=${(ev) => onChange({ alt: { ...alt, quick: ev.target.value } })} /><span class="muted">${alt.quick && !parseQuick(alt.quick) ? 'nerozumím — např. 2x6@75%' : METHODS[alt.method].hint}</span>`}
+      </div>
       <p class="small"><b>${m === 'me' ? 'Záznam → maximálka' : 'Záznam → rychlost (m/s)'}</b><span class="muted"> · ${m === 'me' ? 'vyšší série přepíše aktuální maximálku (platí pro každou sérii compound cviku)' : 'do maximálky se NEpočítá'}</span></p>
       ${g.maintain.length > 0 && html`<div class="sbx-r"><${Pill} tone="ok">Bod B · udržovat<//><span class="small">${m === 'me' ? 'maxko 1× za 28 dní (90–97 %), jinak 70–80 %' : 'naplno 1× za 28 dní, jinak 6×3 lehčí úsilí · hypertrofie'}</span><span class="small muted">${g.maintain.map(([p, pl]) => nm(p) + (m === 'me' ? (pl.due ? ' (dnes maxko)' : '') : (pl.sdue ? ' (dnes naplno)' : ''))).join(', ')}</span></div>`}
       ${g.push.length > 0 && html`<div class="sbx-r"><${Pill} tone="warn">Tlačit<//><span class="small">${m === 'me' ? 'nové maxko 1× za 28 dní, jinak 80–90 %' : 'lepší rychlost · naplno 1× za 28 dní'}</span><span class="small muted">${g.push.map(([p, pl]) => nm(p) + (m === 'me' ? (pl.due ? ' (dnes maxko)' : '') : (pl.sdue ? ' (dnes naplno)' : ''))).join(', ')}</span></div>`}
@@ -160,9 +168,9 @@ function ExSbExtras({ e, players, onChange }) {
   return html`<div class="stack-s">
     ${rows}
     ${iso && html`<div class="sbx">
-      <label class="row gap-s small"><input type="checkbox" checked=${!!bg.on} onChange=${(ev) => onChange({ bulg: { perDay: 3, days: 14, ...bg, on: ev.target.checked } })} /> <b>Bulharská metoda</b><span class="muted">2–3× denně, vždy po 6 h před/po tréninku · rozpis se počítá sám</span></label>
+      <label class="row gap-s small"><input type="checkbox" checked=${!!bg.on} onChange=${(ev) => onChange({ bulg: { perDay: 3, days: 7, ...bg, on: ev.target.checked } })} /> <b>Bulharská metoda</b><span class="muted">10–15 min na 30–70 % úsilí každých 6 h před/po tréninku · celý týden · rozpis se počítá sám (vidí hráč v kalendáři, ty v jeho kartě)</span></label>
       ${bg.on && html`<div class="row gap-s wrap"><${Seg} small value=${String(bg.perDay || 3)} onChange=${(v) => onChange({ bulg: { ...bg, perDay: num(v) } })} options=${[['2', '2× denně'], ['3', '3× denně']]} />
-        <${Seg} small value=${String(bg.days || 14)} onChange=${(v) => onChange({ bulg: { ...bg, days: num(v) } })} options=${[['7', '7 dní'], ['10', '10 dní'], ['14', '14 dní'], ['21', '21 dní']]} /></div>`}
+        <${Seg} small value=${String(bg.days || 7)} onChange=${(v) => onChange({ bulg: { ...bg, days: num(v) } })} options=${[['7', '7 dní'], ['10', '10 dní'], ['14', '14 dní'], ['21', '21 dní']]} /></div>`}
     </div>`}
   </div>`;
 }
@@ -180,7 +188,7 @@ function bulgProtocol(pid, date) {
     .sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   const s = withB[withB.length - 1]; if (!s) return null;
   const exs = (s.blocks || []).flatMap((b) => b.exercises || []).filter((e) => e.bulg && e.bulg.on);
-  const days = Math.max(...exs.map((e) => num(e.bulg.days) || 14)); const perDay = Math.max(...exs.map((e) => num(e.bulg.perDay) || 3));
+  const days = Math.max(...exs.map((e) => num(e.bulg.days) || 7)); const perDay = Math.max(...exs.map((e) => num(e.bulg.perDay) || 3));
   if (date > addDays(s.date, days - 1)) return null;
   return { s, exs, perDay, from: s.date, to: addDays(s.date, days - 1), day: diffDays(date, s.date) + 1, days };
 }
@@ -194,7 +202,7 @@ function bulgTimes(pid, date, perDay) {
   const pick = c.sort((a, b) => Math.abs(a - anchor) - Math.abs(b - anchor)).slice(0, perDay).sort((a, b) => a - b);
   return pick.map((h) => ({ h, t: hm(h), note: tr.length && Math.abs(h - anchor) < 0.01 ? 'před tréninkem (rozcvička)' : tr.length ? (h < anchor ? `${fmtNum(anchor - h, 0)} h před tréninkem` : `${fmtNum(h - anchor, 0)} h po začátku tréninku`) : '' }));
 }
-const bulgSets = (e) => (e.sets || []).map((x) => `${x.seconds ? x.seconds + ' s' : x.reps || ''}${x.pct ? ' @ ' + x.pct + ' %' : ''}`).filter(Boolean).join(' · ');
+const bulgSets = () => '10–15 min · 30–70 % úsilí';
 const BULG_DONE_KEY = 'fbc-bulg-done';
 function useBulgDone() {
   const [d, setD] = useState(() => { try { return JSON.parse(localStorage.getItem(BULG_DONE_KEY) || '{}'); } catch { return {}; } });

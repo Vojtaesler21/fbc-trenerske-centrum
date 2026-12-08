@@ -180,7 +180,13 @@ function bucketOf(e) {
 }
 function sessionFocus(s) {
   const out = Object.fromEntries(FOCUS_BUCKETS.map(([k]) => [k, 0]));
-  for (const b of s.blocks || []) for (const e of b.exercises || []) out[bucketOf(e)] += Math.max(1, (e.sets || []).length);
+  for (const b of s.blocks || []) for (const e of b.exercises || []) {
+    const k = bucketOf(e); const sets = e.sets || [];
+    /* u cviků na % úsilí rozhoduje úsilí, ne cvik: 90–100 % = Absolute Strength */
+    const eff = typeof isEffort === 'function' && isEffort(e);
+    if (!sets.length) out[k] += 1;
+    for (const x of sets) out[eff && parseFloat(String(x.pct || '').replace(',', '.')) >= 90 ? 'sila' : k] += 1;
+  }
   return out;
 }
 const SEASON_START = (iso) => { const d = fromISO(iso); const y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-07-01`; };

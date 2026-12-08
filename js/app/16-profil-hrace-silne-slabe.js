@@ -125,6 +125,7 @@ const EXERCISE_SEED = [
   // FRS · CARs
   ...[['cervical', 'Krk'], ['shoulder', 'Rameno'], ['elbow', 'Loket'], ['wrist', 'Zápěstí'], ['thoracic', 'Hrudní páteř'], ['spine', 'Páteř (segmentální kočka–kráva)'], ['hip', 'Kyčel'], ['knee', 'Koleno'], ['ankle', 'Kotník']].map(([j, l]) =>
     EX(`CARs – ${l}`, 'FRS · CARs', [{ reps: '3/směr' }], 'Pomalá, maximálně velká rotace na hraně rozsahu. Celé tělo zpevněné (irradiace), pohybuje se jen cílový kloub. Denně.', { joint: j, kind: 'cars' })),
+  EX('Fullbody CARs', 'FRS · CARs', [{ reps: '1/kloub' }], 'Ranní rutina: CARs všech kloubů od krku po kotníky, každý 1–2× na směr. Pomalu, na hraně rozsahu, zbytek těla zpevněný.', { kind: 'cars' }),
   // FRS · PAILs/RAILs
   ...[['hip', 'ir', 'Kyčel – vnitřní rotace (90/90)'], ['hip', 'er', 'Kyčel – zevní rotace (90/90)'], ['hip', 'flexion', 'Kyčel – flexe / hamstring'], ['hip', 'bent_flexion', 'Kyčel – flexe s pokrčeným kolenem'], ['hip', 'add', 'Třísla – abdukce (žába)'],
     ['shoulder', 'ir', 'Rameno – vnitřní rotace'], ['shoulder', 'er', 'Rameno – zevní rotace'], ['shoulder', 'flexion', 'Rameno – flexe'],

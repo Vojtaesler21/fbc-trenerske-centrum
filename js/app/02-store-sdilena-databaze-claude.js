@@ -287,7 +287,7 @@ function pubView(s) {
       for (const b of s.blocks || []) for (const e0 of b.exercises || []) {
         const e = effectiveEx(e0, pid);
         const m = exMod(e0, pid);
-        if (m) { mods[pid] = mods[pid] || {}; mods[pid][e0.id] = e ? { name: e.name, note: m.note || '', sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '' })) } : { skip: true, note: m.note || '' }; }
+        if (m || (e && e.altNote)) { mods[pid] = mods[pid] || {}; mods[pid][e0.id] = e ? { name: e.name, note: (m && m.note) || e.altNote || '', sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '' })) } : { skip: true, note: m.note || '' }; }
         if (!e) continue;
         const arr = (e.sets || []).map((x) => (num(x.pct) || num(x.bwx) ? setTargetKg(pid, e.name, x) : null));
         if (arr.some((x) => x != null)) { loads[pid] = loads[pid] || {}; loads[pid][e0.id] = arr; }
