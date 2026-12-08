@@ -138,22 +138,25 @@ end $$;
 revoke all on function public.ical_token(boolean) from public, anon;
 grant execute on function public.ical_token(boolean) to authenticated;
 
-do $$ begin create domain public."text/calendar" as text; exception when duplicate_object then null; end $$;
+-- PostgREST: doména "*/*" = odpověď pro jakýkoli Accept (kalendáře posílají */*), typ určí response.headers
+do $$ begin create domain public."*/*" as bytea; exception when duplicate_object then null; end $$;
 
 create or replace function public.ical_esc(s text) returns text language sql immutable as $$
   select replace(replace(replace(replace(replace(coalesce(s, ''), '\', '\\'), ';', '\;'), ',', '\,'), chr(13), ''), chr(10), '\n');
 $$;
 
-create or replace function public.ical(t text) returns public."text/calendar"
+drop function if exists public.ical(text);
+create or replace function public.ical(t text) returns public."*/*"
 language plpgsql stable security definer set search_path = public as $$
 declare
   v_uid uuid; v_px jsonb; v_pid text; v_cat text; v_staff jsonb; v_cats jsonb; nl text := chr(13) || chr(10);
   o text; r record; d date; st timestamp;
 begin
+  perform set_config('response.headers', '[{"Content-Type": "text/calendar; charset=utf-8"}, {"Cache-Control": "max-age=900"}]', true);
   select uid into v_uid from public.ical_tokens where token = t;
   o := 'BEGIN:VCALENDAR' || nl || 'VERSION:2.0' || nl || 'PRODID:-//FBC Strakonice//Trenerske centrum//CS' || nl || 'CALSCALE:GREGORIAN' || nl
     || 'X-WR-CALNAME:FBC Strakonice' || nl || 'X-WR-TIMEZONE:Europe/Prague' || nl || 'REFRESH-INTERVAL;VALUE=DURATION:PT1H' || nl;
-  if v_uid is null then return o || 'END:VCALENDAR' || nl; end if;
+  if v_uid is null then return convert_to(o || 'END:VCALENDAR' || nl, 'UTF8'); end if;
   select data into v_px from public.docs where path = 'px/' || v_uid::text and data->'ok' = 'true'::jsonb;
   select data into v_staff from public.docs where path = 'staff/' || v_uid::text and coalesce(data->>'role', '') <> 'pending';
   if v_px is not null then
@@ -182,7 +185,7 @@ begin
     if coalesce(r.data->>'location', '') <> '' then o := o || 'LOCATION:' || public.ical_esc(r.data->>'location') || nl; end if;
     o := o || 'END:VEVENT' || nl;
   end loop;
-  return o || 'END:VCALENDAR' || nl;
+  return convert_to(o || 'END:VCALENDAR' || nl, 'UTF8');
 end $$;
 revoke all on function public.ical(text) from public;
 grant execute on function public.ical(text) to anon, authenticated;
