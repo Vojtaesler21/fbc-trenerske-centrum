@@ -1,6 +1,11 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Trénink pro jednoho hráče jedním klikem – tlačítko + Trénink na kartě hráče (bez programu).', kde: 'Hráči → hráč → + Trénink' },
+  { d: '2026-12-09', t: 'Psaní je plynulejší: aplikace po každé změně už nekopíruje celou databázi a na telefonu nepočítá rozmazání pozadí.', kde: 'Všude, hlavně psaní v tréninku', p: 1 },
+  { d: '2026-12-09', t: 'Okno s hledáním cviku má pevnou výšku – pole, kam píšeš, už neuskočí dolů.', kde: 'Trénink → Přidat cvik', p: 1 },
+  { d: '2026-12-09', t: 'Menu na telefonu přes celou obrazovku s tlačítkem Zavřít, bez šedého pruhu nahoře; při psaní zmizí spodní lišta a tlačítko +.', kde: 'Menu vlevo nahoře', p: 1 },
+  { d: '2026-12-09', t: 'Karta na telefonu: záložky v jednom řádku (posunout prstem), hlavička hráče se vejde.', kde: 'Moje karta · Hráči → hráč', p: 1 },
   { d: '2026-12-09', t: 'Aplikace je mnohem rychlejší – Přehled, Hráči, Tým a Rekordy se načtou zhruba 40× rychleji a nesekají se.', kde: 'Všude', p: 1 },
   { d: '2026-12-08', t: 'Upozornění, když síla 2 týdny stojí – hráči i trenérovi.', kde: 'Hráč: Profil · Trenér: Přehled → Bez zlepšení 2 týdny', p: 1 },
   { d: '2026-12-08', t: 'Vývoj každé wellness metriky (spánek, energie, svaly, stres, nálada) za 12 týdnů.', kde: 'Hráč: Profil · Trenér: Hráči → hráč', p: 1 },

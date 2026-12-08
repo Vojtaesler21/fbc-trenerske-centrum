@@ -20,14 +20,14 @@ const GYM_SKELETON = [
 const skelEx = (name, method, sets, extra) => ({ id: uid(), name, notes: '', videoUrl: '', tempo: '', restSeconds: null, targetRpe: null, body: '', method, track: METHOD_TRACK[method] || ['kg', 'reps'], ...(method && METHODS[method] && METHODS[method].extra || {}), ...(extra || {}), sets: sets || (METHODS[method] ? METHODS[method].make() : sx([{ reps: '' }])) });
 const GYM_TEMPLATE = () => GYM_SKELETON.map(([title, notes], i) => ({ id: uid(), title, notes, exercises: i ? [] : [skelEx('Fullbody CARs', 'cars', sx([{ reps: '1/kloub' }])), skelEx('PAILs / RAILs', 'pails')] }));
 
-function newSession(type = 'florbal', date = today(), cat) {
+function newSession(type = 'florbal', date = today(), cat, extra = {}) {
   const id = uid();
   const c = cat || (defaultCat());
   const base = { type, cat: c, date, start: type === 'gym' ? '16:00' : '17:30', duration: type === 'zapas' ? 90 : 60, title: '', focus: '', location: '', status: 'planned', published: true, playerIds: [], createdBy: S.me.id, createdAt: Date.now() };
   if (type === 'gym') base.blocks = GYM_TEMPLATE();
   else if (type === 'pohyb') base.items = POHYB_TEMPLATE.map((x) => ({ ...x, id: uid() }));
   else base.items = [];
-  put('sessions', id, base);
+  put('sessions', id, { ...base, ...extra });
   go('t-' + id);
   return id;
 }

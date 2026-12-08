@@ -26,6 +26,9 @@
   const BUCKET = CFG.assetsBucket || 'assets';
 
   const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
+  /* kopie dokumentu se dělá jen jednou: nezměněné dokumenty (stejný objekt ze serveru) se při další změně kolekce znovu nekopírují */
+  const cloned = new WeakMap();
+  const cloneOnce = (d) => { if (d == null || typeof d !== 'object') return d; let c = cloned.get(d); if (!c) { c = clone(d); cloned.set(d, c); } return c; };
   const splitPath = (path) => {
     const i = path.lastIndexOf('/');
     return { parent: path.slice(0, i), id: path.slice(i + 1) };
@@ -299,7 +302,7 @@
         rows.sort((a, b) => { const x = a[1] && a[1][field], y = b[1] && b[1][field]; return (x > y ? 1 : x < y ? -1 : 0) * m; });
       }
       if (this._limit) rows = rows.slice(0, this._limit);
-      return { docs: rows.map(([id, d]) => ({ id, exists: true, data: () => clone(d) })), size: rows.length, empty: !rows.length, metadata: { fromCache: false } };
+      return { docs: rows.map(([id, d]) => ({ id, exists: true, data: () => cloneOnce(d) })), size: rows.length, empty: !rows.length, metadata: { fromCache: false } };
     }
     async get() { await authReady; const m = new Map((await fetchCollection(this.parent)).map((r) => [r.id, r.data])); return this._shape(m); }
     onSnapshot(cb, onErr) {

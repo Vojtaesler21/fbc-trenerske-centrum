@@ -708,3 +708,52 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .adj-i, .cn-i { transition: background .2s; }
 .adj-i:hover, .link-row:hover { background: color-mix(in srgb, currentColor 4%, transparent); }
 @media (prefers-reduced-motion: reduce) { .bdg, .lb li, .hm-c, .ll li.cur { animation: none; } }
+
+/* boční menu na telefonu: přes celou obrazovku, bez pruhu pod stavovým řádkem, s tlačítkem Zavřít */
+.side-x { display: none; }
+@media (max-width: 900px) {
+  .side { width: 100vw !important; border-radius: 0 !important; z-index: 70; padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; overflow-y: auto; overscroll-behavior: contain; }
+  .side .brand { display: flex; align-items: center; gap: 10px; }
+  .side-x { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--text, inherit); cursor: pointer; }
+  body:has(.side.open)::before, body:has(.side.open) .fab-w { display: none; }
+}
+
+/* telefon: okno s hledáním má pevnou výšku – při psaní se seznam zmenšuje, ale pole zůstane na místě */
+@media (max-width: 600px) {
+  .modal:has(.inp-ic, input[type=search]) { height: 92dvh; }
+}
+/* telefon: rozmazání pozadí (blur) iPhone přepočítává při každém posunu a úhozu – nahrazeno plnou barvou */
+@media (hover: none), (max-width: 760px) {
+  :not(#_), :not(#_)::before, :not(#_)::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } /* :not(#_) = vyšší priorita než třídy */
+  .top, .bnav, .pa-nav, body::before { background: var(--surface) !important; }
+  .modal-bg, .scrim { background: rgba(6,8,12,.55) !important; }
+  .modal { will-change: auto !important; }
+}
+/* telefon: ozdobné animace neběží donekonečna (každý snímek stojí baterii i plynulost) */
+@media (hover: none), (max-width: 760px) {
+  .hero::before, .rec-r.first .rec-bar i, .empty-ic, .wb-badge, .lf-pr, .lf-prog i::after, .wb-r.first .wb-m, .pp-medal, .own-cta-i, .lf-prb,
+  .lf-row.pr::after, .pp-pr:first-child::after, .grp-live { animation-iteration-count: 2 !important; }
+  .hero::before { will-change: auto; }
+}
+/* hlavička hráče na telefonu: jméno nahoře, tlačítka pod ním přes celou šířku */
+@media (max-width: 600px) {
+  .phead { flex-wrap: wrap; gap: 12px; }
+  .phead-t { flex: 1; min-width: 0; }
+  .phead > .row { width: 100%; }
+  .phead > .row > .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* bez rozmazání musí být plovoucí „Zpět" a hlavičky neprůhledné, jinak pod nimi prosvítá text */
+@media (hover: none), (max-width: 760px) {
+  .p-main .stack > .link:first-child, .p-main .route-anim > .stack > button.link:first-child, .page > .link:first-child, .crumbs, .p-h, .k-h, .compose, .dstrip { background: var(--surface) !important; }
+}
+/* telefon: přepínače s mnoha záložkami v jednom řádku s posouváním místo dvou řádků; víceřádková pole přes celou šířku */
+@media (max-width: 600px) {
+  .seg:has(> :nth-child(5)) { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .seg:has(> :nth-child(5))::-webkit-scrollbar { display: none; }
+  .seg:has(> :nth-child(5)) > .seg-b { flex: 0 0 auto; white-space: nowrap; }
+  .form-grid > .field:has(select[multiple]) { grid-column: 1 / -1; }
+}
+/* při psaní (otevřená klávesnice) nepřekáží plovoucí + ani spodní lišta */
+@media (hover: none), (max-width: 760px) {
+  body:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, textarea:focus, [contenteditable]:focus) :is(.fab-w, .bnav, .pa-nav) { display: none !important; }
+}

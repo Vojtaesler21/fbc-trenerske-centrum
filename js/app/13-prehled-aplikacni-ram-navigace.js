@@ -108,7 +108,7 @@ function App() {
   const nav = NAV.filter(([id]) => id !== 'fyzio' || true);
   return html`<div class="shell">
     <aside class=${cls('side', drawer && 'open')}>
-      <div class="brand"><${Logo} /><div><b>${cfg().name || 'FBC Strakonice'}</b><span>Trenérské centrum</span></div></div>
+      <div class="brand"><${Logo} /><div class="grow"><b>${cfg().name || 'FBC Strakonice'}</b><span>Trenérské centrum</span></div><button type="button" class="side-x" aria-label="Zavřít menu" onClick=${() => setDrawer(false)}><${Icon} n="x" size=${20} /></button></div>
       <div class="menu-q"><${Icon} n="search" size=${16} /><input type="search" placeholder="Hledat v menu…" value=${menuQ} onInput=${(e) => setMenuQ(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && mq.length >= 2) setSearch(menuQ); }} /></div>
       ${!mq && html`<div class="menu-qa">
         <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('florbal', today()); }}><${Icon} n="plus" size=${18} /><span>Nový trénink</span></button>
