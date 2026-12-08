@@ -154,6 +154,22 @@ function mdSessions(p) {
 }
 const mdMain = (s) => s.blocks[1].exercises.filter((e) => e.method === 'me' || e.method === 'de');
 const mdExTxt = (e) => `${e.name} ${e.method === 'me' ? 'ME' : `${e.sets.length}×${e.sets[0].reps} @${e.sets[0].pct} %`}${e.accom ? ' · ' + ACCOM[e.accom] : ''}`;
+/* pořadí cviků (rotace po týdnech, C, D): klik přidá, přetažení / šipky mění pořadí, × odebere; ukládá se jako text s čárkami */
+function RotPick({ value, onChange, sug = [] }) {
+  const list = mdRot(value), [drag, setDrag] = useState(null), [q, setQ] = useState('');
+  const set = (l) => onChange(l.join(', '));
+  const add = (n) => { n = String(n || '').trim(); if (n && !list.includes(n)) set([...list, n]); setQ(''); };
+  const move = (i, j) => { if (i == null || j < 0 || j >= list.length || i === j) return; const l = [...list]; const [x] = l.splice(i, 1); l.splice(j, 0, x); set(l); };
+  return html`<div class="rotp">
+    ${list.length > 0 && html`<div class="chips">${list.map((n, i) => html`<span class=${cls('chip on rotp-c', drag === i && 'rotp-drag')} draggable="true" onDragStart=${() => setDrag(i)} onDragEnd=${() => setDrag(null)} onDragOver=${(e) => e.preventDefault()} onDrop=${(e) => { e.preventDefault(); move(drag, i); setDrag(null); }}>
+      <b>${i + 1}.</b> ${n}
+      <button type="button" class="rotp-b" aria-label=${'Posunout dřív: ' + n} disabled=${!i} onClick=${() => move(i, i - 1)}>‹</button><button type="button" class="rotp-b" aria-label=${'Posunout později: ' + n} disabled=${i === list.length - 1} onClick=${() => move(i, i + 1)}>›</button><button type="button" class="rotp-b" aria-label=${'Odebrat ' + n} onClick=${() => set(list.filter((_, k) => k !== i))}>×</button></span>`)}</div>`}
+    ${sug.some((n) => !list.includes(n)) && html`<div class="chips">${sug.filter((n) => !list.includes(n)).map((n) => html`<button type="button" class="chip" onClick=${() => add(n)}>+ ${n}</button>`)}</div>`}
+    <input class="inp" list="md-ex" value=${q} placeholder="Přidat jiný cvik…" aria-label="Přidat cvik" onInput=${(e) => setQ(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter') { e.preventDefault(); add(q); } }} onChange=${(e) => add(e.target.value)} />
+  </div>`;
+}
+const ME_LOW_SUG = ['Box Squat', 'Trap Bar Deadlift', 'Deadlift', 'Back Squat', 'Front Squat', 'Rack Pull', 'Deficit Deadlift'];
+const ME_UP_SUG = ['Bench Press', 'Floor Press', 'Close Grip Bench Press', 'Overhead Press', 'Weighted Pull-up'];
 function MdBlockCard({ p, P }) {
   const md = p.md, W = p.weeks || 4;
   const start = (mode) => { if (!MD_WEEKS.includes(W)) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'].concat(...Array(9).fill(MD_SEQ['ME · DE'])), wd: 2, start: '16:00', freq: 2, days: [1, 4, 2, 5], ex: {}, acc: {} }); };
@@ -163,6 +179,7 @@ function MdBlockCard({ p, P }) {
   const set = (f) => P('md')({ ...md, ...f });
   const seq = mdSeq(md, W), sess = mdSessions(p);
   const names = [...new Set([...KEY_LIFTS, ...Object.values(S.d.gymex || {}).map((x) => x.name).filter(Boolean)])];
+  const listIn = (k, label, sug) => html`<${Field} label=${label}><${RotPick} value=${(md.ex || {})[k] || ''} sug=${sug} onChange=${(v) => set({ ex: { ...md.ex, [k]: v } })} /><//>`;
   const exIn = (k, label, ph) => html`<${Field} label=${label}><input class="inp" list="md-ex" value=${(md.ex || {})[k] || ''} placeholder=${ph} onChange=${(e) => set({ ex: { ...md.ex, [k]: e.target.value.trim() } })} /><//>`;
   const accIn = (k) => html`<${Seg} small value=${(md.acc || {})[k] || ''} onChange=${(v) => set({ acc: { ...md.acc, [k]: v } })} options=${Object.entries(ACCOM)} />`;
   const wdSel = (v, on) => html`<${Sel} value=${String(num(v) ?? 1)} onChange=${(x) => on(Number(x))} options=${[1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), DAYS_LONG[(n + 6) % 7]])} />`;
@@ -178,8 +195,8 @@ function MdBlockCard({ p, P }) {
       <div class="form-grid">${MD_IND[md.freq || 2].map((n, i) => html`<${Field} label=${n}>${wdSel((md.days || [])[i], (v) => { const d = [...(md.days || [1, 4, 2, 5])]; d[i] = v; set({ days: d }); })}<//>`)}
         <${Field} label="Začátek"><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /><//></div>`}
     <div class="form-grid">
-      ${exIn('meLow', 'ME spodní · rotace po týdnech', 'Box Squat, Trap Bar Deadlift, Front Squat')}
-      ${md.mode === 'ind' && exIn('meUp', 'ME horní · rotace po týdnech', 'Bench Press, Floor Press')}
+      ${listIn('meLow', 'ME spodní · pořadí po týdnech', ME_LOW_SUG)}
+      ${md.mode === 'ind' && listIn('meUp', 'ME horní · pořadí po týdnech', ME_UP_SUG)}
       <div>${exIn('sq', 'DE dřep', 'Box Squat')}${accIn('sq')}</div>
       <div>${exIn('dl', 'DE deadlift', 'Deadlift')}${accIn('dl')}</div>
       ${md.mode === 'ind' && html`<div>${exIn('up', 'DE horní', 'Bench Press')}${accIn('up')}</div>`}
@@ -188,8 +205,8 @@ function MdBlockCard({ p, P }) {
     <div class="form-grid">
       ${exIn('a3', 'A3 · rotační svaly (1–2× 19–25, 3+ RIR)', 'Pallof press')}
       ${exIn('plyo', 'B1b · plyometrie', 'Box jump')}
-      ${exIn('he', 'C · Heavy Effort (2× 4–7, 0 RIR), víc cviků čárkou', 'Bulgarian Split Squat, Pull-up')}
-      ${exIn('dop', 'D · doplňkové (1–2× 6–12, 1–2 RIR), čárkou', 'Nordic curl, Face pull')}
+      ${listIn('he', 'C · Heavy Effort (2× 4–7, 0 RIR)', [])}
+      ${listIn('dop', 'D · doplňkové (1–2× 6–12, 1–2 RIR)', [])}
       ${exIn('e1', 'E · reaktivní síla OIMAs / HIMAs', 'HIMAs – split squat')}
     </div>
     <p class="muted small">${md.mode === 'team' ? 'DE vždy 6×3, střídá dřep / deadlift, % podle pořadí DE týdnů 40 → 45 → 50. ME týden = další cvik z rotace.' : 'DE dřep 12×2 @40 → 10×2 @45 → 8×2 @50, deadlift 8×2 @45 → 6×2 @50 → 4×2 @55, horní 9×3 @40 → 45 → 50; 4. týden znovu od začátku.'} Gumy / řetězy = +25 % odporu nahoře.</p>

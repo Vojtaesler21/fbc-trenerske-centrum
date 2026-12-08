@@ -542,3 +542,10 @@ p, li { line-height: 1.45; }
 .ppick .chip.on.chip-bad { box-shadow: inset 0 0 0 2px var(--bad); }
 .ppick .chip.on.chip-warn { box-shadow: inset 0 0 0 2px var(--warn); }
 .ppick-n { flex-basis: 100%; }
+
+/* pořadí cviků v bloku ME/DE: přetahovací čipy */
+.rotp { display: flex; flex-direction: column; gap: 6px; }
+.rotp-c { cursor: grab; display: inline-flex; align-items: center; gap: 4px; }
+.rotp-drag { opacity: .4; }
+.rotp-b { background: none; border: 0; color: inherit; font: inherit; font-weight: 800; padding: 0 5px; cursor: pointer; opacity: .8; }
+.rotp-b:disabled { opacity: .25; cursor: default; }
