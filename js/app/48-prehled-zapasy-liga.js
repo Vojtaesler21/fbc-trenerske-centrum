@@ -143,6 +143,8 @@ function Dashboard() {
     <${PendingBanner} />
     <${CoachCardNudge} />
     <${CoachWellNudge} />
+    <${AdjustSuggest} />
+    <${MissedToday} />
     <${MatchBanner} t=${t} ws=${ws} />
     <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden · Po–Ne`} pad=${false}>
       <div class="wstrip">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const it = week.filter((s) => s.date === d).sort(byKey('start')); return html`<div class=${cls('wsd', d === t && 'is-today', it.some((s) => s.type === 'zapas') && 'is-match')}><div class="wsd-h">${DAYS[i]} <b>${fromISO(d).getDate()}.</b></div>${indivGroup(it).map((s) => html`<${CalChip} s=${s} />`)}</div>`; })}</div>
