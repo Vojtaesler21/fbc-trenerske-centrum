@@ -65,7 +65,7 @@ function PlayerView({ id }) {
       <div class="row gap-s wrap"><${Btn} icon="download" onClick=${() => exportPlayerPdf(id, 'parents')}>PDF zpráva<//><${Btn} small onClick=${() => exportSeasonPdf(id)}>Sezóna po týdnech<//><${Btn} small onClick=${() => exportTrainingsPdf(id)}>Tréninky<//></div>
     </header>
     <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], ['cal', 'Kalendář'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Maximálky'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
-    ${tab === 'overview' && html`<${LigaStatCard} pid=${id} /><${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`}
+    ${tab === 'overview' && html`<${LigaStatCard} pid=${id} /><${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} /><${GoalsCard} pid=${id} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`}
     ${tab === 'card' && html`<${StrengthsCard} pid=${id} compact /><${ConditionCard} id=${id} p=${p} />`}
     ${tab === 'cal' && typeof PlayerCalendar === 'function' && html`<${PlayerCalendar} pid=${id} />`}
     ${tab === 'tests' && html`<${PlayerTests} id=${id} p=${p} />`}

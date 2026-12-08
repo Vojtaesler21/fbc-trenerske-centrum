@@ -662,3 +662,12 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .mt-p { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line, #333); }
 .chip.mt-g.on { background: color-mix(in srgb, var(--ok, #2a9d5b) 35%, transparent); }
 .chip.mt-b.on { background: color-mix(in srgb, var(--bad, #d33) 35%, transparent); }
+/* hráč (60): žebříčky, odznaky, bolest u cviku */
+.lb { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+.lb li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.lb li.lb-top b { color: var(--accent, #e63946); }
+.bdg-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.bdg { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.bdg-i { font-size: 1.6rem; }
+.pain-b { color: var(--bad, #e05); margin-left: auto; }
+.pain-f { display: flex; gap: 6px; width: 100%; }

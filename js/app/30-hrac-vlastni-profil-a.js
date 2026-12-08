@@ -181,6 +181,8 @@ function PlayerTraining({ pid, cat, onOpen }) {
     ${mine.length ? html`<div class="slist">${mine.slice(0, 30).map((w) => html`<button type="button" class="srow" onClick=${() => onOpen({ fid: w.fid })}><span class="srow-d"><b>${relDay(w.date)}</b><span>${w.min ? w.min + ' min' : ''}</span></span><span class="srow-t"><b>${w.title || 'Vlastní trénink'}</b><span class="muted">${(w.exs || []).map((e) => e.name).join(', ')}</span></span>${w.rpe != null && html`<${Pill} tone="mute">RPE ${w.rpe}<//>`}</button>`)}</div>`
       : html`<p class="muted small">Zatím nic. Až odcvičíš vlastní trénink, objeví se tady i u trenéra.</p>`}
     ${typeof LiftRecords === 'function' && S.d.pub && S.d.pub._rec && html`<${LiftRecords} portal me=${pid} />`}
+    <${BadgesCard} />
+    <${Leaderboards} me=${pid} />
   </div>`;
 }
 
@@ -215,6 +217,8 @@ function PlayerProfile({ pid, c }) {
       <div class="row end"><${Btn} kind="primary" disabled=${!dirty} onClick=${saveP}>Uložit profil<//></div>
       <p class="muted small">Změny se propíšou trenérům do tvé karty. Jméno a tým mění trenér.</p>
     <//>
+    <${ReadinessCard} pid=${pid} />
+    <${GoalsCard} pid=${pid} />
     <${ProgressList} pid=${pid} c=${c} />
     <${PlayerCardView} pid=${pid} c=${c} />
     ${typeof PushCard === 'function' && html`<${PushCard} />`}
