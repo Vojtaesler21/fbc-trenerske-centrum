@@ -695,3 +695,5 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .ll li > * { vertical-align: middle; margin-left: 6px; }
 .ll li.done span { opacity: .55; text-decoration: line-through; }
 .ll li.cur span { font-weight: 700; color: var(--accent); }
+.onb { text-align: center; padding: 8px 4px; animation: fxPop .35s ease both; }
+.onb-i { font-size: 3.2rem; margin-bottom: 6px; }

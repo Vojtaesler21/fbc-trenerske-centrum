@@ -402,10 +402,12 @@ function KioskRpe({ pid, s, sid, onSaved }) {
   /* minuty na hřišti měříme jen u zápasu; u tréninku se bere délka tréninku */
   const isMatch = s.type === 'zapas';
   const [mf, setMf] = useState({ feel: cur.feel || null, good: cur.good || '', better: cur.better || '' });
+  const [af, setAf] = useState({ r: null, t: '' }); // anonymní hodnocení tréninku (trenér nevidí kdo)
   const save = () => {
     const m = null; /* minuty nikdo neměří → AU = délka tréninku / zápasu × RPE */
     patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: m, at: Date.now(), self: true, ...(isMatch ? mf : {}) } } });
     const rid = `${sid}_${pid}`; if (S.d.results[rid]) patch('results', rid, { rpe: v, min: m });
+    if (af.r && S.mode === 'portal' && window.fbcSupabase) window.fbcSupabase.rpc('fb_anon_send', { p_sid: sid, p_rating: af.r, p_txt: af.t }).then(() => {});
     toast('Uloženo. Dobrá práce!'); onSaved();
   };
   return html`<div class="k-form">
@@ -415,6 +417,9 @@ function KioskRpe({ pid, s, sid, onSaved }) {
     <div class="chips">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" aria-pressed=${mf.feel === n} class=${cls('chip', mf.feel === n && 'on')} onClick=${() => setMf({ ...mf, feel: n })}>${FEEL[n]}</button>`)}</div>
     <textarea class="inp" rows="2" placeholder="Co se ti povedlo?" value=${mf.good} onInput=${(e) => setMf({ ...mf, good: e.target.value.slice(0, 500) })}></textarea>
     <textarea class="inp" rows="2" placeholder="Co chceš zlepšit?" value=${mf.better} onInput=${(e) => setMf({ ...mf, better: e.target.value.slice(0, 500) })}></textarea>`}
+    ${!isMatch && S.mode === 'portal' && html`<h3 class="k-q">Anonymně: jak se ti trénink líbil?</h3>
+    <div class="chips">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" aria-pressed=${af.r === n} aria-label=${n + ' hvězd'} class=${cls('chip', af.r === n && 'on')} onClick=${() => setAf({ ...af, r: n })}>${'★'.repeat(n)}</button>`)}</div>
+    ${af.r && html`<textarea class="inp" rows="2" placeholder="Co zlepšit? Trenér neuvidí, kdo to napsal." value=${af.t} onInput=${(e) => setAf({ ...af, t: e.target.value.slice(0, 500) })}></textarea>`}`}
     <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
   </div>`;
 }
