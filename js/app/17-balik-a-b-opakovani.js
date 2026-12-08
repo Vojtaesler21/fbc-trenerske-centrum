@@ -18,9 +18,16 @@ function RepeatBox({ id }) {
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState(() => (s && s.date ? [wdIdx(s.date)] : [1]));
   const [until, setUntil] = useState(addDays(today(), 56));
+  const [per, setPer] = useState(1); // kolikrát denně (1–3)
+  const [times, setTimes] = useState(() => [(s && s.start) || '08:00', '12:00', '16:00']);
   if (!s) return null;
-  const dates = () => { const out = []; let d = addDays(s.date || today(), 1); while (d <= until && out.length < 60) { if (days.includes(wdIdx(d))) out.push(d); d = addDays(d, 1); } return out; };
-  const run = () => { const ds = dates(); const series = s.seriesId || uid(); if (!s.seriesId) patch('sessions', id, { seriesId: series }); quiet(() => ds.forEach((d) => put('sessions', uid(), { ...cloneSessionTo(s, d), seriesId: series }))); logEvent({ topic: 'training', cat: s.cat, title: `Opakovaný trénink · ${sessionTitle(s)}`, text: `${ds.length} jednotek do ${fmtShort(until)}`, link: 't-' + id }); toast(`Vytvořeno ${ds.length} opakování`); setOpen(false); };
+  const dates = () => {
+    const out = times.slice(1, per).map((t) => ({ d: s.date || today(), t })); // další jednotky v den originálu
+    let d = addDays(s.date || today(), 1);
+    while (d <= until && out.length < 90) { if (days.includes(wdIdx(d))) times.slice(0, per).forEach((t) => out.push({ d, t })); d = addDays(d, 1); }
+    return out;
+  };
+  const run = () => { const ds = dates(); const series = s.seriesId || uid(); patch('sessions', id, { seriesId: series, ...(per > 1 ? { start: times[0] } : {}) }); quiet(() => ds.forEach(({ d, t }) => put('sessions', uid(), { ...cloneSessionTo(s, d), start: t, seriesId: series }))); logEvent({ topic: 'training', cat: s.cat, title: `Opakovaný trénink · ${sessionTitle(s)}`, text: `${ds.length} jednotek do ${fmtShort(until)}`, link: 't-' + id }); toast(`Vytvořeno ${ds.length} opakování`); setOpen(false); };
   const series = s.seriesId ? sessionsList().filter((x) => x.seriesId === s.seriesId && x.id !== id && x.date > (s.date || '') && x.status !== 'done') : [];
   return html`<div class="menu-w">
     <${Btn} icon="cal" onClick=${() => setOpen(!open)}>Opakovat<//>
@@ -28,8 +35,11 @@ function RepeatBox({ id }) {
       <div class="field-l">Opakovat ve dnech</div>
       <div class="chips">${DAYS.map((d, i) => html`<button type="button" class=${cls('chip chip-s', days.includes(i) && 'on')} onClick=${() => setDays(days.includes(i) ? days.filter((x) => x !== i) : [...days, i])}>${d}</button>`)}</div>
       <${Field} label="Až do"><input type="date" class="inp" value=${until} onChange=${(e) => setUntil(e.target.value)} /><//>
+      <div class="field-l">Kolikrát denně</div>
+      <${Seg} small value=${String(per)} onChange=${(v) => setPer(Number(v))} options=${[['1', '1×'], ['2', '2×'], ['3', '3×']]} />
+      ${per > 1 && html`<div class="row gap-s wrap">${times.slice(0, per).map((t, i) => html`<${TimeSel} value=${t} onChange=${(e) => { const n = [...times]; n[i] = e.target.value; setTimes(n); }} />`)}</div>`}
       <div class="muted small">${dates().length} nových jednotek se stejným obsahem</div>
-      <${Btn} kind="primary" disabled=${!dates().length || !days.length} onClick=${run}>Vytvořit opakování<//>
+      <${Btn} kind="primary" disabled=${!dates().length} onClick=${run}>Vytvořit opakování<//>
       ${series.length > 0 && html`<${ConfirmBtn} small confirm=${`Smazat ${series.length} budoucích?`} onConfirm=${() => { quiet(() => series.forEach((x) => del('sessions', x.id))); logEvent({ topic: 'training', cat: s.cat, title: `Smazána budoucí opakování · ${sessionTitle(s)}`, text: `${series.length} jednotek` }); toast('Budoucí opakování smazána'); setOpen(false); }}>Smazat budoucí opakování (${series.length})<//>`}
     </div>`}
   </div>`;
