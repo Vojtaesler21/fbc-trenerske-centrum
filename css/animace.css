@@ -640,3 +640,15 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .stats-c .stat { padding: 8px 10px; }
 .stats-c .stat-v { font-size: 21px !important; }
 .stats-c .stat-l { font-size: 11px; line-height: 1.2; }
+
+/* Přehled na telefonu: kompaktní úvod, aby se hlavní obsah (zápas, tento týden) vešel na první obrazovku */
+@media (max-width: 640px) {
+  .page > .hero { padding: 12px 14px; gap: 10px; min-height: 0; }
+  .page > .hero .hero-logo { width: 44px !important; height: 44px !important; }
+  .page > .hero h1 { font-size: 1.25rem; line-height: 1.1; }
+  .page > .hero h1 span { font-size: .7rem; }
+  .page > .hero .eyebrow { font-size: .62rem; }
+  .page > .hero .btn { padding: 6px 10px; min-height: 34px; font-size: .8rem; }
+  .page > .alert, .page > .nudge { padding: 10px 12px; }
+  .page > .alert p, .page > .nudge p { font-size: .8rem; }
+}
