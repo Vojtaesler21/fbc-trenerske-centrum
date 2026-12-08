@@ -244,6 +244,7 @@ function ProgramEditor({ id, onBack }) {
       </div>
       <${Field} label="Cíl programu" wide><${TF} value=${p.goal} placeholder="Např. Rozvoj absolutní síly spodní poloviny, technika kyčelního vzoru" onCommit=${P('goal')} /><//>
       <${Field} label="Pro koho" wide><${PlayerPicker} cat=${p.cat} value=${p.playerIds || []} onChange=${P('playerIds')} /><//>
+      <${Field} label="Trenéři (najdou to v Můj trénink)" wide><${CoachPick} cat=${p.cat} value=${p.playerIds || []} onChange=${P('playerIds')} /><//>
     <//>
     <${MdBlockCard} p=${p} P=${P} />
     ${!p.md && html`<${Card} title="Týdenní progrese" eyebrow="Změna % 1RM oproti šabloně">

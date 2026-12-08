@@ -355,6 +355,13 @@ const selfPidOf = () => 'self_' + (S.me.id || 'me');
 function ensureSelf() { const id = selfPidOf(); if (!S.d.players[id]) put('players', id, { name: (staffName(S.me.id) || 'Trenér') + ' · můj trénink', cat: 'sen', catAuto: false, active: false, self: true, owner: S.me.id, createdAt: Date.now() }); return id; }
 /* trénink / fyzio pro sebe nebo jiného trenéra: jednotka s playerIds [self_<uid>], trenér ji najde v Můj trénink */
 function ensureSelfFor(u) { const id = 'self_' + u; if (!S.d.players[id]) put('players', id, { name: (staffName(u) || 'Trenér') + ' · můj trénink', cat: 'sen', catAuto: false, active: false, self: true, owner: u, createdAt: Date.now() }); return id; }
+/* výběr trenérů do programu / tréninku: přidá jejich self_<uid> do playerIds (najdou to v Můj trénink) */
+function CoachPick({ value, onChange, cat }) {
+  const me = S.me.id || 'me';
+  const coaches = [me, ...Object.entries(S.d.staff || {}).filter(([id, s]) => id !== me && s.role && s.role !== 'pending').map(([id]) => id)];
+  const tog = (u) => { const id = u === me ? ensureSelf() : ensureSelfFor(u); const base = value.length || !cat ? value : playersList(cat).map((p) => p.id); onChange(base.includes(id) ? base.filter((x) => x !== id) : [...base, id]); };
+  return html`<div class="chips">${coaches.map((u) => html`<button type="button" class=${cls('chip', value.includes('self_' + u) && 'on')} onClick=${() => tog(u)}>${u === me ? 'Já' : staffName(u) || 'Trenér'}</button>`)}</div>`;
+}
 function CoachPlans({ pid, onStart }) {
   const [f, setF] = useState(null);
   const me = S.me.id || 'me';
