@@ -43,6 +43,8 @@ function openPdf(kind, args) { PDF_STATE.open = { kind, args }; PDF_STATE.l && P
 const exportPlayerPdf = (pid, audience) => openPdf('player', { pid, audience });
 const exportCasePdf = (id) => openPdf('case', { id });
 const exportPhysioPdf = (from, to) => openPdf('physio', { from, to });
+const exportSeasonPdf = (pid) => openPdf('season', { pid });
+const exportTrainingsPdf = (pid) => openPdf('trainings', { pid });
 function PdfHost() {
   const [, f] = useState(0);
   useEffect(() => { PDF_STATE.l = () => f((x) => x + 1); }, []);
@@ -53,15 +55,19 @@ function PdfPreview({ o, onClose }) {
   const ref = useRef(null);
   const [busy, setBusy] = useState(false);
   const [aud, setAud] = useState(o.args.audience || 'coach');
-  const title = o.kind === 'player' ? `Zpráva · ${playerName(o.args.pid)}` : o.kind === 'case' ? 'Zpráva o zranění' : 'Zpráva fyzia';
-  const fname = o.kind === 'player' ? `zprava-${(playerName(o.args.pid) || 'hrac').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-')}-${today()}.pdf` : o.kind === 'case' ? `zraneni-${today()}.pdf` : `fyzio-${o.args.from}-${o.args.to}.pdf`;
+  const [per, setPer] = useState('30');
+  const title = o.kind === 'season' ? 'Vývoj za sezónu' : o.kind === 'trainings' ? 'Tréninky za období' : o.kind === 'player' ? `Zpráva · ${playerName(o.args.pid)}` : o.kind === 'case' ? 'Zpráva o zranění' : 'Zpráva fyzia';
+  const fname = o.kind === 'season' || o.kind === 'trainings' ? `${o.kind === 'season' ? 'sezona' : 'treninky'}-${(playerName(o.args.pid) || 'hrac').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^w]+/g, '-')}-${today()}.pdf` : o.kind === 'player' ? `zprava-${(playerName(o.args.pid) || 'hrac').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-')}-${today()}.pdf` : o.kind === 'case' ? `zraneni-${today()}.pdf` : `fyzio-${o.args.from}-${o.args.to}.pdf`;
   const go2 = async () => { setBusy(true); try { await htmlToPdf(ref.current, fname); } catch (e) { console.warn(e); toast('PDF se nepodařilo vytvořit (knihovna se nenačetla).', 'bad'); } setBusy(false); };
   return html`<${Modal} full title=${title} onClose=${onClose} footer=${html`
     ${o.kind === 'player' && html`<${Seg} small value=${aud} onChange=${setAud} options=${[['parents', 'Pro rodiče'], ['coach', 'Pro trenéra'], ...(canMed() ? [['doctor', 'Pro lékaře']] : [])]} />`}
+    ${o.kind === 'trainings' && html`<${Seg} small value=${per} onChange=${setPer} options=${PDF_PERIODS} />`}
     <span class="grow"></span><${Btn} onClick=${onClose}>Zavřít<//><${Btn} kind="primary" icon="download" disabled=${busy} onClick=${go2}>${busy ? 'Vytvářím PDF…' : 'Stáhnout PDF'}<//>`}>
     <div class="pdf-wrap"><div class="pdf-page" ref=${ref}>
       ${o.kind === 'player' && html`<${PlayerReport} pid=${o.args.pid} audience=${aud} />`}
       ${o.kind === 'case' && html`<${CaseReport} id=${o.args.id} />`}
+      ${o.kind === 'season' && html`<${SeasonReport} pid=${o.args.pid} />`}
+      ${o.kind === 'trainings' && html`<${TrainingsReport} pid=${o.args.pid} per=${per} />`}
       ${o.kind === 'physio' && html`<${PhysioReport} from=${o.args.from} to=${o.args.to} />`}
     </div></div>
   <//>`;
