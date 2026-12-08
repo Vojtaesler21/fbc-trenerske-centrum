@@ -122,7 +122,7 @@ function CalendarView() {
     <${PeriodsView} embedded />
   </div>`;
   return html`<div class="page">
-    <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${Btn} icon="download" title="Tréninky do kalendáře v telefonu (.ics)" onClick=${() => icsDownload(list, 'FBC Strakonice')}>Do telefonu<//><${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
+    <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${Btn} icon="download" title="Tréninky do kalendáře v telefonu (.ics)" onClick=${() => icsDownload(list, 'FBC Strakonice')}>Do telefonu<//><${LiveCalBtn} /><${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
     <div class="calbar">
       <div class="row gap-s"><${Btn} icon="chevL" title="Předchozí" onClick=${() => shift(-1)} /><${Btn} small onClick=${() => setAnchor(today())}>Dnes<//><${Btn} icon="chevR" title="Další" onClick=${() => shift(1)} /><h2 class="calbar-t">${title}</h2></div>
       <${Seg} value=${mode} onChange=${setM} options=${segOpts} />

@@ -218,6 +218,7 @@ function PlayerProfile({ pid, c }) {
       <p class="muted small">Změny se propíšou trenérům do tvé karty. Jméno a tým mění trenér.</p>
     <//>
     <${ReadinessCard} pid=${pid} />
+    <div class="card" style="padding:12px 16px"><${WellTime} /></div>
     <${GoalsCard} pid=${pid} />
     <${ProgressList} pid=${pid} c=${c} />
     <${PlayerCardView} pid=${pid} c=${c} />

@@ -141,7 +141,8 @@ function CoachWellness() {
   const [edit, setEdit] = useState(false);
   const hist = Object.keys(S.mine).filter((k) => k.startsWith('well_')).sort().slice(-7);
   return html`<${Card} title="Moje wellness" eyebrow="Dobrovolné · vidíš jen ty">
-    <label class="switch"><input type="checkbox" checked=${on} onChange=${() => putMine('wellcfg', { on: !on })} /><span class="switch-t"></span><span class="small">Chci vyplňovat denní wellness</span></label>
+    <label class="switch"><input type="checkbox" checked=${on} onChange=${() => putMine('wellcfg', { ...(S.mine.wellcfg || {}), on: !on })} /><span class="switch-t"></span><span class="small">Chci vyplňovat denní wellness</span></label>
+    ${on && html`<${WellTime} />`}
     ${on && (cur && !edit ? html`<p class="muted small">Dnes vyplněno · ${WELLNESS_Q.map((q) => q.label + ' ' + cur[q.id]).join(' · ')} <button type="button" class="link" onClick=${() => setEdit(true)}>Upravit</button></p>`
       : html`<${KioskWellness} pid=${null} init=${cur} onSubmit=${(e) => putMine('well_' + t, { ...e, date: t })} onSaved=${() => setEdit(false)} />`)}
     ${on && hist.length > 1 && html`<p class="muted small">Posledních ${hist.length} dní: ${hist.map((k) => { const w = S.mine[k]; const avg = WELLNESS_Q.reduce((a, q) => a + (w[q.id] || 0), 0) / WELLNESS_Q.length; return fmtShort(k.slice(5)) + ' ' + fmtNum(avg, 1); }).join(' · ')}</p>`}
