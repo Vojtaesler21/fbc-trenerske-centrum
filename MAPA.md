@@ -22,9 +22,9 @@ _(bez globálních jmen)_
 
 CACHE:4 SHELL:5 cacheable:12
 
-## `js/app/01-core-konstanty-ciselniky-utility.js` (227 ř.)
+## `js/app/01-core-konstanty-ciselniky-utility.js` (228 ř.)
 01 · CORE — konstanty, číselníky, utility
-LOGO_SRC:7 Logo:8 uid:9 clone:10 num:11 round:12 fmtNum:13 clamp:14 byKey:15 czSort:16 initials:17 cls:18 plural:19 safeUrl:20 pad:23 toISO:24 fromISO:25 today:26 addDays:27 diffDays:28 weekStart:29 isoWeek:30 DAYS:31 DAYS_LONG:32 MONTHS:33 MONTHS_GEN:34 wdIdx:35 fmtDate:36 fmtShort:43 relDay:44 fmtTs:50 DEFAULT_CATEGORIES:53 SESSION_TYPES:62 SESSION_STATUS:72 ITEM_MODES:74 ROLES:78 roles:88 roleDef:95 staffRoles:97 hasStaffRole:98 rolesLabel:99 rolesPatch:100 POSITIONS:102 AVAIL:104 ATTENDANCE:110 WELLNESS_Q:119 BODY_AREAS:126 RPE_SCALE:129 RTP_STAGES:135 INJURY_TYPES:143 MOVE_RANGE:146 MOVE_SENS:147 MOVE_LABEL:148 JOINTS:155 moveKeys:166 ALL_MOVE_KEYS:167 GOAL_STATUS_VALUES:169 POINT_B:171 DEFAULT_TESTS:186 STRENGTH_LIFTS:196 REL_BANDS:197 relBand:198 EQUIPMENT:201 DRAW_TOOLS:212 acwrTone:223 readinessTone:224 e1rm:225 roundPlate:226
+LOGO_SRC:7 Logo:8 uid:9 clone:10 num:11 round:12 fmtNum:13 clamp:14 byKey:15 CZ_COLL:16 czSort:17 initials:18 cls:19 plural:20 safeUrl:21 pad:24 toISO:25 fromISO:26 today:27 addDays:28 diffDays:29 weekStart:30 isoWeek:31 DAYS:32 DAYS_LONG:33 MONTHS:34 MONTHS_GEN:35 wdIdx:36 fmtDate:37 fmtShort:44 relDay:45 fmtTs:51 DEFAULT_CATEGORIES:54 SESSION_TYPES:63 SESSION_STATUS:73 ITEM_MODES:75 ROLES:79 roles:89 roleDef:96 staffRoles:98 hasStaffRole:99 rolesLabel:100 rolesPatch:101 POSITIONS:103 AVAIL:105 ATTENDANCE:111 WELLNESS_Q:120 BODY_AREAS:127 RPE_SCALE:130 RTP_STAGES:136 INJURY_TYPES:144 MOVE_RANGE:147 MOVE_SENS:148 MOVE_LABEL:149 JOINTS:156 moveKeys:167 ALL_MOVE_KEYS:168 GOAL_STATUS_VALUES:170 POINT_B:172 DEFAULT_TESTS:187 STRENGTH_LIFTS:197 REL_BANDS:198 relBand:199 EQUIPMENT:202 DRAW_TOOLS:213 acwrTone:224 readinessTone:225 e1rm:226 roundPlate:227
 
 ## `js/app/02-store-sdilena-databaze-claude.js` (658 ř.)
 02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
@@ -134,9 +134,9 @@ AREA_JOINT:5 JOINT_AREA:6 casesForJoint:7 painHistory:8 newCaseFrom:11 CaseJoint
 28 · HISTORIE CVIKŮ HRÁČE — vše, co kdy odcvičil (gym + testy)
 exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:48
 
-## `js/app/29-cast-tela-upper-lower.js` (78 ř.)
+## `js/app/29-cast-tela-upper-lower.js` (89 ř.)
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
-BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 exBody:9 BodyChips:29 BodyTag:32 sx:38 ACCOM:39 METHODS:40 guessMethod:51 methodOf:60 MethodPicker:61 methodLabel:77
+BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 gymexByName:10 exBody:11 BodyChips:31 BodyTag:34 sx:40 ACCOM:41 METHODS:42 guessMethod:53 methodOf:62 MethodPicker:63 methodLabel:79 METHOD_SHORT:82 MethodTag:83
 
 ## `js/app/30-hrac-vlastni-profil-a.js` (338 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
@@ -158,7 +158,7 @@ computeBoard:9 syncBoard:33 BoardRows:39 TeamChallenge:44 perfSessions:58 deload
 34 · REGISTRACE — žádosti o přístup, schválení / zamítnutí v aplikaci
 ACCESS_ROLES:6 AccessRequests:8 PasswordCard:61 ApproveRow:83 PendingBanner:113 cardOptions:127 CardSelect:131 LinkCardBtn:140 unlinkPx:161 pxEntriesFor:166 AccountLinkCard:167
 
-## `js/app/35-vlastni-trenink-rekordy.js` (465 ř.)
+## `js/app/35-vlastni-trenink-rekordy.js` (466 ř.)
 35 · VLASTNÍ TRÉNINK, ZÁPIS SÉRIÍ, REKORDY A ŽEBŘÍČEK, MŮJ TRÉNINK (trenér)
 gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:354 ensureSelf:355 ensureSelfFor:357 CoachPick:359 CoachPlans:365 MyTrainingView:386 KioskRpe:399 adjKg:427 inSessionAdj:428 OFF_ICE:434 buzz:435 EX_FOCUS:436 maxRefOf:437 LF_ORDER:440 focusOf:441 MePrGoal:455
 
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (61 ř.)
+## `js/app/62-novinky-log-zmen.js` (63 ř.)
 
-CHANGELOG:3 newsList:37 newsUnseen:38 NewsPage:39 NewsNudge:52
+CHANGELOG:3 newsList:39 newsUnseen:40 NewsPage:41 NewsNudge:54
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -321,7 +321,7 @@ fb_anon:7 fb_anon_send:12 fb_anon_list:27 push_week_summary:39
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (760 ř.)
+## `css/animace.css` (763 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629
 
 ## `css/app.css` (1252 ř.)

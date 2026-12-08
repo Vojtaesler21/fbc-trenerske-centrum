@@ -6,10 +6,12 @@ const BODY_LBL = { upper: 'Upper body', lower: 'Lower body', core: 'Trup', mob: 
 const RE_LOWER = /squat|dřep|drep|deadlift|rdl|rack|trap|lunge|výpad|vypad|step|bulhar|hip|kyč|kyc|koleno|knee|kotník|kotnik|ankle|nordic|calf|lýtk|lytk|výpon|leg |leg$|leg press|jump|skok|bound|hop|pogo|sprint|hamstring|glute|ghr|swing|good morning|sled|tibialis|stehn|hýžď|hyzd|třísl|trisl|adduk|copenhagen|belt|achill|chodid/i;
 const RE_UPPER = /bench|press|tlak|row|přítah|pritah|veslo|pull|shyb|chin|curl|biceps|triceps|rameno|shoulder|face|dip|klik|push|zápěst|zapest|wrist|loket|elbow|lat |delt|upaž|rozpaž|krk|cervical|neck/i;
 const RE_CORE = /plank|dead bug|bird dog|pallof|ab wheel|leg raise|trup|core|carry|farmer|suitcase|páteř|pater|spine|segment|kočka|hrudní|thoracic|anti/i;
+/* cviky zásobníku podle jména (malá písmena) – místo procházení celého zásobníku u každého cviku */
+const gymexByName = memo(() => { const m = new Map(); for (const x of Object.values(S.d.gymex || {})) { const k = (x && x.name || '').toLowerCase(); if (!m.has(k)) m.set(k, x); } return m; });
 function exBody(e) {
   if (!e) return 'lower';
   if (e.body && BODY_LBL[e.body]) return e.body;
-  const g = Object.values(S.d.gymex).find((x) => (x.name || '').toLowerCase() === (e.name || '').toLowerCase());
+  const g = gymexByName().get((e.name || '').toLowerCase());
   if (g && g.body && BODY_LBL[g.body]) return g.body;
   const n = (e.name || '') + ' ' + ((g && g.category) || '');
   const j = (g && g.joint) || e.joint;
@@ -75,3 +77,12 @@ function MethodPicker({ e, onChange }) {
   </div>`;
 }
 const methodLabel = (e) => [METHODS[methodOf(e)] && METHODS[methodOf(e)].label, e.accom && ACCOM[e.accom]].filter(Boolean).join(' · ');
+
+/* typ cviku přímo v řádku tréninku (ME / DE / …): mění zařazení a co hráč zapisuje, série zůstanou (výchozí série jsou v rozbaleném cviku) */
+const METHOD_SHORT = { me: 'ME', he: 'HE', rm: 'RE', gpp: 'GPP', de: 'DE', cars: 'CARs', pails: 'PAILs', pimas: 'PIMAs', himas: 'HIMAs' };
+function MethodTag({ e, onChange }) {
+  const m = methodOf(e);
+  const set = (k) => { const MM = METHODS[k]; onChange(MM ? { method: k, ...(MM.extra || {}), track: METHOD_TRACK[k] || ['kg', 'reps'], ...((e.sets || []).length ? {} : { sets: MM.make({}) }) } : { method: '' }); };
+  return html`<select class=${cls('inp sel body-sel meth-sel', m && 'on')} value=${m} aria-label="Typ cviku" title=${METHODS[m] ? METHODS[m].label : 'Typ cviku'} onChange=${(ev) => set(ev.target.value)}>
+    <option value="">Typ…</option>${Object.entries(METHODS).map(([k, x]) => html`<option value=${k} title=${x.label}>${METHOD_SHORT[k] || x.label}</option>`)}</select>`;
+}

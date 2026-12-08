@@ -757,3 +757,6 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 @media (hover: none), (max-width: 760px) {
   body:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, textarea:focus, [contenteditable]:focus) :is(.fab-w, .bnav, .pa-nav) { display: none !important; }
 }
+/* typ cviku (ME / DE …) v řádku tréninku: vidět i na telefonu, zvýrazněný když je nastavený */
+.gex-h .meth-sel { display: inline-block !important; min-width: 64px; font-weight: 700; }
+.gex-h .meth-sel.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }

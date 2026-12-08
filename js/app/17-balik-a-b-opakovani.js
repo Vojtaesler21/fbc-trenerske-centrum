@@ -98,7 +98,7 @@ const EX_JOINTS = [
   [/hod|throw|medicinbal|rotač/i, ['spine', 'shoulder', 'thoracic']],
 ];
 function exerciseJoints(ex) {
-  const g = Object.values(S.d.gymex).find((x) => (x.name || '').toLowerCase() === (ex.name || '').toLowerCase());
+  const g = gymexByName().get((ex.name || '').toLowerCase());
   if (g && g.kind && ['cars', 'pails', 'liftoff', 'iso'].includes(g.kind)) return []; // terapeutické cviky nevarujeme
   const js = new Set(g && g.joint ? [g.joint] : []);
   for (const [re, j] of EX_JOINTS) if (re.test(ex.name || '')) j.forEach((x) => js.add(x));

@@ -13,7 +13,8 @@ const round = (v, d = 1) => (v == null ? null : Math.round(v * 10 ** d) / 10 ** 
 const fmtNum = (v, d = 1) => (v == null || !Number.isFinite(v) ? '—' : round(v, d).toLocaleString('cs-CZ'));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const byKey = (k, dir = 1) => (a, b) => ((a[k] ?? '') > (b[k] ?? '') ? dir : (a[k] ?? '') < (b[k] ?? '') ? -dir : 0);
-const czSort = (a, b) => String(a).localeCompare(String(b), 'cs');
+const CZ_COLL = new Intl.Collator('cs'); // jeden collator: localeCompare(…, 'cs') ho vytváří při každém porovnání (pomalé řazení)
+const czSort = (a, b) => CZ_COLL.compare(String(a), String(b));
 const initials = (name = '') => name.trim().split(/\s+/).map((p) => p[0] || '').join('').slice(0, 2).toUpperCase() || '?';
 const cls = (...a) => a.filter(Boolean).join(' ');
 const plural = (n, a, b, c) => `${n} ${n === 1 ? a : n >= 2 && n <= 4 ? b : c}`;

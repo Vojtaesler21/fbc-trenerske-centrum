@@ -912,7 +912,7 @@ const DB_EX = [
   const SEED_BODY = new Map(EXERCISE_SEED.filter((e) => e.body).map((e) => [e.name.trim().toLowerCase(), e.body]));
   const prev = exBody;
   exBody = function (e) {
-    if (e && !e.body && e.name && !Object.values(S.d.gymex || {}).some((x) => (x.name || '').toLowerCase() === e.name.toLowerCase())) {
+    if (e && !e.body && e.name && !gymexByName().has(e.name.toLowerCase())) {
       const b = SEED_BODY.get(e.name.trim().toLowerCase()); if (b) return b;
     }
     return prev(e);

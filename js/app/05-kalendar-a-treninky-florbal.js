@@ -466,7 +466,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
       <${Btn} small icon="layers" title="Varianta (gumy, řetězy, úchop, box, deficit, dotahy…)" onClick=${() => setVp(true)} />
       ${videoFor(e) && html`<a class="gex-vid" href=${videoFor(e)} target="_blank" rel="noopener" title="Video"><${Icon} n="play" size=${14} /></a>`}
       ${conflict.length > 0 && html`<span class="pill pill-bad" title=${'Nestačí: ' + conflict.map((k) => (EQUIP[k] || {}).l).join(', ')}>vybavení</span>`}
-      <${BodyTag} e=${e} onChange=${onChange} />
+      <${MethodTag} e=${e} onChange=${onChange} /><${BodyTag} e=${e} onChange=${onChange} />
       <button type="button" class="gex-sum" onClick=${() => setOpen(!open)} aria-expanded=${open}>${summary}${e.targetRpe ? ` · RPE ${e.targetRpe}` : ''}${e.targetRir != null && e.targetRir !== '' ? ` · RIR ${e.targetRir}` : ''}${trackOf(e).includes('ms') ? ` · m/s${e.targetVel ? ' ' + e.targetVel : ''}` : ''}${Object.values(e.mods || {}).filter((m) => m && m.mode).length ? html` <span class="pill pill-info">${Object.values(e.mods).filter((m) => m && m.mode).length} úprav</span>` : ''}<${Icon} n=${open ? 'up' : 'down'} size=${14} /></button>
     </div>
     ${open && html`<div class="gex-b">

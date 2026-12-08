@@ -462,3 +462,4 @@ function MePrGoal({ b, sets }) {
   return html`<p class="lf-goal lf-goal-me">🔥 <span><b>Max Effort — překonej rekord ${fmtNum(best.kg, 1)} kg</b> (≈1RM ${fmtNum(best.e1, 1)} kg). Cíl dnes: <b>${fmtNum(goal, 1)} kg</b>${todayBest ? ` · zatím ${fmtNum(todayBest, 1)} kg` : ''}.</span></p>`;
 }
 liftEvents = memo(liftEvents);
+ownLib = memo(ownLib);
