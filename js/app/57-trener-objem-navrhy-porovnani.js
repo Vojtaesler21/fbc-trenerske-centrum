@@ -89,8 +89,8 @@ function CompareCard() {
   const [cat, setCat] = useState('all'), [pos, setPos] = useState(''), [sort, setSort] = useState('lo');
   const cats = categories().filter((c) => myCats().includes(c.id));
   const avgW = (pid) => { const v = [...Array(28)].map((_, i) => wellScore(wellnessFor(pid, addDays(today(), -i)))).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  const rows = playersList().filter((p) => p.active !== false && (cat === 'all' ? cats.some((c) => c.id === p.cat) : p.cat === cat) && (!pos || p.position === pos)).map((p) => ({
-    p, lo: relStrength(p.id, 'lower').rel, up: relStrength(p.id, 'upper').rel, at: attendanceStats(p.id).pct, w: avgW(p.id), v: volWeeks(p.id, 4).reduce((a, x) => a + x.kg, 0) / 1000 }));
+  const rows = useMemo(() => playersList().filter((p) => p.active !== false && (cat === 'all' ? cats.some((c) => c.id === p.cat) : p.cat === cat) && (!pos || p.position === pos)).map((p) => ({
+    p, lo: relStrength(p.id, 'lower').rel, up: relStrength(p.id, 'upper').rel, at: attendanceStats(p.id).pct, w: avgW(p.id), v: volWeeks(p.id, 4).reduce((a, x) => a + x.kg, 0) / 1000 })), [cat, pos, S.d.players, S.d.results, S.d.sessions, S.d.wellness, S.d.tests]); // přepočet jen když se změní data
   rows.sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1));
   const th = (k, l) => html`<th><button type="button" class=${cls('liga-s', sort === k && 'on')} onClick=${() => setSort(k)}>${l}</button></th>`;
   const f = (v, d, suf = '') => (v == null ? '—' : fmtNum(v, d) + suf);

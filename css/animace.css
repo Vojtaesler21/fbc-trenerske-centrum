@@ -697,3 +697,14 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .ll li.cur span { font-weight: 700; color: var(--accent); }
 .onb { text-align: center; padding: 8px 4px; animation: fxPop .35s ease both; }
 .onb-i { font-size: 3.2rem; margin-bottom: 6px; }
+/* jemné animace nových karet */
+.bdg { animation: fxPop .4s ease both; }
+.bdg:nth-child(2) { animation-delay: .05s; } .bdg:nth-child(3) { animation-delay: .1s; } .bdg:nth-child(4) { animation-delay: .15s; } .bdg:nth-child(n+5) { animation-delay: .2s; }
+.lb li { animation: fxLbIn .35s ease both; }
+.lb li:nth-child(2) { animation-delay: .04s; } .lb li:nth-child(3) { animation-delay: .08s; } .lb li:nth-child(n+4) { animation-delay: .12s; }
+@keyframes fxLbIn { from { opacity: 0; transform: translateX(-8px); } }
+.hm-c { animation: fxLbIn .3s ease both; }
+.ll li.cur { animation: fxPop .35s ease both; }
+.adj-i, .cn-i { transition: background .2s; }
+.adj-i:hover, .link-row:hover { background: color-mix(in srgb, currentColor 4%, transparent); }
+@media (prefers-reduced-motion: reduce) { .bdg, .lb li, .hm-c, .ll li.cur { animation: none; } }

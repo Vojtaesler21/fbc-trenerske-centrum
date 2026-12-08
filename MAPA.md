@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (98 ř.)
+## `index.html` (100 ř.)
 
 _(bez globálních jmen)_
 
@@ -46,9 +46,9 @@ POHYB_TEMPLATE:5 GYM_SKELETON:13 skelEx:20 GYM_TEMPLATE:21 newSession:23 duplica
 06 · HRÁČI — soupiska, profil, kondiční karta, testy
 addPlayer:5 pxStatus:11 RosterView:12 PlayerView:50 PlayerOverview:97 useCard:133 ConditionCard:138 MovementScreen:151 MoveCell:173 testEntries:195 saveTestEntry:196 removeTestEntry:201 latestTest:202 bestTest:203 TestForm:208 PlayerDev:235
 
-## `js/app/07-monitoring-pripravenost-zatez-dochazka.js` (336 ř.)
+## `js/app/07-monitoring-pripravenost-zatez-dochazka.js` (337 ř.)
 07 · MONITORING (připravenost, zátěž, docházka, testy) + FYZIO
-DayStrip:6 ReadinessBoard:18 LoadTable:47 LoadForm:82 AttendanceTable:98 TeamTests:108 BulkTestForm:135 stageAvail:153 saveCase:154 PhysioCases:175 CaseCard:201 RTP_CRITERIA:211 INJ_CONTEXT:218 INJ_CONTACT:219 INJ_ONSET:220 INJ_REC:221 critList:222 critMet:223 stageProgress:229 caseDaysLost:233 CritRow:235 CaseForm:248 PlayerPhysio:325
+DayStrip:6 ReadinessBoard:18 LoadTable:47 LoadForm:82 AttendanceTable:98 TeamTests:108 BulkTestForm:135 stageAvail:153 saveCase:154 PhysioCases:175 CaseCard:201 RTP_CRITERIA:211 INJ_CONTEXT:218 INJ_CONTACT:219 INJ_ONSET:220 INJ_REC:221 critList:222 critMet:223 stageProgress:229 caseDaysLost:233 CritRow:235 CaseForm:248 PlayerPhysio:326
 
 ## `js/app/08-knihovna-zasobnik-cviceni-gym.js` (101 ř.)
 08 · KNIHOVNA — zásobník cvičení, gym cviky, materiály
@@ -138,9 +138,9 @@ exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:4
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 exBody:9 BodyChips:29 BodyTag:32 sx:38 ACCOM:39 METHODS:40 guessMethod:51 methodOf:60 MethodPicker:61 methodLabel:77
 
-## `js/app/30-hrac-vlastni-profil-a.js` (335 ř.)
+## `js/app/30-hrac-vlastni-profil-a.js` (338 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
-pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:170 PlayerProfile:190 PlayerApp:231 pxOf:288 overloadList:289 syncPxSelf:294
+pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:170 PlayerProfile:190 PlayerApp:234 pxOf:291 overloadList:292 syncPxSelf:297
 
 ## `js/app/31-evidence-cviku-vysvetlivky-gymy.js` (480 ř.)
 31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
@@ -158,9 +158,9 @@ computeBoard:9 syncBoard:33 BoardRows:39 TeamChallenge:44 perfSessions:58 deload
 34 · REGISTRACE — žádosti o přístup, schválení / zamítnutí v aplikaci
 ACCESS_ROLES:6 AccessRequests:8 PasswordCard:61 ApproveRow:83 PendingBanner:113 cardOptions:127 CardSelect:131 LinkCardBtn:140 unlinkPx:161 pxEntriesFor:166 AccountLinkCard:167
 
-## `js/app/35-vlastni-trenink-rekordy.js` (459 ř.)
+## `js/app/35-vlastni-trenink-rekordy.js` (464 ř.)
 35 · VLASTNÍ TRÉNINK, ZÁPIS SÉRIÍ, REKORDY A ŽEBŘÍČEK, MŮJ TRÉNINK (trenér)
-gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:354 ensureSelf:355 ensureSelfFor:357 CoachPick:359 CoachPlans:365 MyTrainingView:386 KioskRpe:399 adjKg:422 inSessionAdj:423 OFF_ICE:429 buzz:430 EX_FOCUS:431 maxRefOf:432 LF_ORDER:435 focusOf:436 MePrGoal:450
+gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:354 ensureSelf:355 ensureSelfFor:357 CoachPick:359 CoachPlans:365 MyTrainingView:386 KioskRpe:399 adjKg:427 inSessionAdj:428 OFF_ICE:434 buzz:435 EX_FOCUS:436 maxRefOf:437 LF_ORDER:440 focusOf:441 MePrGoal:455
 
 ## `js/app/36-oblibene-sdileni-spolecne.js` (126 ř.)
 36 · OBLÍBENÉ TRÉNINKY, SDÍLENÍ KAMARÁDŮM, SPOLEČNÝ TRÉNINK (2+ lidí)
@@ -210,7 +210,7 @@ DB_MUS:8 DB_EX:10
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
 PUSH_TYPES:7 pushSb:12 pushOk:13 pushIOS:14 pushStandalone:15 pushKeyBytes:16 pushB64:17 pushReg:19 pushSub:23 pushRpc:24 pushPublicKey:25 pushSave:33 pushDefaults:37 pushEnable:39 pushDisable:52 pushRefresh:59 pushGo:75 usePushGo:104 usePushState:114 PushCard:128
 
-## `js/app/48-prehled-zapasy-liga.js` (169 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (171 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
 LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 LigaStatCard:62 weekReport:71 WeekReport:81 shortName:89 PlayerStats:90 MatchBanner:110 Dashboard:126
 
@@ -266,9 +266,17 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (45 ř.)
+## `js/app/62-novinky-log-zmen.js` (55 ř.)
 
-CHANGELOG:3 newsList:21 newsUnseen:22 NewsPage:23 NewsNudge:36
+CHANGELOG:3 newsList:31 newsUnseen:32 NewsPage:33 NewsNudge:46
+
+## `js/app/63-stagnace-wellness-vaha-zraneni.js` (103 ř.)
+
+stagnation:4 StagnationCard:14 WellTrendCard:25 bwHist:38 bwDrop:39 WeightCard:46 WeightAlerts:55 TeamHeat:64 caseSpans:74 InjurySeason:80 LOAD_LADDER:95 LoadLadder:96
+
+## `js/app/64-uspesnost-treneru-pruvodce.js` (55 ř.)
+
+coachPlayers:2 CoachSuccess:7 _CoachCardsView:21 CoachCardsView:22 ONB:25 Onboarding:32 _PlayerApp:41 PlayerApp:42 AnonFeedback:45
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -307,10 +315,13 @@ push_wellness_reminder:5
 ## `supabase/12-pripominky-rekordy-kalendar.sql`
 push_well_has:8 push_wellness_reminder:15 rec_uids:74 docs_rec_push:80 docs_rec_push:119 ical_tokens:122 ical_token:125 ical_esc:144 ical:149
 
+## `supabase/13-zpetna-vazba-tydenni-shrnuti.sql`
+fb_anon:7 fb_anon_send:12 fb_anon_list:27 push_week_summary:39
+
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (677 ř.)
+## `css/animace.css` (711 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629
 
 ## `css/app.css` (1252 ř.)

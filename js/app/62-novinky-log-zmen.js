@@ -1,6 +1,16 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-08', t: 'Upozornění, když síla 2 týdny stojí – hráči i trenérovi.', kde: 'Hráč: Profil · Trenér: Přehled → Bez zlepšení 2 týdny', p: 1 },
+  { d: '2026-12-08', t: 'Vývoj každé wellness metriky (spánek, energie, svaly, stres, nálada) za 12 týdnů.', kde: 'Hráč: Profil · Trenér: Hráči → hráč', p: 1 },
+  { d: '2026-12-08', t: 'Hmotnost v čase a upozornění na úbytek ≥ 3 % za 3 týdny.', kde: 'Hráč: Profil · Trenér: Kondice → Připravenost', p: 1 },
+  { d: '2026-12-08', t: 'Heat mapa připravenosti týmu za 7 dní.', kde: 'Kondice → Připravenost' },
+  { d: '2026-12-08', t: 'Zranění za sezónu: kolik dní mimo, omezeně a od kdy plně.', kde: 'Kondice → Zranění · Hráči → hráč' },
+  { d: '2026-12-08', t: 'Zátěžová progrese po zranění (Iso ramping → … → Overspeed eccentric), fyzio potvrzuje kroky.', kde: 'Kondice → Zranění → otevřít případ' },
+  { d: '2026-12-08', t: 'Úspěšnost trenérů (docházka, wellness, zlepšení síly jejich hráčů) – jen pro vedení.', kde: 'Tým → Trenéři → dole' },
+  { d: '2026-12-08', t: 'Průvodce aplikací pro nové hráče.', kde: 'Ukáže se hráči jednou po přihlášení', p: 1 },
+  { d: '2026-12-08', t: 'Anonymní hodnocení tréninku (hvězdy + text) – trenér nevidí, kdo psal.', kde: 'Hráč: po tréninku u RPE · Trenér: Přehled', p: 1 },
+  { d: '2026-12-08', t: 'Každé pondělí v 7:00 shrnutí minulého týdne do telefonu (šéftrenér celý klub, fyzio zranění).', kde: 'Přijde samo · report na Přehledu' },
   { d: '2026-12-08', t: 'Přehled na telefonu je kompaktnější – zápas a tento týden jsou hned nahoře, týdenní report níž.', kde: 'Přehled' },
   { d: '2026-12-08', t: 'Návrhy úprav: hráči s nízkou připraveností, vysokým ACWR nebo zraněním – potvrdíš a dostanou −20 % zátěže.', kde: 'Přehled → Návrhy úprav' },
   { d: '2026-12-08', t: 'Kdo dnes ještě necvičil + tlačítko Připomenout (zpráva do hráčovy aplikace).', kde: 'Přehled → Dnes ještě necvičili' },
