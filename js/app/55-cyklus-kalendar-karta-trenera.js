@@ -129,8 +129,28 @@ function MyCardPage() {
   return html`<div class="page">
     <${PageHead} eyebrow="Karta trenéra" title="Moje karta" sub="Tvoje údaje pro ostatní trenéry, váha, maximálky, diagnostika a zdraví."
       actions=${html`<${Btn} icon="users" onClick=${() => go('karty')}>Všichni trenéři<//>`} />
+    <${CoachWellness} />
     <${CoachOwnCard} pid=${selfPidOf()} />
   </div>`;
+}
+
+/* wellness trenéra: dobrovolné, data jen v data/users/<já> (vidí jen on) */
+const coachWellOn = () => !!(S.mine.wellcfg && S.mine.wellcfg.on);
+function CoachWellness() {
+  const t = today(), on = coachWellOn(), cur = S.mine['well_' + t];
+  const [edit, setEdit] = useState(false);
+  const hist = Object.keys(S.mine).filter((k) => k.startsWith('well_')).sort().slice(-7);
+  return html`<${Card} title="Moje wellness" eyebrow="Dobrovolné · vidíš jen ty">
+    <label class="chk"><input type="checkbox" checked=${on} onChange=${() => putMine('wellcfg', { on: !on })} /> Chci vyplňovat denní wellness</label>
+    ${on && (cur && !edit ? html`<p class="muted small">Dnes vyplněno · ${WELLNESS_Q.map((q) => q.label + ' ' + cur[q.id]).join(' · ')} <button type="button" class="link" onClick=${() => setEdit(true)}>Upravit</button></p>`
+      : html`<${KioskWellness} pid=${null} init=${cur} onSubmit=${(e) => putMine('well_' + t, { ...e, date: t })} onSaved=${() => setEdit(false)} />`)}
+    ${on && hist.length > 1 && html`<p class="muted small">Posledních ${hist.length} dní: ${hist.map((k) => { const w = S.mine[k]; const avg = WELLNESS_Q.reduce((a, q) => a + (w[q.id] || 0), 0) / WELLNESS_Q.length; return fmtShort(k.slice(5)) + ' ' + fmtNum(avg, 1); }).join(' · ')}</p>`}
+  <//>`;
+}
+/* připomínka na Přehledu, jen když si ji trenér zapnul */
+function CoachWellNudge() {
+  if (!coachWellOn() || S.mine['well_' + today()]) return null;
+  return html`<button type="button" class="alert alert-info alert-btn" onClick=${() => go('moje-karta')}><${Icon} n="heart" /><div><b>Tvoje ranní wellness</b> · ještě nevyplněno</div></button>`;
 }
 
 if (typeof notify === 'function') notify();

@@ -115,6 +115,7 @@ function Dashboard() {
     ${pending > 0 && html`<button type="button" class="alert alert-warn alert-btn" onClick=${() => { pref.set('settab', 'players'); go('nastaveni'); }}><${Icon} n="users" /><div><b>${pending} ${pending === 1 ? 'žádost o přístup čeká' : 'žádosti o přístup čekají'} na schválení.</b> Otevřít přístupy.</div></button>`}
     <${PendingBanner} />
     <${CoachCardNudge} />
+    <${CoachWellNudge} />
 
     <${MatchBanner} t=${t} ws=${ws} />
     <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden · Po–Ne`} pad=${false}>

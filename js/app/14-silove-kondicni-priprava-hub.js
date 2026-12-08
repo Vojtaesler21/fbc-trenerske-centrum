@@ -111,6 +111,75 @@ function ProgramsView() {
     ${!list.length && html`<${Empty} icon="layers" title="Zatím žádný program">Vytvořte první mezocyklus pro dorost.<//>`}
   </div>`;
 }
+/* ---------- dlouhodobý blok ME / DE: tým 1× týdně (střídání po týdnech), individuál 2–4× týdně ---------- */
+const MD_SEQ = { 'ME · DE': ['me', 'de'], 'ME · ME · DE · DE': ['me', 'me', 'de', 'de'], 'ME · DE · ME · ME · DE · DE': ['me', 'de', 'me', 'me', 'de', 'de'] };
+const MD_WEEKS = [4, 8, 12, 16, 20];
+// [série, opakování, % 1RM] po týdnech; 4. týden = zase 1. (vlna po 3)
+const DE_WAVE = { sq: [[12, 2, 40], [10, 2, 45], [8, 2, 50]], dl: [[8, 2, 45], [6, 2, 50], [4, 2, 55]], up: [[9, 3, 40], [9, 3, 45], [9, 3, 50]], team: [[6, 3, 40], [6, 3, 45], [6, 3, 50]] };
+const MD_IND = { 2: ['ME spodní + horní', 'DE spodní + horní'], 3: ['ME spodní + horní', 'DE spodní', 'DE horní'], 4: ['ME spodní', 'ME horní', 'DE spodní', 'DE horní'] };
+const mdSeq = (md, W) => Array.from({ length: W }, (_, i) => (md.seq || [])[i] || ['me', 'de'][i % 2]);
+const mdRot = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+const mdEx = (name, method, body, sets, accom) => ({ id: uid(), name, notes: '', videoUrl: '', tempo: '', restSeconds: null, targetRpe: null, body, method, track: METHOD_TRACK[method] || ['kg', 'reps'], ...(accom ? { accom } : {}), sets });
+const deSets = ([n, r, pct]) => sx(Array.from({ length: n }, () => ({ reps: String(r), pct: String(pct) })));
+const meEx = (rot, k, body) => { const r = mdRot(rot); return mdEx(r.length ? r[k % r.length] : body === 'upper' ? 'Bench Press' : 'Box Squat', 'me', body, METHODS.me.make()); };
+function mdSessions(p) {
+  const md = p.md, W = p.weeks || 4, ex = md.ex || {}, acc = md.acc || {}, out = [];
+  const day = (w, wd, name, list) => { const blocks = GYM_TEMPLATE(); blocks[2].exercises = list; out.push({ w, date: addDays(p.start || weekStart(today()), w * 7 + ((num(wd) ?? 1) + 6) % 7), start: md.start || '', name, blocks }); };
+  if (md.mode === 'team') {
+    let me = 0, de = 0; // % podle pořadí DE týdnů (40 / 45 / 50), dřep a deadlift se střídají; bez horní poloviny
+    mdSeq(md, W).forEach((m, w) => {
+      if (m === 'me') { day(w, md.wd, 'ME', [meEx(ex.meLow, me++, 'lower')]); return; }
+      const sq = de % 2 === 0;
+      day(w, md.wd, 'DE', [mdEx(sq ? ex.sq || 'Box Squat' : ex.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.team[de % 3]), sq ? acc.sq : acc.dl)]); de++;
+    });
+  } else {
+    const f = md.freq || 2, wds = md.days || [1, 4, 2, 5];
+    for (let w = 0; w < W; w++) {
+      const k = w % 3, meL = meEx(ex.meLow, w, 'lower'), meU = meEx(ex.meUp, w, 'upper');
+      const deL = [mdEx(ex.sq || 'Box Squat', 'de', 'lower', deSets(DE_WAVE.sq[k]), acc.sq), mdEx(ex.dl || 'Deadlift', 'de', 'lower', deSets(DE_WAVE.dl[k]), acc.dl)];
+      const deU = [mdEx(ex.up || 'Bench Press', 'de', 'upper', deSets(DE_WAVE.up[k]), acc.up)];
+      const lists = f === 4 ? [[meL], [meU], deL, deU] : f === 3 ? [[meL, meU], deL, deU] : [[meL, meU], [...deL, ...deU]];
+      lists.forEach((l, i) => day(w, wds[i], MD_IND[f][i], l));
+    }
+  }
+  return out;
+}
+const mdExTxt = (e) => `${e.name} ${e.method === 'me' ? 'ME' : `${e.sets.length}×${e.sets[0].reps} @${e.sets[0].pct} %`}${e.accom ? ' · ' + ACCOM[e.accom] : ''}`;
+function MdBlockCard({ p, P }) {
+  const md = p.md, W = p.weeks || 4;
+  const start = (mode) => { if (!MD_WEEKS.includes(W)) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'].concat(...Array(9).fill(MD_SEQ['ME · DE'])), wd: 2, start: '16:00', freq: 2, days: [1, 4, 2, 5], ex: {}, acc: {} }); };
+  if (!md) return html`<${Card} title="Dlouhodobý blok ME / DE" eyebrow="4 týdny, prodloužitelné po 4">
+    <p class="muted small">Vybereš cviky, série a % se dopočítají samy podle metody. Tým = celá kategorie 1× týdně, individuál = vybraní hráči 2–4× týdně.</p>
+    <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="user" onClick=${() => start('ind')}>Individuálně · 2–4× týdně<//></div><//>`;
+  const set = (f) => P('md')({ ...md, ...f });
+  const seq = mdSeq(md, W), sess = mdSessions(p);
+  const names = [...new Set([...KEY_LIFTS, ...Object.values(S.d.gymex || {}).map((x) => x.name).filter(Boolean)])];
+  const exIn = (k, label, ph) => html`<${Field} label=${label}><input class="inp" list="md-ex" value=${(md.ex || {})[k] || ''} placeholder=${ph} onChange=${(e) => set({ ex: { ...md.ex, [k]: e.target.value.trim() } })} /><//>`;
+  const accIn = (k) => html`<${Seg} small value=${(md.acc || {})[k] || ''} onChange=${(v) => set({ acc: { ...md.acc, [k]: v } })} options=${Object.entries(ACCOM)} />`;
+  const wdSel = (v, on) => html`<${Sel} value=${String(num(v) ?? 1)} onChange=${(x) => on(Number(x))} options=${[1, 2, 3, 4, 5, 6, 0].map((n) => [String(n), DAYS_LONG[(n + 6) % 7]])} />`;
+  return html`<${Card} title="Dlouhodobý blok ME / DE" eyebrow=${md.mode === 'team' ? 'Tým · 1× týdně' : `Individuálně · ${md.freq || 2}× týdně`}>
+    <datalist id="md-ex">${names.map((n) => html`<option value=${n} />`)}</datalist>
+    <div class="row gap-s wrap"><${Seg} small value=${md.mode} onChange=${(v) => set({ mode: v })} options=${[['team', 'Tým'], ['ind', 'Individuálně']]} />
+      <${Seg} small value=${String(W)} onChange=${(v) => P('weeks')(Number(v))} options=${MD_WEEKS.map((n) => [String(n), n + ' týdnů'])} /></div>
+    ${md.mode === 'team' ? html`
+      <div class="chips">${seq.map((m, i) => html`<button type="button" class=${cls('chip', m === 'me' ? 'on' : '')} title="Klik = přepnout ME / DE" onClick=${() => { const s = mdSeq(md, 20); s[i] = m === 'me' ? 'de' : 'me'; set({ seq: s }); }}>T${i + 1} ${m.toUpperCase()}</button>`)}</div>
+      <div class="row gap-s wrap"><span class="muted small">Předvolby:</span>${Object.entries(MD_SEQ).map(([k, s]) => html`<button type="button" class="chip" onClick=${() => set({ seq: Array.from({ length: 20 }, (_, i) => s[i % s.length]) })}>${k}</button>`)}</div>
+      <div class="form-grid"><${Field} label="Den v týdnu">${wdSel(md.wd, (v) => set({ wd: v }))}<//><${Field} label="Začátek"><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /><//></div>`
+    : html`<div class="row gap-s wrap"><span class="muted small">Kolikrát týdně:</span><${Seg} small value=${String(md.freq || 2)} onChange=${(v) => set({ freq: Number(v) })} options=${[['2', '2×'], ['3', '3×'], ['4', '4×']]} /></div>
+      <div class="form-grid">${MD_IND[md.freq || 2].map((n, i) => html`<${Field} label=${n}>${wdSel((md.days || [])[i], (v) => { const d = [...(md.days || [1, 4, 2, 5])]; d[i] = v; set({ days: d }); })}<//>`)}
+        <${Field} label="Začátek"><${TimeSel} value=${md.start || ''} onChange=${(e) => set({ start: e.target.value })} /><//></div>`}
+    <div class="form-grid">
+      ${exIn('meLow', 'ME spodní · rotace po týdnech', 'Box Squat, Trap Bar Deadlift, Front Squat')}
+      ${md.mode === 'ind' && exIn('meUp', 'ME horní · rotace po týdnech', 'Bench Press, Floor Press')}
+      <div>${exIn('sq', 'DE dřep', 'Box Squat')}${accIn('sq')}</div>
+      <div>${exIn('dl', 'DE deadlift', 'Deadlift')}${accIn('dl')}</div>
+      ${md.mode === 'ind' && html`<div>${exIn('up', 'DE horní', 'Bench Press')}${accIn('up')}</div>`}
+    </div>
+    <p class="muted small">${md.mode === 'team' ? 'DE vždy 6×3, střídá dřep / deadlift, % podle pořadí DE týdnů 40 → 45 → 50. ME týden = další cvik z rotace.' : 'DE dřep 12×2 @40 → 10×2 @45 → 8×2 @50, deadlift 8×2 @45 → 6×2 @50 → 4×2 @55, horní 9×3 @40 → 45 → 50; 4. týden znovu od začátku.'} Gumy / řetězy = +25 % odporu nahoře.</p>
+    <div class="md-prev">${Array.from({ length: W }, (_, w) => html`<div class="small"><b>T${w + 1}</b> ${sess.filter((s) => s.w === w).map((s) => `${DAYS[((num(new Date(s.date).getDay()) ?? 1) + 6) % 7]} ${s.name}: ${s.blocks[2].exercises.map(mdExTxt).join(', ')}`).join(' · ')}</div>`)}</div>
+    <div class="row end"><${ConfirmBtn} small confirm="Vypnout blok ME / DE?" onConfirm=${() => P('md')(null)}>Vypnout blok<//></div>
+  <//>`;
+}
 function ProgramEditor({ id, onBack }) {
   const p = S.d.programs[id];
   const [day, setDay] = useState(p.days && p.days[0] ? p.days[0].id : null);
@@ -124,6 +193,7 @@ function ProgramEditor({ id, onBack }) {
   const players = (p.playerIds || []).length ? p.playerIds.map((pid) => ({ ...(S.d.players[pid] || {}), id: pid })) : playersList(p.cat);
   const deployed = sessionsList().filter((s) => s.programId === id);
   const plan = () => {
+    if (p.md) return mdSessions(p).map((s) => ({ w: s.w, dd: s, date: s.date }));
     const out = [];
     for (let w = 0; w < (p.weeks || 1); w++) for (const dd of days) {
       const date = addDays(p.start || weekStart(today()), w * 7 + ((num(dd.weekday) ?? 1) - 1 + 7) % 7);
@@ -134,7 +204,7 @@ function ProgramEditor({ id, onBack }) {
   const deploy = () => {
     let n = 0;
     for (const { w, dd, date } of plan()) {
-      const delta = num(prog[w] && prog[w].pct) || 0;
+      const delta = p.md ? 0 : num(prog[w] && prog[w].pct) || 0;
       const blocks = clone(dd.blocks || []).map((b) => ({ ...b, id: uid(), exercises: (b.exercises || []).map((e) => ({ ...e, id: uid(), sets: (e.sets || []).map((x) => ({ ...x, id: uid(), pct: num(x.pct) ? String(round(num(x.pct) + delta, 1)) : x.pct })) })) }));
       quiet(() => put('sessions', uid(), { type: 'gym', cat: p.cat, date, start: dd.start || '', duration: 60, title: `${p.title || 'Program'} · T${w + 1} · ${dd.name}`, focus: [p.goal, prog[w] && prog[w].note].filter(Boolean).join(' · '), status: 'planned', published: true, playerIds: p.playerIds || [], blocks, gymId: p.gymId || null, location: p.gymId && S.d.gyms[p.gymId] ? S.d.gyms[p.gymId].name : '', programId: id, programWeek: w + 1, createdBy: S.me.id, createdAt: Date.now() }));
       n++;
@@ -151,20 +221,21 @@ function ProgramEditor({ id, onBack }) {
       <${TF} cls="sess-title" value=${p.title} placeholder="Název programu (např. Síla · prosinec)" onCommit=${P('title')} />
       <div class="form-grid">
         <${Field} label="Kategorie"><${CatSelect} value=${p.cat} onChange=${P('cat')} /><//>
-        <${Field} label="Počet týdnů"><${TF} value=${p.weeks} inputMode="numeric" onCommit=${(v) => P('weeks')(clamp(num(v) || 1, 1, 16))} /><//>
+        ${!p.md && html`<${Field} label="Počet týdnů"><${TF} value=${p.weeks} inputMode="numeric" onCommit=${(v) => P('weeks')(clamp(num(v) || 1, 1, 20))} /><//>`}
         <${Field} label="Začátek (pondělí)"><input type="date" class="inp" value=${p.start} onChange=${(e) => P('start')(weekStart(e.target.value))} /><//>
         <${Field} label="Gym"><${GymSelect} value=${p.gymId} onChange=${(v) => P('gymId')(v || null)} /><//>
       </div>
       <${Field} label="Cíl programu" wide><${TF} value=${p.goal} placeholder="Např. Rozvoj absolutní síly spodní poloviny, technika kyčelního vzoru" onCommit=${P('goal')} /><//>
       <${Field} label="Pro koho" wide><${PlayerPicker} cat=${p.cat} value=${p.playerIds || []} onChange=${P('playerIds')} /><//>
     <//>
-    <${Card} title="Týdenní progrese" eyebrow="Změna % 1RM oproti šabloně">
+    <${MdBlockCard} p=${p} P=${P} />
+    ${!p.md && html`<${Card} title="Týdenní progrese" eyebrow="Změna % 1RM oproti šabloně">
       <div class="progrow">${prog.map((x, i) => html`<div class="progcell"><span class="kl">Týden ${i + 1}</span>
         <input class="inp" inputMode="decimal" value=${x.pct} aria-label=${`Týden ${i + 1} změna %`} onChange=${(e) => { const n = clone(prog); n[i] = { ...n[i], pct: num(e.target.value) || 0 }; P('progression')(n); }} />
         <input class="inp" value=${x.note || ''} placeholder="Poznámka" aria-label=${`Týden ${i + 1} poznámka`} onChange=${(e) => { const n = clone(prog); n[i] = { ...n[i], note: e.target.value }; P('progression')(n); }} /></div>`)}</div>
       <p class="muted small">Např. 0 / +2,5 / +5 / −10 (odlehčení). U sérií s % 1RM se hodnota přičte; série s pevnými kg zůstávají.</p>
-    <//>
-    <div class="chips">${days.map((x) => html`<button type="button" class=${cls('chip chip-lg', d && d.id === x.id && 'on')} onClick=${() => setDay(x.id)}>${DAYS[((num(x.weekday) ?? 1) + 6) % 7]} · ${x.name || 'Den'}</button>`)}
+    <//>`}
+    ${!p.md && html`<div class="chips">${days.map((x) => html`<button type="button" class=${cls('chip chip-lg', d && d.id === x.id && 'on')} onClick=${() => setDay(x.id)}>${DAYS[((num(x.weekday) ?? 1) + 6) % 7]} · ${x.name || 'Den'}</button>`)}
       <button type="button" class="chip chip-lg" onClick=${() => { const nd = { id: uid(), name: 'Nový den', weekday: 5, start: '16:00', blocks: GYM_TEMPLATE() }; setDays([...days, nd]); setDay(nd.id); }}>+ Den</button></div>
     ${d && html`<${Card}>
       <div class="form-grid">
@@ -174,13 +245,13 @@ function ProgramEditor({ id, onBack }) {
       </div>
       <${BlocksEditor} blocks=${d.blocks || []} gym=${p.gymId && S.d.gyms[p.gymId]} players=${preview} onChange=${(b) => updDay(d.id, { blocks: b })} />
       <div class="row end"><${ConfirmBtn} small confirm="Smazat den?" onConfirm=${() => { setDays(days.filter((x) => x.id !== d.id)); setDay(null); }}>Smazat den<//></div>
-    <//>`}
+    <//>`}`}
     <div class="deploy">
       <div><b>Nasazení do kalendáře</b><div class="muted small">${plan().length} jednotek · ${fmtDate(p.start)} – ${fmtDate(addDays(p.start, (p.weeks || 1) * 7 - 1))} · zveřejní se hráčům</div>
         ${deployed.length > 0 && html`<div class="small">Už nasazeno: ${deployed.length} jednotek</div>`}</div>
       <div class="row gap-s wrap">
         ${deployed.length > 0 && html`<${ConfirmBtn} confirm="Odebrat budoucí jednotky?" icon="x" onConfirm=${undeploy}>Odebrat z kalendáře<//>`}
-        ${confirm ? html`<${Btn} kind="primary" icon="check" onClick=${deploy}>Potvrdit nasazení ${plan().length} jednotek<//>` : html`<${Btn} kind="primary" icon="cal" disabled=${!days.length} onClick=${() => setConfirm(true)}>Nasadit do kalendáře<//>`}
+        ${confirm ? html`<${Btn} kind="primary" icon="check" onClick=${deploy}>Potvrdit nasazení ${plan().length} jednotek<//>` : html`<${Btn} kind="primary" icon="cal" disabled=${!days.length && !p.md} onClick=${() => setConfirm(true)}>Nasadit do kalendáře<//>`}
       </div>
     </div>
     <${DeployedList} id=${id} />

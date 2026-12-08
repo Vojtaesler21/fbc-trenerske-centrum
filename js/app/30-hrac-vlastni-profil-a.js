@@ -243,7 +243,8 @@ function PlayerApp() {
   const unread = playerUnread();
   const cat = c.cat || (S.d.players[pid] || {}).cat;
   const back = (fn) => html`<button type="button" class="link" onClick=${fn}><${Icon} n="chevL" /> Zpět</button>`;
-  const body = self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
+  const body = pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => setWell(false)} /></div>`
+    : self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
     : fs ? html`<div class="stack">${back(() => setFlow(null))}<h2 class="pa-h">${sessionTitle(fs)}</h2>
         ${flow.step === 'gym' && hasStrength(fs) ? html`<${KioskGym} pid=${pid} s=${fs} sid=${flow.sid} onFinish=${() => setFlow({ ...flow, step: 'rpe' })} />`
           : html`${hasStrength(fs) && html`<${SessionSummary} pid=${pid} s=${fs} sid=${flow.sid} />`}<${KioskRpe} pid=${pid} s=${fs} sid=${flow.sid} onSaved=${() => { patch('sessions', flow.sid, { attendance: { [pid]: 'present' } }); setFlow(null); }} />`}</div>`

@@ -230,8 +230,8 @@ function equipFor(e) {
   let base = Array.isArray(e.equip) ? e.equip : null;
   if (!base) { const g = libEx(e.name); base = g && Array.isArray(g.equip) ? g.equip : guessEquip(e.name); }
   const out = new Set(base.filter((k) => EQUIP[k]));
-  if (e.accom === 'band' || /s gumami/i.test(e.name || '')) out.add('bands');
-  if (e.accom === 'chain' || /s řetězy/i.test(e.name || '')) out.add('chains');
+  if (e.accom === 'band' || e.accom === 'both' || /s gumami/i.test(e.name || '')) out.add('bands');
+  if (e.accom === 'chain' || e.accom === 'both' || /s řetězy/i.test(e.name || '')) out.add('chains');
   return [...out];
 }
 function EquipChips({ value, auto, onChange }) {

@@ -58,7 +58,7 @@ LibraryView:5 GymLibrary:15 MAT_FOLDERS:63 Materials:64
 09 · ROZVOJ (období), HRACÍ DEN (sestavy), ŠATNA, KARTY TRENÉRŮ
 EVAL_SCALE:5 PeriodsView:8 PeriodEditor:24 LINE_SLOTS:56 LineupsView:57 LineupEditor:68 COACH_SPEC:114 COACH_FIELDS:115 coachCard:119 filledVal:120 coachCardFill:121 saveMyCard:122 CoachInfoForm:130 CoachCardView:152 CoachCardNudge:164 CoachCardsView:172 PrivateCoachNotes:187 CoachList:210
 
-## `js/app/10-zapis-hrace-hracska-aplikace.js` (34 ř.)
+## `js/app/10-zapis-hrace-hracska-aplikace.js` (35 ř.)
 10 · ZÁPIS HRÁČE (hráčská aplikace) — wellness, gym, RPE
 KioskWellness:5
 
@@ -74,9 +74,9 @@ SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 Staf
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
 go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:50 SyncBadge:52 Onboarding:62 App:91
 
-## `js/app/14-silove-kondicni-priprava-hub.js` (190 ř.)
+## `js/app/14-silove-kondicni-priprava-hub.js` (261 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
-SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 ProgramEditor:114
+SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 MD_IND:119 mdSeq:120 mdRot:121 mdEx:122 deSets:123 meEx:124 mdSessions:125 mdExTxt:147 MdBlockCard:148 ProgramEditor:183
 
 ## `js/app/15-taktika-playbook-zasobnik-cviceni.js` (155 ř.)
 15 · TAKTIKA (playbook) + ZÁSOBNÍK CVIČENÍ ve stylu XPS
@@ -138,9 +138,9 @@ exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:4
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 exBody:9 BodyChips:29 BodyTag:32 sx:38 ACCOM:39 METHODS:40 guessMethod:51 methodOf:60 MethodPicker:61 methodLabel:77
 
-## `js/app/30-hrac-vlastni-profil-a.js` (328 ř.)
+## `js/app/30-hrac-vlastni-profil-a.js` (329 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
-pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:170 PlayerProfile:188 PlayerApp:225 pxOf:281 overloadList:282 syncPxSelf:287
+pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:170 PlayerProfile:188 PlayerApp:225 pxOf:282 overloadList:283 syncPxSelf:288
 
 ## `js/app/31-evidence-cviku-vysvetlivky-gymy.js` (480 ř.)
 31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
@@ -210,7 +210,7 @@ DB_MUS:8 DB_EX:10
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
 PUSH_TYPES:7 pushSb:12 pushOk:13 pushIOS:14 pushStandalone:15 pushKeyBytes:16 pushB64:17 pushReg:19 pushSub:23 pushRpc:24 pushPublicKey:25 pushSave:33 pushDefaults:37 pushEnable:39 pushDisable:52 pushRefresh:59 pushGo:75 usePushGo:101 usePushState:111 PushCard:125
 
-## `js/app/48-prehled-zapasy-liga.js` (134 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (135 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
 LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 shortName:62 PlayerStats:63 MatchBanner:83 Dashboard:99
 
@@ -238,9 +238,9 @@ pxIllWrite:15 OwnIllnessCard:22 syncPxIllness:44
 54 · AKTUÁLNÍ MAXIMÁLKA A RYCHLOST, ME / DE, DOPORUČENÍ PODLE BODU B,
 SB_WIN:15 SB_SPEED_WEEKS:16 BULG_GAP:17 BULG_DAY:18 sbBody:20 sbEx:21 SB_SKIP:25 SB_ISO:26 SB_COMP:27 isCompoundLift:28 meEvents:34 curMax:68 relStrength:80 deEvents:87 curSpeed:102 bodbSpeed:117 sbBlockers:127 lastMaxHit:135 ExSbExtras:142 surnameOf:177 hm:180 toH:181 sessionsFor:182 bulgProtocol:186 bulgTimes:196 bulgSets:205 BULG_DONE_KEY:206 useBulgDone:207 SbPlanCard:214 _PlayerBodB:227 PlayerBodB:228 PlayerTests:233 PDF_DAYS:264 pdfStats:265 PdfCondition:280
 
-## `js/app/55-cyklus-kalendar-karta-trenera.js` (142 ř.)
+## `js/app/55-cyklus-kalendar-karta-trenera.js` (162 ř.)
 55 · 28DENNÍ CYKLUS MAXKA A RYCHLOSTI, KALENDÁŘ HRÁČE (+ bulharská metoda),
-CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 sbPlan:30 MaxCycleHint:46 BulgWeek:56 PlayerCalendar:66 BodyEntry:79 OwnSessions:104 CoachOwnCard:111 MyCardPage:128
+CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 sbPlan:30 MaxCycleHint:46 BulgWeek:56 PlayerCalendar:66 BodyEntry:79 OwnSessions:104 CoachOwnCard:111 MyCardPage:128 coachWellOn:138 CoachWellness:139 CoachWellNudge:151
 
 ## `js/app/56-individualni-trenink.js` (51 ř.)
 56 · INDIVIDUÁLNÍ TRÉNINKY V KALENDÁŘI
