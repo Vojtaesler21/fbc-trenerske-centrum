@@ -180,6 +180,8 @@ function SessionView({ id }) {
       ['people', 'Hráči a docházka', attCount ? `${attCount}/${players.length}` : null],
       ['rpe', 'Zátěž (RPE)', rpeCount ? `${rpeCount}/${players.length}` : null],
       isGym && ['results', 'Výsledky z gymu'],
+      s.type === 'zapas' && ['match', 'Hodnocení'],
+      s.type === 'zapas' && ['wu', 'Rozcvička'],
       ['notes', 'Poznámky', (s.feedback || []).length || null],
     ]} />
 
@@ -188,6 +190,8 @@ function SessionView({ id }) {
     ${tab === 'rpe' && html`<${RpePanel} s=${s} id=${id} />`}
     ${tab === 'results' && html`<${GymResults} s=${s} id=${id} />`}
     ${tab === 'notes' && html`<${FeedbackPanel} s=${s} id=${id} />`}
+    ${tab === 'match' && html`<${MatchPanel} s=${s} id=${id} />`}
+    ${tab === 'wu' && html`<${WarmupPanel} s=${s} id=${id} />`}
 
     <footer class="sess-foot">
       <div class="row gap-s wrap"><input type="date" class="inp" value=${dupDate} aria-label="Datum kopie" onChange=${(e) => setDupDate(e.target.value)} /><${Btn} icon="copy" onClick=${() => duplicateSession(id, dupDate)}>Zkopírovat na datum<//><${RepeatBox} id=${id} /></div>

@@ -401,16 +401,20 @@ function KioskRpe({ pid, s, sid, onSaved }) {
   const [v, setV] = useState(cur.rpe ?? null);
   /* minuty na hřišti měříme jen u zápasu; u tréninku se bere délka tréninku */
   const isMatch = s.type === 'zapas';
-  const [min, setMin] = useState(cur.min ?? s.duration ?? 60);
+  const [mf, setMf] = useState({ feel: cur.feel || null, good: cur.good || '', better: cur.better || '' });
   const save = () => {
     const m = null; /* minuty nikdo neměří → AU = délka tréninku / zápasu × RPE */
-    patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: m, at: Date.now(), self: true } } });
+    patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: m, at: Date.now(), self: true, ...(isMatch ? mf : {}) } } });
     const rid = `${sid}_${pid}`; if (S.d.results[rid]) patch('results', rid, { rpe: v, min: m });
     toast('Uloženo. Dobrá práce!'); onSaved();
   };
   return html`<div class="k-form">
     <h3 class="k-q">${isMatch ? 'Jak náročný byl zápas?' : 'Jak náročný byl celý trénink?'}</h3>
     <div class="k-rpe">${RPE_SCALE.map(([n, l]) => html`<button type="button" class=${cls('k-rpe-b', 'rpe-' + n, v === n && 'on')} onClick=${() => setV(n)}><b>${n}</b><span>${l}</span></button>`)}</div>
+    ${isMatch && html`<h3 class="k-q">Jak se ti hrálo?</h3>
+    <div class="chips">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" aria-pressed=${mf.feel === n} class=${cls('chip', mf.feel === n && 'on')} onClick=${() => setMf({ ...mf, feel: n })}>${FEEL[n]}</button>`)}</div>
+    <textarea class="inp" rows="2" placeholder="Co se ti povedlo?" value=${mf.good} onInput=${(e) => setMf({ ...mf, good: e.target.value.slice(0, 500) })}></textarea>
+    <textarea class="inp" rows="2" placeholder="Co chceš zlepšit?" value=${mf.better} onInput=${(e) => setMf({ ...mf, better: e.target.value.slice(0, 500) })}></textarea>`}
     <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
   </div>`;
 }

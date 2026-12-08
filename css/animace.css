@@ -658,3 +658,7 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .cn-i { padding: 8px 0; border-top: 1px solid var(--line, #333); white-space: pre-wrap; }
 .adj-l { display: grid; gap: 6px; }
 .adj-i { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line, #333); }
+.mt-score { align-items: center; max-width: 200px; } .mt-score .inp { text-align: center; font-size: 1.4rem; font-weight: 800; }
+.mt-p { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line, #333); }
+.chip.mt-g.on { background: color-mix(in srgb, var(--ok, #2a9d5b) 35%, transparent); }
+.chip.mt-b.on { background: color-mix(in srgb, var(--bad, #d33) 35%, transparent); }
