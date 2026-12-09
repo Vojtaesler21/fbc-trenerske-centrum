@@ -86,7 +86,7 @@ function PairInviteSheet({ code, title, onClose }) {
   const send = async (x) => { try { await pairInvite(code, x.id, title); setSent({ ...sent, [x.id]: true }); toast('Pozvánka odeslána: ' + x.name, 'ok'); } catch { toast('Pozvánku se nepodařilo odeslat', 'bad'); } };
   return html`<${Modal} sheet title="Pozvat do tréninku ve dvou" onClose=${onClose}>
     <div class="stack">
-      <p class="muted small">Kamarád dostane pozvánku v aplikaci (Můj trénink). Budete mít stejné cviky, každý si zapisuje své váhy. Když kdokoli přidá cvik, druhý ho hned uvidí.</p>
+      <p class="muted small">Kamarád dostane pozvánku. Stejné cviky, každý své váhy, nové cviky uvidíte oba.</p>
       <div class="inp-ic"><${Icon} n="search" size=${16} /><input class="inp" value=${q} placeholder="Hledat jméno" onInput=${(e) => setQ(e.target.value)} /></div>
       <div class="pair-list">
         ${list == null ? html`<p class="muted small">Načítám…</p>` : hits.map((x) => html`<div class="pair-p" key=${x.id}><span class="av" style="--s:34px">${initials(x.name)}</span><div class="grow"><b>${x.name}</b><span class="muted small">${[x.role, x.cat && catById(x.cat) ? catById(x.cat).short : ''].filter(Boolean).join(' · ')}</span></div>

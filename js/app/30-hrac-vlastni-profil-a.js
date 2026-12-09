@@ -43,7 +43,7 @@ function PlayerChat() {
   useEffect(() => resolveProfiles([...new Set(msgs.filter((m) => m.by).map((m) => m.by))]), [msgs.length]);
   return html`<div class="stack">
     <h2 class="pa-h">Chat s trenéry</h2>
-    <p class="muted small">Zprávy vidí trenéři tvého klubu. Napiš, když tě něco bolí, nestihneš trénink nebo se chceš na něco zeptat.</p>
+    <p class="muted small">Píšeš trenérům: bolest, omluvenka nebo dotaz.</p>
     <${ChatThread} msgs=${msgs} mineFrom="p" who=${(m) => (m.name || staffName(m.by)) + ' · trenér'} empty="Napiš trenérům první zprávu." onSend=${(t) => pxInWrite({ m: { [uid()]: { t, at: Date.now() } } })} />
   </div>`;
 }
@@ -62,7 +62,7 @@ function PlayerChats() {
   const [sel, setSel] = useState(pref.get('pc-open', ''));
   const cur = list.find((r) => r.id === sel) || null;
   const pick = (id) => { setSel(id); pref.set('pc-open', id); };
-  if (!list.length) return html`<${Empty} icon="chat" title="Zatím žádný hráč s vlastním účtem">Jakmile schválíte hráčský profil (Tým a nastavení → Přístupy a hráči), můžete si s ním tady psát.<//>`;
+  if (!list.length) return html`<${Empty} icon="chat" title="Zatím žádný hráč s vlastním účtem">Po schválení hráče (Tým a nastavení → Přístupy) si tu můžete psát.<//>`;
   return html`<div class="pchat">
     <div class=${cls('pchat-l', cur && 'has-cur')}>${list.map((r) => html`<button type="button" class=${cls('pchat-p', cur && cur.id === r.id && 'on')} onClick=${() => pick(r.id)}>
       <${Avatar} name=${r.name} size=${32} /><span class="grow"><b>${r.name}</b><span class="muted small">${r.cat ? catById(r.cat).short : ''}${r.last ? ' · ' + fmtTs(r.last) : ''}</span></span>${r.n > 0 && html`<span class="nav-b">${r.n}</span>`}</button>`)}</div>

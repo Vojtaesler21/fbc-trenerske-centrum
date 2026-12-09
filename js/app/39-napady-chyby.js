@@ -47,7 +47,7 @@ function FeedbackBoard({ embedded }) {
   };
   const counts = (k) => threads.filter((x) => x.status === k).length;
   return html`<div class=${cls('fb', embedded ? 'stack-s' : 'page')}>
-    ${!embedded && html`<${PageHead} eyebrow="Pro všechny" title="Nápady a chyby" sub="Napiš návrh, nahlas chybu nebo požadovanou změnu. Ke každému vláknu se dá diskutovat, správce označí, jestli se na tom pracuje." />`}
+    ${!embedded && html`<${PageHead} eyebrow="Pro všechny" title="Nápady a chyby" sub="Návrhy, chyby a přání. Správce označí, co se dělá." />`}
     <button type="button" class="fb-new" onClick=${() => setForm({ type: 'navrh', title: '', text: '' })}><span class="fb-new-i"><${Icon} n="plus" size=${20} /></span><span class="grow"><b>Nové vlákno</b><span class="small">Návrh, chyba nebo změna</span></span></button>
     <div class="chips">${[['', 'Vše'], ...Object.entries(FB_TYPES).map(([k, [l, e]]) => [k, `${e} ${l}`])].map(([k, l]) => html`<button type="button" class=${cls('chip', type === k && 'on')} onClick=${() => setType(k)}>${l}</button>`)}</div>
     <${Seg} small value=${st} onChange=${setSt} options=${[['aktivni', `Otevřené · ${counts('nove') + counts('prace')}`], ['hotovo', `Hotovo · ${counts('hotovo')}`], ['nebude', 'Nebude'], ['vse', 'Vše']]} />

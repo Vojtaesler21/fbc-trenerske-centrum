@@ -46,7 +46,7 @@ function QuickLog({ onClose }) {
     toast(`Uloženo ${ok.length} zápisů${prs ? ` · ${prs}× osobní rekord` : ''}`); onClose();
   };
   return html`<${Modal} wide title="Rychlý zápis" onClose=${onClose} footer=${html`<${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" disabled=${!ok.length} onClick=${save}>Uložit ${ok.length || ''}<//>`}>
-    <p class="muted small">Jeden řádek = jeden zápis. Uloží se do testů hráče, grafu vývoje, maxim i do výpočtu vah v gymu.<br />Např. <code>Kříž DL 140x3</code> · <code>Matějka bench 80x5 12.11.</code> · <code>Duda váha 74</code> · <code>Holý cmj 52</code></p>
+    <p class="muted small">Řádek = zápis. Uloží se do testů, grafů, maxim i vah v gymu.<br />Např. <code>Kříž DL 140x3</code> · <code>Matějka bench 80x5 12.11.</code> · <code>Duda váha 74</code> · <code>Holý cmj 52</code></p>
     <textarea class="inp mono" rows="6" autofocus value=${txt} placeholder="Příjmení  cvik  kg x opakování" onInput=${(e) => setTxt(e.target.value)} aria-label="Zápisy"></textarea>
     ${rows.length > 0 && html`<div class="list">${rows.map((r) => html`<div class="list-row">${r.err ? html`<${Pill} tone="bad">${r.err}<//>` : html`<${Icon} n="check" cls="tone-ok" />`}
       <span class="grow"><b>${r.p ? r.p.name : r.raw}</b>${!r.err && html` · ${r.kind === 'lift' ? `${r.ex} ${fmtNum(r.kg, 1)} kg × ${r.reps}` : `${r.label} ${fmtNum(r.value, 2)}`}<span class="muted small"> · ${fmtShort(r.date)}</span>`}</span>

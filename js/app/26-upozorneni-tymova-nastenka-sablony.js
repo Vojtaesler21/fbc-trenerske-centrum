@@ -30,7 +30,7 @@ function PresetBtn({ onCreated }) {
   };
   return html`<${Btn} icon="layers" onClick=${() => setOpen(true)}>Ze šablony<//>
     ${open && html`<${Modal} title="Vyber šablonu programu" onClose=${() => setOpen(false)}>
-      <p class="muted small">Šablona se zkopíruje jako nový program. Cviky, série, % i dny můžeš libovolně upravit — a po nasazení i každý jednotlivý trénink nebo dávku pro konkrétního hráče.</p>
+      <p class="muted small">Šablona se zkopíruje jako nový program – vše jde upravit, i pro jednotlivé hráče.</p>
       <div class="list">${PROGRAM_PRESETS.map((pr) => html`<button type="button" class="list-row link-row" onClick=${() => make(pr)}><${Icon} n="layers" /><span class="grow"><b>${pr.title}</b><div class="muted small">${pr.weeks} týdnů × ${pr.days().length} · ${pr.goal}</div></span><${Icon} n="chevR" /></button>`)}</div>
     <//>`}`;
 }
@@ -72,7 +72,7 @@ function StorageCard() {
     <div class="list">${list.map((b) => html`<div class="list-row"><${Icon} n="cloud" /><span class="grow">${fmtTs(b.at)} <span class="muted small">· ${Math.round((b.size || 0) / 1024)} kB · ${staffName(b.by)}</span></span><a class="btn btn-ghost btn-sm" href=${b.url || '/_blob/' + b.id} target="_blank" rel="noopener">Otevřít</a></div>`)}</div>
     ${!list.length && html`<p class="muted small">První záloha se vytvoří automaticky při příští návštěvě šéftrenéra.</p>`}
     <div class="row gap-s wrap"><${Btn} small icon="download" onClick=${exTests}>Testy → Excel (CSV)<//><${Btn} small icon="download" onClick=${exGym}>Výsledky z gymu → Excel (CSV)<//></div>
-    <p class="muted small">Videa techniky nahrajete přímo u cviku v gym tréninku, dokumenty a PDF v Materiálech. Hráči vidí videa ve svém plánu.</p>
+    <p class="muted small">Videa nahraj u cviku v tréninku, PDF do Materiálů. Hráči videa vidí v plánu.</p>
   <//>`;
 }
 function VideoUpload({ onDone }) {

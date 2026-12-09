@@ -217,7 +217,7 @@ function PxLink() {
         <button type="button" class="role-b" onClick=${() => setWant('player')}><${Icon} n="users" size=${24} /><b>Hráč</b><span>Moje karta, tréninky, váhy, RPE a wellness</span></button>
         <button type="button" class="role-b" onClick=${() => setWant('coach')}><${Icon} n="board" size=${24} /><b>Trenér</b><span>Plánování tréninků a vedení hráčů</span></button>
       </div>`
-    : want === 'coach' ? html`<div class="alert alert-warn"><${Icon} n="lock" /><div>Trenéři pracují v plné aplikaci. Požádej šéftrenéra, ať tvůj e-mail přidá mezi trenéry. Pak stránku obnov — dostaneš kód a on ti přidělí roli.</div></div>
+    : want === 'coach' ? html`<div class="alert alert-warn"><${Icon} n="lock" /><div>Požádej šéftrenéra o přidání e-mailu mezi trenéry, pak stránku obnov – dostaneš kód a roli.</div></div>
       <button type="button" class="link small" onClick=${() => setWant(null)}><${Icon} n="chevL" size=${14} /> Zpět</button>`
     : html`<b>Můj hráčský profil</b>
       ${err && html`<div class="alert alert-bad"><${Icon} n="lock" /><div>${err === 'perm' ? html`<b>Profil se nepodařilo uložit — nemáš oprávnění zapisovat.</b> Odhlas se, přihlas se znovu a zkus to ještě jednou. Když to nepomůže, napiš trenérovi.` : html`<b>Profil se nepodařilo uložit.</b> Zkontroluj připojení a zkus to znovu.`}</div></div>`}
@@ -247,7 +247,7 @@ function PlayerAccounts() {
         ${r.code && html`<span class="req-code">${r.code}</span>`}
         <${Btn} small kind="primary" icon="check" onClick=${() => setOpen(r)}>Schválit<//>
         <${ConfirmBtn} small kind="ghost" icon="x" confirm="Zamítnout?" onConfirm=${() => reject(r)}>${''}<//>
-      </div>`)}</div>` : html`<p class="muted small">Zatím nic nečeká. Žádost se tu objeví, jakmile si hráč nebo trenér v aplikaci vyžádá kód.</p>`}
+      </div>`)}</div>` : html`<p class="muted small">Nic nečeká. Žádosti o kód se objeví tady.</p>`}
     <//>
     <${Card} title="Hráči s vlastním účtem" eyebrow=${plural(ok.length, 'hráč', 'hráči', 'hráčů') + ' používá hráčskou aplikaci'}>
       ${ok.length ? html`<div>${ok.map((x) => { const p = S.d.players[x.pid]; return html`<div class="req-r">

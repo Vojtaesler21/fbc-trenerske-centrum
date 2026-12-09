@@ -70,7 +70,7 @@ function PlayerGrowth({ id, p }) {
       <${Stat} label="Maturity offset" value=${m.mo != null ? (m.mo > 0 ? '+' : '') + fmtNum(m.mo, 1) : '—'} sub=${m.mo != null ? `let od PHV · ${m.method}` : 'chybí výška nebo věk'} tone=${m.status === 'circa' ? 'warn' : null} />
       <${Stat} label="Odhad věku PHV" value=${m.aphv ? fmtNum(m.aphv, 1) : '—'} sub=${m.status ? MAT_STATUS[m.status][1] : ''} />
     </div>`}
-    ${m && m.outOfRange && m.mo != null && html`<p class="muted small">Rovnice jsou ověřené zhruba pro věk 8–17 let; mimo toto rozmezí berte výsledek orientačně.</p>`}
+    ${m && m.outOfRange && m.mo != null && html`<p class="muted small">Platí pro 8–17 let, jinak jen orientačně.</p>`}
     ${m && m.risk && html`<div class="alert alert-warn"><${Icon} n="alert" /><div><b>${m.status === 'circa' ? 'Hráč je v období kolem PHV' : 'Hráč rychle roste'}${m.fast ? ` (${fmtNum(m.gv.cmYr, 1)} cm/rok)` : ''}.</b><ul class="bul">${PHV_ADVICE.map((a) => html`<li>${a}</li>`)}</ul></div></div>`}
     <${Card} title="Nové měření" eyebrow="Ideálně každé 3 měsíce, ráno, bez bot">
       <div class="form-grid">
@@ -83,7 +83,7 @@ function PlayerGrowth({ id, p }) {
     ${es.length > 0 && html`<${Card} title="Vývoj výšky"><${LineChart} series=${[{ name: 'Výška', pts: es.map((e) => ({ date: e.date, v: num(e.heightCm) })) }]} unit="cm" />
       <div class="list">${es.slice().reverse().map((e) => html`<div class="list-row"><span class="tnum muted">${fmtShort(e.date)}</span><span class="grow tnum"><b>${fmtNum(num(e.heightCm), 1)} cm</b>${e.sitCm ? ` · vsedě ${fmtNum(num(e.sitCm), 1)}` : ''}${e.weightKg ? ` · ${fmtNum(num(e.weightKg), 1)} kg` : ''}${p.birth ? html`<span class="muted small"> · věk ${fmtNum(ageAt(p.birth, e.date), 1)}</span>` : ''}</span><${Btn} small icon="x" title="Smazat měření" onClick=${() => removeTestEntry(id, e.id)} /></div>`)}</div>
     <//>`}
-    <p class="muted small">Maturity offset = odhad, kolik let hráči zbývá do vrcholu růstové rychlosti (PHV), resp. kolik let od něj uplynulo. Chyba odhadu je přibližně ±1 rok, proto sledujte hlavně skutečnou rychlost růstu z opakovaných měření.</p>
+    <p class="muted small">Maturity offset = roky do / od vrcholu růstu (PHV), ±1 rok. Spolehlivější je opakované měření výšky.</p>
   </div>`;
 }
 

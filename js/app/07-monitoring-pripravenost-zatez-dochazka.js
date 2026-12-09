@@ -75,7 +75,7 @@ function LoadTable({ ps }) {
       ${rows.map((r) => html`<tr><td><button type="button" class="link" onClick=${() => go('h-' + r.p.id)}>${r.p.name}</button></td><td class="tnum">${r.n || '—'}</td><td class="tnum">${fmtNum(r.avg, 1)}</td><td class="tnum"><b>${r.load ? fmtNum(r.load, 0) : '—'}</b></td>
         <td><span class=${'pill pill-' + acwrTone(r.ls.acwr)}>${r.ls.acwr ? fmtNum(r.ls.acwr, 2) : '—'}</span></td><td><${Spark} values=${r.daily} w=${110} hgt=${24} /></td></tr>`)}
     </tbody></table></div>
-    <p class="muted small">ACWR = akutní zátěž (7 dní) ÷ průměrná týdenní zátěž za 28 dní. Počítá se od 6 záznamů. Nad 1,5 roste riziko přetížení, pod 0,8 hráč nemusí být připravený na nárůst.</p>
+    <p class="muted small">ACWR = zátěž 7 dní ÷ průměrný týden za 28 dní (od 6 záznamů). Nad 1,5 riziko přetížení, pod 0,8 málo připravený.</p>
     ${add && html`<${LoadForm} ps=${ps} onClose=${() => setAdd(false)} />`}
   </div>`;
 }
@@ -83,7 +83,7 @@ function LoadForm({ ps, onClose, pid: fixed }) {
   const [f, setF] = useState({ pid: fixed || (ps[0] && ps[0].id) || '', date: today(), min: 60, rpe: 5, kind: 'jine', note: '' });
   const u = (k) => (e) => setF({ ...f, [k]: e && e.target ? e.target.value : e });
   return html`<${Modal} title="Samostatná zátěž" onClose=${onClose} footer=${html`<${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" onClick=${() => { put('loads', uid(), { ...f, min: num(f.min), rpe: num(f.rpe), uid: S.me.id }); toast('Zátěž zapsána'); onClose(); }}>Uložit<//>`}>
-    <p class="muted small">Individuální trénink, zápas za jiný tým, škola… Vše, co se má započítat do zátěže.</p>
+    <p class="muted small">Cokoli navíc do zátěže: individuál, zápas jinde, škola…</p>
     <div class="form-grid">
       ${!fixed && html`<${Field} label="Hráč"><${Sel} value=${f.pid} onChange=${u('pid')} options=${ps.map((p) => [p.id, p.name])} /><//>`}
       <${Field} label="Datum"><input type="date" class="inp" value=${f.date} onChange=${u('date')} /><//>
@@ -309,11 +309,11 @@ function CaseForm({ init, onClose }) {
         <${Btn} kind="primary" icon="check" disabled=${!allMet} onClick=${() => advance()}>Postoupit do fáze ${stage + 1}${stage + 1 === 6 ? ' · uvolnit do zápasu' : ''}<//>
         ${!allMet && (over == null ? html`<button type="button" class="link small" onClick=${() => setOver('')}>Postoupit i bez splnění…</button>` : html`<input class="inp grow" value=${over} placeholder="Zdůvodnění (uloží se do průběhu)" aria-label="Zdůvodnění" onInput=${(e) => setOver(e.target.value)} /><${Btn} small kind="danger" disabled=${!over.trim()} onClick=${() => advance(over.trim())}>Postoupit<//>`)}
       </div>
-      <p class="muted small">LSI = výkon zraněné strany ÷ zdravé × 100. Zadejte obě hodnoty (síla v N nebo kg, skok v cm) a kritérium se vyhodnotí samo.</p>
+      <p class="muted small">LSI = zraněná ÷ zdravá strana × 100. Zadej obě hodnoty, vyhodnotí se samo.</p>
     </div>`}
     ${f.pid && html`<${CaseJointScreen} pid=${f.pid} area=${f.area} />`}
     ${f.pid && painHistory(f.pid).length > 0 && html`<div class="muted small">Hlášená bolest (wellness): ${painHistory(f.pid).slice(0, 5).map((p) => `${fmtShort(p.date)} ${p.areas.join(', ')}`).join(' · ')}</div>`}
-    <p class="muted small">Dostupnost pro trenéry se nastaví podle fáze: 1–3 mimo trénink, 4–5 omezeně, 6 k dispozici.</p>
+    <p class="muted small">Dostupnost podle fáze: 1–3 mimo, 4–5 omezeně, 6 plně.</p>
     <${Field} label="Poznámka pro trenéry (vidí všichni)" wide><input class="inp" value=${f.availNote || ''} placeholder="Např. bez kontaktu, jen individuálně" onInput=${u('availNote')} /><//>
     <${Field} label="Rehabilitační plán" wide><textarea class="inp" rows="4" value=${f.plan || ''} onInput=${u('plan')} placeholder="Cviky, dávkování…"></textarea><//>
     ${init.id && html`<div class="stack-s"><div class="row between"><div class="field-l">Průběh</div>${painPts.length > 1 && html`<span class="row gap-s small muted">Bolest 0–10 <${Spark} values=${painPts} max=${10} w=${140} hgt=${26} dots /></span>`}</div>

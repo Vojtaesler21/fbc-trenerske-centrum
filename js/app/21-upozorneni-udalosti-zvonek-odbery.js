@@ -159,11 +159,11 @@ function NotifySettings() {
         ? html`E-mailové rozesílání běží${mailer.lastRunAt ? html` · naposledy ${fmtTs(mailer.lastRunAt)}` : ''}. E-maily chodí z klubové adresy správce.`
         : html`E-maily zatím nerozesílá nikdo. Aplikace sama e-mail odeslat neumí — rozesílání zapne vlastník aplikace (potřebuje napojení na e-mailovou službu). Vaše nastavení se už ukládá a začne platit hned po zapnutí.`}</div></div>
     <//>
-` : canManage() ? html`<p class="muted small">E-mailová upozornění nejsou zapnutá — aplikace sama e-maily posílat neumí, potřebuje napojení na e-mailovou službu. Ozvěte se, pokud je chcete.</p>` : null}
+` : canManage() ? html`<p class="muted small">E-maily zatím nejsou zapnuté (potřebují e-mailovou službu). Ozvi se, jestli je chceš.</p>` : null}
     ${typeof PushCard === 'function' && html`<${PushCard} />`}
     <${Card} title="Na tomto zařízení">
       <div class="row gap-s wrap"><${Btn} icon="bell" onClick=${askBrowser}>${p.browser ? 'Systémová upozornění zapnutá' : 'Zapnout systémová upozornění'}<//>${p.browser && html`<${Btn} small onClick=${() => { pref.set('notif-browser', false); notify(); }}>Vypnout<//>`}</div>
-      <p class="muted small">Toast v aplikaci se ukáže vždy, když je aplikace otevřená. Systémové upozornění funguje jen tam, kde to prohlížeč dovolí.</p>
+      <p class="muted small">V otevřené aplikaci se upozornění ukáže vždy, do systému jen když to prohlížeč dovolí.</p>
     <//>
     ${canManage() && mailer.enabled && html`<${Card} title="Příjemci e-mailů" eyebrow="Přehled pro správce">
       <div class="list">${Object.entries(S.d.staff).filter(([, st]) => st.notify && st.notify.emailOn && st.notify.email).map(([sid, st]) => html`<div class="list-row"><b class="grow">${staffName(sid)}</b><span class="muted small">${st.notify.email} · ${st.notify.freq === 'daily' ? 'denně' : 'průběžně'} · ${(st.notify.topics || Object.keys(TOPICS)).length} témat</span></div>`)}</div>

@@ -93,8 +93,8 @@ function ContentCard() {
       <div class="eyebrow">Jednotlivé tréninky</div>
       <div class="ftr">${list.slice(0, 12).map((s) => html`<button type="button" class="ftr-r" onClick=${() => go('t-' + s.id)}><span class="ftr-d"><b>${fmtShort(s.date)}</b><span class="muted small">${s.cat ? catById(s.cat).short : ''}</span></span><span class="grow"><span class="ftr-t">${s.title || sessionTitle(s)}</span><${ContentBar} f=${sessionContent(s)} /></span></button>`)}</div>
       ${list.length > 12 && html`<p class="muted small">a dalších ${list.length - 12}…</p>`}
-      <p class="muted small">Počítá se z minut bloků (u gymu z délky jednotky podle zaměření cviků). Blok hry s diagramem se počítá jako taktika.</p>`
-      : html`<p class="muted small">V tomto období zatím nejsou odtrénované jednotky. Doplňte u tréninku bloky s minutami.</p>`}
+      <p class="muted small">Z minut bloků (gym podle zaměření cviků). Hra s diagramem = taktika.</p>`
+      : html`<p class="muted small">Zatím nic odtrénováno. Doplň u tréninků bloky s minutami.</p>`}
   <//>`;
 }
 

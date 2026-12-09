@@ -227,7 +227,7 @@ function Reassessment({ pid }) {
   const better = diffs.filter((d) => d.b > d.a), worse = diffs.filter((d) => d.b < d.a);
   const fmt = (m) => (m ? [m.range, ...(m.sensations || []).filter((x) => x !== 'Bez projevů')].filter(Boolean).join(' · ') : '—');
   return html`<${Card} title="Kontrolní vyšetření" eyebrow="Uložte stav před programem a po něm porovnejte" actions=${html`<${Btn} small icon="check" onClick=${snapshot}>Uložit dnešní stav<//>`}>
-    ${!hist.length ? html`<p class="muted small">Zatím žádný uložený stav. Klikněte na „Uložit dnešní stav“ před začátkem programu na omezení, po 4 týdnech vyšetřete znovu a uvidíte rozdíl.</p>` : html`
+    ${!hist.length ? html`<p class="muted small">Ulož dnešní stav před programem, po 4 týdnech vyšetři znovu a uvidíš rozdíl.</p>` : html`
       <div class="row gap-s wrap"><span class="muted small">Porovnat současný stav s vyšetřením z</span><${Sel} value=${cmp} onChange=${setCmp} options=${hist.map((h) => [h.date, fmtDate(h.date)])} ariaLabel="Datum vyšetření" /></div>
       ${base && (diffs.length ? html`<div class="grid2">
         <div class="sw sw-ok"><div class="sw-h"><span class="sw-ic">+</span><b>Zlepšení (${better.length})</b></div><ul class="sw-l">${better.map((d) => html`<li><span class="grow">${moveLabel(d.k)}</span><span class="small muted">${fmt(d.ma)} → <b>${fmt(d.mb)}</b></span></li>`)}${!better.length && html`<li class="muted">Žádné</li>`}</ul></div>

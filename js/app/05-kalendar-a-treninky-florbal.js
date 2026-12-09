@@ -364,7 +364,7 @@ function ModsEditor({ e, players, onChange }) {
       ${m.mode === 'pct' && html`<input class="inp inp-xs" inputMode="decimal" value=${m.pct ?? ''} placeholder="-10" aria-label="Změna %" onChange=${(ev) => set(p.id, { pct: num(ev.target.value) })} />`}
       ${m.mode && html`<input class="inp" value=${m.note || ''} placeholder="Důvod / pokyn pro hráče" aria-label="Poznámka" onChange=${(ev) => set(p.id, { note: ev.target.value })} />`}</div>
     </div>`; })}</div>
-    <p class="muted small">Hráč ve své aplikaci uvidí svou upravenou verzi. Vykřičník = cvik zatěžuje kloub s omezením, bolestí nebo jde o rizikový cvik v období kolem PHV.</p>
+    <p class="muted small">Hráč uvidí svou upravenou verzi. ! = cvik zatěžuje omezený či bolavý kloub nebo je rizikový kolem PHV.</p>
   </details>`;
 }
 function sessionRiskFor(pid, e) {
@@ -406,7 +406,7 @@ function VbtCard({ pid }) {
   const [ex, setEx] = useState(names[0] || '');
   const [mvt, setMvt] = useState(null);
   const [tv, setTv] = useState('0.75');
-  if (!names.length) return html`<${Card} title="Profil zátěž–rychlost (VBT)" eyebrow="Rychlost činky"><p class="muted small">Zatím bez měření rychlosti. Zapněte u cviku v gym tréninku „Měřit rychlost (VBT)“ — hráči pak ve své aplikaci zapisují m/s ke každé sérii. Nebo zapište test Dynamic Effort se zátěží.</p><//>`;
+  if (!names.length) return html`<${Card} title="Profil zátěž–rychlost (VBT)" eyebrow="Rychlost činky"><p class="muted small">Zatím bez rychlosti. Zapni u cviku „Měřit rychlost (VBT)“ (hráči zapisují m/s) nebo zapiš test Dynamic Effort.</p><//>`;
   const cur = names.includes(ex) ? ex : names[0];
   const M = mvt ?? mvtFor(cur);
   const pts = lvPoints(pid, cur);
@@ -433,7 +433,7 @@ function VbtCard({ pid }) {
       <${Field} label="Cílová rychlost m/s"><input class="inp inp-xs" inputMode="decimal" value=${tv} onInput=${(ev) => setTv(ev.target.value.replace(',', '.'))} /><//>
       <${Field} label="Minimální rychlost (MVT) m/s" info="mvt" hint="Rychlost posledního možného opakování"><input class="inp inp-xs" inputMode="decimal" value=${M} onChange=${(ev) => setMvt(num(ev.target.value))} /><//>
     </div>
-    <p class="muted small">Orientační zóny: absolutní síla pod 0,5 m/s · silová rychlost 0,5–0,75 · rychlostní síla 0,75–1,0 · startovní síla nad 1,0. R² pod 0,9 znamená nespolehlivý profil (různé měřiče, únava, technika). Plné body = gym, prázdné = test.</p>
+    <p class="muted small">Zóny: síla < 0,5 m/s · silová rychlost 0,5–0,75 · rychlostní síla 0,75–1,0 · startovní > 1,0. R² < 0,9 = nespolehlivé. Plný bod = gym, prázdný = test.</p>
   <//>`;
 }
 function LibPick({ lib, onPick }) {
@@ -501,7 +501,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
       ${hasPct && players.length > 0 && html`<details class="loads"><summary>Individuální zátěž hráčů (${players.length}) · z 1RM a tělesné hmotnosti</summary>
         <div class="tbl-w"><table class="tbl tbl-s"><thead><tr><th>Hráč</th><th>BW</th><th>1RM</th>${sets.map((x, k) => html`<th>S${k + 1}</th>`)}</tr></thead><tbody>
           ${players.map((p) => { const ef = effectiveEx(e, p.id); if (!ef) return html`<tr><td>${p.name}</td><td colspan=${2 + sets.length} class="muted">vynechává</td></tr>`; const rm = best1RM(p.id, ef.name); const bw = playerBW(p.id); return html`<tr><td>${p.name}${ef.modded ? html` <span class="pill pill-info">${modSummary(exMod(e, p.id))}</span>` : ''}</td><td class="tnum">${bw ? fmtNum(bw, 1) : html`<span class="muted">chybí</span>`}</td><td class="tnum">${rm ? fmtNum(rm, 1) : html`<span class="muted">chybí</span>`}</td>${(ef.sets || []).map((x) => { const kg = setTargetKg(p.id, ef.name, x); return html`<td class="tnum">${kg != null ? fmtNum(kg, 1) : '—'}</td>`; })}</tr>`; })}
-        </tbody></table></div><p class="muted small">1RM bere nejlepší test nebo odhad z výsledků (Epley) u cviku se stejným názvem. Série s „× BW“ se počítají z aktuální tělesné hmotnosti hráče (poslední vážení nebo test). Zaokrouhleno na 2,5 kg.</p></details>`}
+        </tbody></table></div><p class="muted small">1RM = nejlepší test nebo odhad z výsledků stejného cviku. „× BW“ z poslední váhy hráče. Zaokrouhleno na 2,5 kg.</p></details>`}
       ${players.length > 0 && html`<${ModsEditor} e=${e} players=${players} onChange=${onChange} />`}
       <div class="row gap-s wrap">${!libEx(e.name) && e.name && html`<${Btn} small icon="book" onClick=${onSave}>Do zásobníku<//>`}<${ConfirmBtn} small confirm="Odebrat cvik?" onConfirm=${onRemove}>Odebrat cvik<//></div>
     </div>`}
@@ -560,7 +560,7 @@ function RpePanel({ s, id }) {
       <${Stat} label="Zátěž týmu · AU" value=${fmtNum(load, 0)} sub="součet minut × RPE" />
     </div>
     <${Card} title=${html`Vnímaná náročnost po tréninku <${Info} k="srpe" />`} eyebrow="Hráči s účtem zapisují RPE sami ve své aplikaci">
-      <p class="muted small">Ptejte se 15–30 minut po tréninku: „Jak náročný byl celý trénink?“ Škála 0–10 (Foster CR-10). Chybějící odpověď se nepočítá jako nula.</p>
+      <p class="muted small">Zeptej se 15–30 min po tréninku: „Jak náročný byl trénink?“ (0–10). Chybějící odpověď ≠ nula.</p>
       <div class="rpe-t">${players.map((p) => { const r = rpe[p.id] || {}; return html`<div class="rpe-r">
         <span class="att-n"><${AvailDot} pid=${p.id} />${p.name}</span>
         <div class="rpe-scale">${RPE_SCALE.map(([v, l]) => html`<button type="button" class=${cls('rpe-b', 'rpe-' + v, num(r.rpe) === v && 'on')} title=${`${v} · ${l}`} aria-label=${`${p.name}: RPE ${v} ${l}`} onClick=${() => setR(p.id, { rpe: num(r.rpe) === v ? null : v })}>${v}</button>`)}</div>

@@ -148,14 +148,14 @@ function PushCard({ compact }) {
     return html`<${Card} title="Oznámení do telefonu" eyebrow="Zprávy, tréninky, wellness">
       ${pushIOS() && !pushStandalone()
         ? html`<p class="small">Na iPhonu chodí oznámení jen z aplikace přidané na plochu: v Safari klepni na <b>Sdílet</b> → <b>Přidat na plochu</b>, otevři FBC z plochy a tady oznámení zapni. (Potřeba iOS 16.4 nebo novější.)</p>`
-        : html`<p class="muted small">Tento prohlížeč oznámení do telefonu neumí. Na Androidu použij Chrome, na iPhonu aplikaci přidanou na plochu.</p>`}
+        : html`<p class="muted small">Tady oznámení nejdou. Android: Chrome, iPhone: aplikace z plochy.</p>`}
     <//>`;
   }
   if (compact && st.on) return null;
   if (!st.on) {
     return html`<${Card} title="Oznámení do telefonu" eyebrow=${compact ? 'Ať ti nic neuteče' : 'Na tomto zařízení vypnuto'}>
       <p class="small">${player ? 'Dostaneš oznámení, když ti napíše trenér nebo tým, když dostaneš nový trénink a ráno připomínku wellness, pokud ho ještě nemáš.' : 'Dostanete oznámení o nové zprávě od hráče, v týmovém chatu vašich týmů a v chatu trenérů (kanál „všichni“, váš tým nebo @zmínka).'}${player ? ' Jen to, co se tě týká.' : ' Jen to, co se vás týká.'}</p>
-      ${st.perm === 'denied' ? html`<div class="alert alert-warn"><${Icon} n="alert" /><div>Oznámení jsou pro tuto stránku zakázaná. Povol je v nastavení telefonu (Aplikace → prohlížeč / FBC → Oznámení) a pak klepni znovu.</div></div>` : ''}
+      ${st.perm === 'denied' ? html`<div class="alert alert-warn"><${Icon} n="alert" /><div>Oznámení jsou zakázaná. Povol je v nastavení telefonu a klepni znovu.</div></div>` : ''}
       <div class="row gap-s wrap"><${Btn} kind="primary" icon="bell" disabled=${busy} onClick=${() => run(() => pushEnable(), 'Oznámení zapnuta')}>Zapnout oznámení<//></div>
     <//>`;
   }
@@ -165,6 +165,6 @@ function PushCard({ compact }) {
       <${Btn} small icon="bell" disabled=${busy} onClick=${() => run(() => pushRpc('push_test'), 'Zkušební oznámení odesláno – mělo by přijít do pár sekund')}>Poslat zkušební<//>
       <${Btn} small disabled=${busy} onClick=${() => run(pushDisable, 'Oznámení na tomto zařízení vypnuta')}>Vypnout na tomto zařízení<//>
     </div>
-    <p class="muted small">Oznámení chodí jen na zařízení, kde je zapneš. Po odhlášení z aplikace se na tomto zařízení zastaví.</p>
+    <p class="muted small">Chodí jen sem, kde je zapneš. Odhlášením se zastaví.</p>
   <//>`;
 }

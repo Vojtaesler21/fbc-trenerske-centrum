@@ -38,7 +38,7 @@ function MyGymEditor({ onClose }) {
   const tog = (k) => { const n = new Set(sel); n.has(k) ? n.delete(k) : n.add(k); setSel(n); };
   const save = () => { pref.set(MY_GYM_KEY, [...sel]); pref.set('gym-choice', 'my'); if (DB && S.me.id && S.mode !== 'local') DB.doc(`data/users/${S.me.id}/mygym`).set({ equip: [...sel], at: Date.now() }).catch(() => {}); toast('Fitko uloženo'); onClose(); };
   return html`<${Modal} title="Moje fitko" onClose=${onClose} footer=${html`<${Btn} onClick=${onClose}>Zrušit<//><span class="grow"></span><${Btn} kind="primary" icon="check" onClick=${save}>Uložit fitko<//>`}>
-    <p class="muted small">Zaškrtni, co máš k dispozici. Ve výběru cviků pak uvidíš, co můžeš odcvičit a co ne.</p>
+    <p class="muted small">Zaškrtni, co máš – u cviků pak uvidíš, co jde odcvičit.</p>
     <div class="gym-eq">${Object.entries(EQUIP).map(([k, e]) => html`<button type="button" class=${cls('gym-eq-i', sel.has(k) && 'on')} aria-pressed=${sel.has(k)} onClick=${() => tog(k)}><span class="gym-eq-c" style=${`--c:${e.c || 'var(--accent)'}`}></span><span class="grow">${e.l}</span><${Icon} n=${sel.has(k) ? 'check' : 'plus'} size=${15} /></button>`)}</div>
   <//>`;
 }
@@ -140,7 +140,7 @@ function CoachLinksView() {
   const shown = list.filter((x) => !cat || x.cat === cat);
   const cats = LINK_CATS.filter((c) => list.some((x) => x.cat === c));
   return html`<div class="page">
-    <${PageHead} eyebrow="Pro trenéry" title="Návody a odkazy" sub="Videa a odkazy, jak dělat diagnostiku, testy a další postupy. Vidí je všichni trenéři." actions=${canManage() ? html`<${Btn} kind="primary" icon="plus" onClick=${() => setForm({ title: '', url: '', desc: '', cat: 'Diagnostika' })}>Přidat odkaz<//>` : null} />
+    <${PageHead} eyebrow="Pro trenéry" title="Návody a odkazy" sub="Videa a návody k diagnostice a testům." actions=${canManage() ? html`<${Btn} kind="primary" icon="plus" onClick=${() => setForm({ title: '', url: '', desc: '', cat: 'Diagnostika' })}>Přidat odkaz<//>` : null} />
     ${cats.length > 1 && html`<div class="chips"><button type="button" class=${cls('chip', !cat && 'on')} onClick=${() => setCat('')}>Vše</button>${cats.map((c) => html`<button type="button" class=${cls('chip', cat === c && 'on')} onClick=${() => setCat(c)}>${c}</button>`)}</div>`}
     ${shown.length ? html`<div class="clinks">${shown.map((x, i) => { const yt = typeof ytId === 'function' ? ytId(x.url) : null; return html`<article class="clink" style=${`--i:${Math.min(i, 10)}`}>
       ${yt ? html`<button type="button" class="clink-thumb" onClick=${() => setPlay(x)} aria-label=${'Přehrát ' + x.title}><img src=${`https://i.ytimg.com/vi/${yt}/hqdefault.jpg`} alt="" loading="lazy" /><span class="clink-play"><${Icon} n="play" size=${22} /></span></button>` : ''}

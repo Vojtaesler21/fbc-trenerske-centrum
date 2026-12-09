@@ -319,7 +319,7 @@ function ProgramEditor({ id, onBack }) {
       <div class="progrow">${prog.map((x, i) => html`<div class="progcell"><span class="kl">Týden ${i + 1}</span>
         <input class="inp" inputMode="decimal" value=${x.pct} aria-label=${`Týden ${i + 1} změna %`} onChange=${(e) => { const n = clone(prog); n[i] = { ...n[i], pct: num(e.target.value) || 0 }; P('progression')(n); }} />
         <input class="inp" value=${x.note || ''} placeholder="Poznámka" aria-label=${`Týden ${i + 1} poznámka`} onChange=${(e) => { const n = clone(prog); n[i] = { ...n[i], note: e.target.value }; P('progression')(n); }} /></div>`)}</div>
-      <p class="muted small">Např. 0 / +2,5 / +5 / −10 (odlehčení). U sérií s % 1RM se hodnota přičte; série s pevnými kg zůstávají.</p>
+      <p class="muted small">Např. +2,5 / +5 / −10. Přičte se k sériím v % 1RM, pevná kg zůstanou.</p>
     <//>`}
     ${!p.md && html`<div class="chips">${days.map((x) => html`<button type="button" class=${cls('chip chip-lg', d && d.id === x.id && 'on')} onClick=${() => setDay(x.id)}>${DAYS[((num(x.weekday) ?? 1) + 6) % 7]} · ${x.name || 'Den'}</button>`)}
       <button type="button" class="chip chip-lg" onClick=${() => { const nd = { id: uid(), name: 'Nový den', weekday: 5, start: '16:00', blocks: GYM_TEMPLATE() }; setDays([...days, nd]); setDay(nd.id); }}>+ Den</button></div>

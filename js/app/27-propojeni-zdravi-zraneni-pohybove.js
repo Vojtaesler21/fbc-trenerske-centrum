@@ -30,7 +30,7 @@ function CaseJointScreen({ pid, area }) {
         ${j.moves.map((m) => html`<div class="mt-r"><span class="mt-l">${MOVE_LABEL[m] || m}</span>
           ${(j.sided ? [`${j.id}_left_${m}`, `${j.id}_right_${m}`] : [`${j.id}_${m}`]).map((k) => html`<${MoveCell} key=${k} k=${k} m=${mv[k] || {}} setM=${setM} j=${j} />`)}</div>`)}
       </div></div>`; })}
-    <p class="muted small">Změny se uloží do kondiční karty, diagnostiky i varování v trénincích. Pro porovnání před/po uložte stav v Kontrolním vyšetření.</p>
+    <p class="muted small">Uloží se do karty, diagnostiky i varování. Pro před/po ulož stav v Kontrolním vyšetření.</p>
   </div>`;
 }
 /* souhrn zdraví hráče: klouby + hlášená bolest + aktivní zranění */

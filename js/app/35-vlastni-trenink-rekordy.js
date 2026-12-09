@@ -217,7 +217,7 @@ function ClubPrs({ limit = 12 }) {
   const list = clubPrs(limit);
   return html`<${Card} title="Poslední osobní rekordy" eyebrow="Celý klub">
     ${list.length ? html`<div class="pp-prs">${list.map((p, i) => html`<div class="pp-pr" style=${`--i:${i}`}><span class="pp-medal">🏅</span><span class="grow"><b>${p.who}</b><em>${p.name} · ${fmtNum(p.kg, 1)} kg × ${p.reps} · ${fmtShort(p.date)}</em></span><span class="pp-up">+${fmtNum(p.pct, 1)} %</span></div>`)}</div>`
-      : html`<p class="muted small">Zatím žádný překonaný rekord. Objeví se tu, jakmile někdo zvedne víc než dřív.</p>`}
+      : html`<p class="muted small">Zatím žádný nový rekord.</p>`}
   <//>`;
 }
 
@@ -232,7 +232,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const adj = useMemo(() => Object.fromEntries(base.map((e) => [e.id, gymAdj(pid, s, e)])), [pid]);
   const prev = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, prevSetsFor(pid, e.name, sid)])), [pid, extra.length]);
   const bests = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, exBests(pid, e.name, sid)])), [pid, extra.length]);
-  const mkSets = (e) => (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: adjKg(setTargetKg(pid, maxRefOf(e), x), (adj[e.id] || {}).f || 1) ?? '', reps: fieldsOf(e).has('reps') ? x.reps || '' : '', sec: x.seconds || '', m: x.distanceM || '', done: false }));
+  const mkSets = (e) => (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: '', reps: '', pkg: adjKg(setTargetKg(pid, maxRefOf(e), x), (adj[e.id] || {}).f || 1) ?? '', preps: fieldsOf(e).has('reps') ? x.reps || '' : '', sec: x.seconds || '', m: x.distanceM || '', done: false }));
   const [log, setLog] = useState(() => { const b0 = Object.fromEntries(exs.map((e) => [e.id, mkSets(e)])); return existing.log ? { ...b0, ...clone(existing.log) } : b0; });
   const [startedAt] = useState(() => existing.startedAt || Date.now());
   const [now, setNow] = useState(Date.now());
@@ -241,6 +241,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const [rest, setRest] = useState(null); // {until, total}
   const [adding, setAdding] = useState(false);
   const [prs, setPrs] = useState({});
+  const [plates, setPlates] = useState(null); // {eid, k, init} – kotoučová kalkulačka pro sérii
   const [note, setNote] = useState(existing.note || '');
   /* trénink ve dvou */
   const [grp, setGrp] = useState(() => s.grp || pref.get('pair-' + sid, ''));
@@ -268,7 +269,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   useEffect(() => () => clearTimeout(timer.current), []);
   const upd = (eid, k, f) => {
     let next = { ...log, [eid]: log[eid].map((x, i) => (i === k ? { ...x, ...f } : x)) };
-    if (('rir' in f || 'rpe' in f) && !log[eid][k].adjApplied) { const exo = exs.find((x) => x.id === eid); const d = exo ? inSessionAdj(exo, next[eid][k]) : 0; if (d) { next = { ...next, [eid]: next[eid].map((x, i) => (i === k ? { ...x, adjApplied: true } : i > k && !x.done && num(x.kg) != null ? { ...x, kg: String(roundPlate(num(x.kg) * (1 + d / 100))) } : x)) }; toast(`Další série ${d > 0 ? '+' : ''}${fmtNum(d, 1)} % podle ${'rir' in f ? 'RIR' : 'RPE'}`, d > 0 ? 'ok' : 'warn'); } }
+    if (('rir' in f || 'rpe' in f) && !log[eid][k].adjApplied) { const exo = exs.find((x) => x.id === eid); const d = exo ? inSessionAdj(exo, next[eid][k]) : 0; if (d) { next = { ...next, [eid]: next[eid].map((x, i) => (i === k ? { ...x, adjApplied: true } : i > k && !x.done && num(x.kg || phOf(exo, x, 'kg', i)) != null ? { ...x, kg: String(roundPlate(num(x.kg || phOf(exo, x, 'kg', i)) * (1 + d / 100))) } : x)) }; toast(`Další série ${d > 0 ? '+' : ''}${fmtNum(d, 1)} % podle ${'rir' in f ? 'RIR' : 'RPE'}`, d > 0 ? 'ok' : 'warn'); } }
     setLog(next); save(next);
     const st = next[eid][k]; const ex = exs.find((x) => x.id === eid);
     if (f.done === false && log[eid][k].pr) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: null } : y)) }; setLog(next); save(next); }
@@ -288,11 +289,15 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const total = exs.reduce((a, e) => a + (log[e.id] || []).length, 0);
   const done = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => x.done).length, 0);
   const finish = () => { clearTimeout(timer.current); const data = { log, extra, xf, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
+  /* šedá nápověda v poli (jako Lyfta): kolik bylo minule, jinak plán trenéra; při psaní zmizí, při odškrtnutí se doplní */
+  const phOf = (e, x, k, kidx) => { const pvx = ((prev[e.id] || [])[kidx]) || null; const pd = pvx && pvx.done ? pvx : null;
+    return k === 'eff' ? (e.effort === 'rir' ? e.targetRir ?? '' : e.targetRpe ?? '') : k === 'tut' ? e.tutTarget ?? '' : k === 'kg' ? (pd && num(pd.kg) ? pd.kg : x.pkg ?? '') : k === 'reps' ? (pd && num(pd.reps) ? pd.reps : x.preps ?? '') : ''; };
+  const fillPh = (e, x, kidx) => { const f = {}; for (const k of ['kg', 'reps']) if ((x[k] ?? '') === '' && String(phOf(e, x, k, kidx)) !== '') f[k] = String(phOf(e, x, k, kidx)); return f; };
   const cell = (e, x, k, c, kidx) => {
     if (k === 'pct') return html`<span class="lf-ro">${rms[e.id] && num(x.kg) ? Math.round((num(x.kg) / rms[e.id]) * 100) + '%' : '—'}</span>`;
     const key = k === 'eff' ? (e.effort === 'rir' ? 'rir' : 'rpe') : k;
     const pvx = ((prev[e.id] || [])[kidx]) || null;
-    const ph = k === 'eff' ? (e.effort === 'rir' ? e.targetRir ?? '' : e.targetRpe ?? '') : k === 'tut' ? e.tutTarget ?? '' : k === 'kg' && pvx && pvx.done ? pvx.kg || '' : k === 'reps' && pvx && pvx.done && num(pvx.reps) ? num(pvx.reps) + 1 : '';
+    const ph = phOf(e, x, k, kidx);
     if (k === 'band') return html`<input class="lf-in lf-band" value=${x.band ?? ''} placeholder=${(pvx && pvx.band) || 'guma'} aria-label="Guma" list="lf-bands" onInput=${(ev) => upd(e.id, kidx, { band: ev.target.value.slice(0, 20) })} />`;
     return html`<input class="lf-in" inputMode=${k === 'reps' || k === 'hr' || k === 'w' || k === 'rest' || k === 'pain' || k === 'tut' ? 'numeric' : 'decimal'} value=${x[key] ?? ''} placeholder=${String(ph)} aria-label=${(c && c.l) || LF_HEAD[k] || k} onInput=${(ev) => upd(e.id, kidx, { [key]: ev.target.value.replace(',', '.') })} />`;
   };
@@ -309,13 +314,14 @@ function KioskGym({ pid, s, sid, onFinish }) {
       const sumTxt = (x) => [num(x.kg) ? fmtNum(num(x.kg), 1) + ' kg' : '', x.reps ? x.reps + ' op.' : '', num(x.sec) ? x.sec + ' s' : '', num(x.m) ? x.m + ' m' : '', num(x.ms) ? fmtNum(num(x.ms), 2) + ' m/s' : '', x.band ? 'guma ' + x.band : '', x.rpe ? 'RPE ' + x.rpe : x.rir ? 'RIR ' + x.rir : ''].filter(Boolean).join(' • ') || 'nezapsáno';
       return html`<section class=${cls('lf-ex', isOpen && 'open')} key=${e.id}>
         <header class="lf-eh"><button type="button" class="lf-thumb" onClick=${() => setOpen(isOpen ? null : e.id)} aria-label="Rozbalit cvik"><b>${e.code}</b></button>
-          <button type="button" class="lf-et" onClick=${() => setOpen(isOpen ? null : e.id)}><b>${e.name}</b>${!isOpen && html`<span class="lf-mini">${sets.map((x, k) => html`<span class=${cls('lf-ml', x.done && 'done')}>${x.done ? html`<i class="lf-ok"><${Icon} n="check" size=${12} /></i>` : ''}<em>${k + 1}</em>${sumTxt(x)}${x.done && x.pr ? ' 🏅' : ''}</span>`)}</span>`}</button>
+          <button type="button" class="lf-et" onClick=${() => setOpen(isOpen ? null : e.id)}><b>${e.name}${typeof MethodChip === 'function' && html` <${MethodChip} e=${e} />`}</b>${!isOpen && html`<span class="lf-mini">${sets.map((x, k) => html`<span class=${cls('lf-ml', x.done && 'done')}>${x.done ? html`<i class="lf-ok"><${Icon} n="check" size=${12} /></i>` : ''}<em>${k + 1}</em>${sumTxt(x.done ? x : { ...x, kg: x.kg || x.pkg, reps: x.reps || x.preps })}${x.done && x.pr ? ' 🏅' : ''}</span>`)}</span>`}</button>
           ${(log[e.id] || []).some((x) => x.done && x.pr) && html`<span class="lf-pr">PR</span>`}<button type="button" class="lf-dots" aria-label="Možnosti cviku" onClick=${() => setMenu(e.id)}>•••</button></header>
         ${isOpen && html`<div class="lf-body">
           ${(e.notes || e.modNote) && html`<p class="lf-notes">${[e.modNote, e.notes].filter(Boolean).join(' · ')}</p>`}
           ${typeof MaxCycleHint === 'function' && html`<${MaxCycleHint} pid=${pid} e=${e} />`}
           ${(adj[e.id] || {}).notes && adj[e.id].notes.length > 0 && html`<p class="lf-adj"><${Icon} n="pulse" size=${14} />${adj[e.id].notes.join(' · ')}</p>`}
-          <div class="lf-meta">${num(e.restSeconds) ? html`<span class="lf-rt"><${Icon} n="clock" size=${15} />Pauza ${e.restSeconds >= 60 ? fmtNum(e.restSeconds / 60, 1) + ' min' : e.restSeconds + ' s'}</span>` : ''}${e.tempo && html`<span>Tempo ${e.tempo}</span>`}${rms[e.id] ? html`<span>1RM ${fmtNum(rms[e.id], 1)} kg</span>` : ''}${safeUrl(e.videoUrl) && html`<a href=${safeUrl(e.videoUrl)} target="_blank" rel="noopener"><${Icon} n="play" size=${14} />Video</a>`}<${PainBtn} ex=${e.name} /></div>
+          <div class="lf-meta">${num(e.restSeconds) ? html`<span class="lf-rt"><${Icon} n="clock" size=${15} />Pauza ${e.restSeconds >= 60 ? fmtNum(e.restSeconds / 60, 1) + ' min' : e.restSeconds + ' s'}</span>` : ''}${e.tempo && html`<span>Tempo ${e.tempo}</span>`}${rms[e.id] ? html`<span>1RM ${fmtNum(rms[e.id], 1)} kg</span>` : ''}${safeUrl(e.videoUrl) && html`<a href=${safeUrl(e.videoUrl)} target="_blank" rel="noopener"><${Icon} n="play" size=${14} />Video</a>`}${F.cols.includes('kg') && typeof PlateCalc === 'function' && html`<button type="button" class="lf-plates" onClick=${() => { const k = Math.max(0, sets.findIndex((x) => !x.done)); const x = sets[k] || {}; setPlates({ eid: e.id, k, init: num(x.kg || phOf(e, x, 'kg', k)) || 20 }); }}>🏋️ Kotouče</button>`}<${PainBtn} ex=${e.name} /></div>
+          ${typeof ExMaxSpark === 'function' && F.cols.includes('kg') && html`<${ExMaxSpark} pid=${pid} name=${e.name} />`}
           ${focusOf(libEx(e.name) || e) === 'me' && html`<${MePrGoal} b=${bests[e.id]} sets=${sets} />`}
           ${focusOf(libEx(e.name) || e) !== 'me' && (() => { const top = (pv || []).filter((x) => x && x.done && num(x.kg) && num(x.reps)).sort((a, b) => (e1rm(b.kg, b.reps) || 0) - (e1rm(a.kg, a.reps) || 0))[0]; if (!top) return bests[e.id] && bests[e.id].kg ? html`<p class="lf-goal">🎯 <span>Tvůj rekord: <b>${fmtNum(bests[e.id].kg, 1)} kg</b> · ≈1RM ${fmtNum(bests[e.id].e1, 1)} kg</span></p>` : null; const kg = num(top.kg), r = num(top.reps); return html`<p class="lf-goal">🎯 <span>Minule <b>${fmtNum(kg, 1)} kg × ${r}</b>. Dnes zkus <b>${fmtNum(kg, 1)} kg × ${r + 1}</b> nebo <b>${fmtNum(kg + 2.5, 1)} kg × ${r}</b>.</span></p>`; })()}
           ${grp && html`<${PairMateSets} mates=${mates} eid=${e.id} />`}
@@ -324,7 +330,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
             ${sets.map((x, k) => { const plan = (e.sets || [])[k] || {}; return html`<div class=${cls('lf-row', x.done && 'done', x.done && x.pr && 'pr')}>
               <span class="lf-n">${plan.label ? plan.label.slice(0, 2) : k + 1}${x.done && x.pr ? html`<span class="lf-prb" title=${x.pr}>🏅</span>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
-              <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, { done: !x.done })}><${Icon} n="check" size=${20} /></button>
+              <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
               <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}
@@ -335,6 +341,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     <button type="button" class="lf-big lf-big-w" onClick=${() => setAdding(true)}>Přidat cvik</button>
     <button type="button" class="lf-big" onClick=${() => setMenu('more')}>Další</button>
     ${rest && html`<div class="lf-rest" role="status"><span>Pauza</span><b>${fmtDur(restLeft * 1000)}</b><i style=${`width:${(restLeft / rest.total) * 100}%`}></i><button type="button" onClick=${() => setRest({ ...rest, until: rest.until + 15000, total: rest.total + 15 })}>+15 s</button><button type="button" onClick=${() => setRest(null)}>Přeskočit</button></div>`}
+    ${plates && html`<${PlateCalc} init=${plates.init} onClose=${() => setPlates(null)} onUse=${(kg) => { upd(plates.eid, plates.k, { kg: String(kg) }); setPlates(null); }} />`}
     ${menu && html`<div class="lf-sheet-bg" onClick=${() => setMenu(null)}><div class="lf-sheet" onClick=${(ev) => ev.stopPropagation()}>${menu === 'more' ? html`
         <label class="lf-sh-note"><span>Poznámka k tréninku</span><textarea class="inp" rows="3" value=${note} placeholder="Jak ses cítil, co bolelo, co bylo těžké…" onInput=${(ev) => { setNote(ev.target.value.slice(0, 1000)); save(log, { note: ev.target.value.slice(0, 1000) }); }}></textarea></label>
         <button type="button" class="lf-sh-i" onClick=${() => { setMenu(null); setAdding(true); }}><span class="lf-sh-ic"><${Icon} n="plus" size=${20} /></span>Přidat cvik</button>

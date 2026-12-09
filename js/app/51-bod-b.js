@@ -84,7 +84,7 @@ function BodBView() {
         <p><b>Rychlostně</b> — se zátěží 50 % z 2,0 × BW (tedy 1,0 × BW) pohne Lower body cvikem aspoň 1,0 m/s. Bere se z DE záznamů (poslední 4 měsíce), jinak odhad z profilu zátěž–rychlost.</p>
         <p><b>Klouby</b> — žádná bolest a pohybové vyšetření zelené, nejvýš lehce žluté („Ok“).</p>
         <p><b>Reaktivně</b> — v každém vyšetřeném kloubu cítí protažení a nemá otevřené zranění pojivové tkáně. Jakmile zranění uzavřeš jako vyřešené (isometric continuum zvládnuté), přestane bránit.</p>
-        <p class="muted">Bolest z wellness (posledních 7 dní) nebo z vyšetření shodí Klouby a Reaktivně. Aktivní zranění shodí všechny čtyři oblasti, dokud ho neuzavřeš jako vyřešené.</p>
+        <p class="muted">Bolest (wellness 7 dní / vyšetření) shodí Klouby a Reaktivně. Aktivní zranění shodí vše, dokud ho neuzavřeš.</p>
       </div>
     <//>
   </div>`;

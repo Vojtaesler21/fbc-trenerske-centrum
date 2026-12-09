@@ -40,7 +40,7 @@ function TacticsView() {
   const create = () => { const id = uid(); put('tactics', id, { title: '', category: catF || 'rozehravka', cat: S.ui.cat !== 'all' ? S.ui.cat : '', system: '', description: '', principles: '', roles: '', videoUrl: '', drillIds: [], board: emptyBoard(), published: false, createdBy: S.me.id, createdAt: Date.now() }); setOpen({ id, edit: true }); };
   const counts = {}; Object.values(S.d.tactics).forEach((t) => (counts[t.category] = (counts[t.category] || 0) + 1));
   return html`<div class="page">
-    <${PageHead} eyebrow="Herní model klubu" title="Taktika" sub="Playbook: rozehrávky, přesilovky, oslabení, presink a standardky jako animované situace s principy a úkoly hráčů." actions=${html`<${Btn} kind="primary" icon="plus" onClick=${create}>Nová situace<//>`} />
+    <${PageHead} eyebrow="Herní model klubu" title="Taktika" sub="Rozehrávky, přesilovky, oslabení, presink a standardky – animovaně." actions=${html`<${Btn} kind="primary" icon="plus" onClick=${create}>Nová situace<//>`} />
     <div class="row gap-s wrap"><input class="inp grow" placeholder="Hledat situaci, princip…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat taktiku" /></div>
     <div class="chips"><button type="button" class=${cls('chip', !catF && 'on')} onClick=${() => setCatF('')}>Vše<span class="chip-n">${Object.keys(S.d.tactics).length}</span></button>
       ${Object.entries(TACTIC_CATS).map(([k, c]) => html`<button type="button" class=${cls('chip chip-type', catF === k && 'on')} style=${`--tc:${c.color}`} onClick=${() => setCatF(catF === k ? '' : k)}><span class="ttag-dot"></span>${c.label}${counts[k] ? html`<span class="chip-n">${counts[k]}</span>` : ''}</button>`)}</div>
@@ -50,7 +50,7 @@ function TacticsView() {
         <span class="muted small">${(t.principles || t.description || '').split('\n').filter((l) => l.trim())[0] || 'Doplňte principy'}</span>
         <span class="tcard-f">${t.system && html`<span>${t.system}</span>`}<span>${t.cat ? catById(t.cat).short : 'Celý klub'}</span>${t.board && t.board.steps && t.board.steps.length > 1 ? html`<span>${t.board.steps.length} kroků</span>` : ''}${t.published && html`<span class="tone-ok">● hráči vidí</span>`}</span></div>
     </button>`; })}</div>
-    ${!list.length && html`<${Empty} icon="board" title="Playbook je zatím prázdný">Začněte rozehrávkou nebo přesilovkou. Nakreslete postavení, přidejte kroky pohybu a principy, které mají hráči znát.<//>`}
+    ${!list.length && html`<${Empty} icon="board" title="Playbook je zatím prázdný">Začni rozehrávkou nebo přesilovkou: postavení, pohyb a principy.<//>`}
     ${open && S.d.tactics[open.id] && html`<${TacticModal} id=${open.id} startEdit=${open.edit} onClose=${() => setOpen(null)} />`}
   </div>`;
 }

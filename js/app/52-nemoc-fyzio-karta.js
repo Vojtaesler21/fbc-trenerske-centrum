@@ -84,7 +84,7 @@ function IllnessView({ pid } = {}) {
       <div class="ill-l">${(all ? closed : closed.slice(0, 6)).map((m) => html`<${IllRow} m=${m} onOpen=${() => setForm(clone(m))} />`)}</div>
       ${closed.length > 6 && html`<button type="button" class="duo-more ill-more" onClick=${() => setAll(!all)}>${all ? 'Méně' : 'Vše'}</button>`}
     <//>`}
-    <p class="muted small">Nemocný hráč se automaticky označí jako „mimo trénink“, po uzdravení zase „k dispozici“. Nemoc se nepočítá do zranění ani do bodu B.</p>
+    <p class="muted small">Nemocný = sám „mimo trénink“, po uzdravení zpět. Do zranění ani bodu B se nepočítá.</p>
     ${form && html`<${IllnessForm} init=${form} onClose=${() => setForm(null)} />`}
   </div>`;
 }
@@ -101,7 +101,7 @@ PlayerPhysio = function ({ id, p }) {
     ${sub === 'inj' && html`<${_PlayerPhysio} id=${id} p=${p} />`}
     ${sub === 'ill' && html`<${IllnessView} pid=${id} />`}
     ${sub === 'diag' && html`<div class="stack">
-      <p class="muted small">Pohybové vyšetření kloubů — hráč ho vidí ve své kartě (jen čtení). Výsledek se propisuje do bodu B (Klouby, Reaktivně).</p>
+      <p class="muted small">Vyšetření kloubů – hráč ho vidí v kartě, počítá se do bodu B.</p>
       ${typeof Reassessment === 'function' && html`<${Reassessment} pid=${id} />`}
       <${MovementScreen} c=${c} save=${save} />
     </div>`}
@@ -142,7 +142,7 @@ function GymLibraryPage({ sub }) {
   const set = (v) => { pref.set('gymlib', v); setTab(v); };
   const nEx = Object.keys(S.d.gymex || {}).length, nG = Object.keys(S.d.gyms || {}).length;
   return html`<div class="page">
-    <${PageHead} eyebrow="Silově kondiční příprava" title="Knihovna cviků" sub="Cviky pro gym a hotové gymy, ze kterých se skládají tréninky a programy." />
+    <${PageHead} eyebrow="Silově kondiční příprava" title="Knihovna cviků" sub="Cviky a gymy pro tréninky a programy." />
     <${Seg} value=${tab} onChange=${set} options=${[['cviky', 'Cviky' + (nEx ? ' · ' + nEx : '')], ['gymy', 'Gymy' + (nG ? ' · ' + nG : '')]]} />
     ${tab === 'cviky' ? html`<${GymLibrary} />` : html`<${GymsView} />`}
   </div>`;

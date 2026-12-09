@@ -113,7 +113,7 @@ function BulkStrengthForm({ ps, body, onClose }) {
         <td><input class="inp inp-xs" inputMode="numeric" value=${r.reps} aria-label=${p.name + ' opakování'} onInput=${(e) => upd(p.id, { reps: e.target.value })} /></td>
         <td class="tnum">${rm ? fmtNum(rm, 1) : '—'}</td><td>${rel ? html`<span class=${'pill pill-' + band.tone}>${fmtNum(rel, 2)}×</span>` : '—'}</td></tr>`; })}
     </tbody></table></div>
-    <p class="muted small">BW se předvyplní z posledního vážení. Když ho změníte, uloží se jako nová hmotnost hráče a všechny poměry a zátěže „× BW“ se přepočítají.</p>
+    <p class="muted small">BW z posledního vážení. Změna se uloží a „× BW“ se přepočítá.</p>
   <//>`;
 }
 
@@ -302,7 +302,7 @@ function DiagnosticsView() {
       <${StrengthsCard} pid=${cur.p.id} compact />
       ${(() => { const plan = limitationPlan(cur.p.id); return html`<${Card} title="Návrh tréninku na omezení" eyebrow="Vytvoří se jedním klikem · pak jde upravit">
         <div class="plan">${plan.blocks.filter((b) => b.exercises.length).map((b) => html`<div class="plan-b"><b>${b.title}</b><span class="muted small">${b.notes}</span><ul class="bul">${b.exercises.map((e) => html`<li>${e.name}<span class="muted small"> · ${(e.sets || []).map((s) => s.reps).filter(Boolean).slice(0, 2).join(', ')}</span></li>`)}</ul></div>`)}</div>
-        ${!Object.keys(S.d.gymex).some((k) => S.d.gymex[k].kind) && html`<p class="muted small">Tip: v Kondice → Zásobník cviků načtěte klubový zásobník, návrhy pak používají vaše uložené cviky a videa.</p>`}
+        ${!Object.keys(S.d.gymex).some((k) => S.d.gymex[k].kind) && html`<p class="muted small">Tip: načti zásobník v Kondice → Zásobník cviků, návrhy pak použijí tvoje cviky a videa.</p>`}
       <//>`; })()}
       ${sessions.length > 0 && html`<${Card} title="Tréninky na omezení"><div class="slist slist-flat">${sessions.map((s) => html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}><span class="srow-d"><b>${s.date ? relDay(s.date) : '—'}</b></span><span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${s.focus || ''}</span></span><${Pill} tone=${s.status === 'done' ? 'ok' : 'mute'}>${SESSION_STATUS[s.status || 'planned']}<//></button>`)}</div><//>`}
     </div>`}

@@ -1,6 +1,11 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'V sériích je šedě vidět, kolik jsi dal minule (nebo plán trenéra). Začneš psát = zmizí; odškrtneš bez psaní = doplní se.', kde: 'Můj trénink → cvik', p: 1 },
+  { d: '2026-12-09', t: 'Kotouče: ťukáním přidáváš kotouče na osu a vidíš celkovou váhu, Použít ji zapíše do série.', kde: 'Můj trénink → cvik → Kotouče', p: 1 },
+  { d: '2026-12-09', t: 'Graf maxima z posledních tréninků přímo u cviku.', kde: 'Můj trénink → cvik', p: 1 },
+  { d: '2026-12-09', t: 'Typy cviků mají barvy (ME červená, DE modrá, HE oranžová…). Grafy se ukazují i se zapnutým Omezit pohyb na iPhonu.', kde: 'Tréninky', p: 1 },
+  { d: '2026-12-09', t: 'Kratší a jasnější vysvětlivky v celé aplikaci.', kde: 'Všude', p: 1 },
   { d: '2026-12-09', t: 'Vyhledávání cviků je 20–35× rychlejší (dřív půl sekundy na každé písmeno). Přehled se po zápisu hráče přepočítá 4× rychleji – jen ten hráč, ne celý tým.', kde: 'Přidat cvik · Knihovna cviků · Přehled', p: 1 },
   { d: '2026-12-09', t: 'Typ cviku (ME, DE, HE, RE, GPP, CARs…) změníš přímo v řádku cviku v tréninku – mění se i co hráč zapisuje (DE = m/s), série zůstanou.', kde: 'Kalendář → gym trénink → cvik → Typ'  },
   { d: '2026-12-09', t: 'Trénink pro jednoho hráče jedním klikem – tlačítko + Trénink na kartě hráče (bez programu).', kde: 'Hráči → hráč → + Trénink' },
@@ -43,7 +48,7 @@ function NewsPage() {
   useEffect(() => { pref.set('news-seen', today()); notify(); }, []);
   const days = [...new Set(l.map((x) => x.d))].sort().reverse();
   return html`<div class="page">
-    <${PageHead} eyebrow="Log změn" title="Novinky" sub="Co se v aplikaci změnilo za posledních 7 dní. Starší položky se mažou samy." />
+    <${PageHead} eyebrow="Log změn" title="Novinky" sub="Změny za posledních 7 dní." />
     ${days.map((d) => html`<${Card} title=${fmtDate(d, { weekday: true })} eyebrow=${l.filter((x) => x.d === d).length + ' změn'}>
       ${l.filter((x) => x.d === d).map((x) => html`<div class="cn-i"><div>${x.t}</div><div class="muted small">Kde: ${x.kde}</div></div>`)}
     <//>`)}

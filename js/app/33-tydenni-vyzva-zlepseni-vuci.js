@@ -50,7 +50,7 @@ function TeamChallenge({ pid, cat }) {
   return html`<${Card} title=${html`Týdenní výzva <${Info} k="challenge" />`} eyebrow=${`Kdo se nejvíc zlepšil sám proti sobě · ${fmtShort(ws)}–${fmtShort(addDays(ws, 6))}`}>
     ${show.length ? html`<${BoardRows} rows=${show} me=${pid} />` : html`<p class="muted small">Tento týden zatím nikdo. Zapiš trénink a buď první v žebříčku!</p>`}
     ${mine ? html`<p class="small"><b>${mine.rank}. místo</b> · zlepšil ses v ${mine.up} z ${mine.of} cviků.${mine.rank > 1 ? ' Překonej se v dalším tréninku a posuň se nahoru!' : ' Jsi na špici — udrž to!'}</p>`
-      : html`<p class="muted small">Do žebříčku se dostaneš, když tento týden zopakuješ cvik, který jsi cvičil v posledních 4 týdnech.</p>`}
+      : html`<p class="muted small">Do žebříčku: zopakuj tento týden cvik z posledních 4 týdnů.</p>`}
   <//>`;
 }
 

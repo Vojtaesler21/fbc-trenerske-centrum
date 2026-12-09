@@ -760,3 +760,30 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 /* typ cviku (ME / DE …) v řádku tréninku: vidět i na telefonu, zvýrazněný když je nastavený */
 .gex-h .meth-sel { display: inline-block !important; min-width: 64px; font-weight: 700; }
 .gex-h .meth-sel.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+/* šedá nápověda „minule" v polích série (při psaní zmizí) */
+.lf-in::placeholder { color: var(--muted); opacity: .6; font-weight: 700; }
+/* kotoučová kalkulačka */
+.pc { display: flex; flex-direction: column; gap: 14px; }
+.pc-total { text-align: center; font-size: 15px; color: var(--muted); } .pc-total b { font-size: 44px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pc-bar { display: flex; align-items: center; justify-content: center; min-height: 100px; overflow: hidden; }
+.pc-axle { width: 70px; height: 10px; border-radius: 3px; background: linear-gradient(#bbb, #777); flex: none; }
+.pc-side { display: flex; align-items: center; gap: 2px; min-width: 20px; }
+.pc-side::after { content: ''; width: 26px; height: 8px; background: #888; border-radius: 0 3px 3px 0; }
+.pc-l::after { display: none; } .pc-l::before { content: ''; width: 26px; height: 8px; background: #888; border-radius: 3px 0 0 3px; }
+.pc-p { display: block; width: 13px; height: var(--h); border-radius: 3px; background: var(--c); border: 1px solid rgba(0,0,0,.35); padding: 0; cursor: pointer; animation: pcIn .22s var(--ease-out, ease-out); }
+@keyframes pcIn { from { transform: scaleY(.3); opacity: 0; } }
+.pc-add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pc-b { min-height: 48px; border-radius: 12px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--ink); font-weight: 800; font-size: 16px; cursor: pointer; }
+.pc-b:active { transform: scale(.94); }
+.pc-hint { text-align: center; }
+.lf-plates { border: 1px solid var(--line2); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+.exs { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 8px; }
+.exs .spark { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .pc-p { animation: none; } }
+/* „Omezit pohyb" (iPhone): animace jsou vypnuté → čára grafu se nesmí schovávat za animací vykreslení */
+@media (prefers-reduced-motion: reduce) { .spark-l { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; } }
+/* barvy typů cviku: ME červená, HE oranžová, RE fialová, GPP zelená, DE modrá, mobilita šedá */
+.mt-me { --mc: #e3122f; } .mt-he { --mc: #f08a24; } .mt-rm { --mc: #9b5de5; } .mt-gpp { --mc: #2fa55a; } .mt-de { --mc: #2f8fe4; }
+.mt-cars, .mt-pails, .mt-pimas, .mt-himas { --mc: #8a94a6; }
+.mchip { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #fff; background: var(--mc); }
+.gex-h .meth-sel.on[class*=mt-] { color: var(--mc); border-color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, transparent); }

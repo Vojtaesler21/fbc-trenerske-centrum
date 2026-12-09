@@ -63,7 +63,7 @@ function StaffAdmin() {
       <label class="switch" title="Může spravovat trenéry a nastavení"><input type="checkbox" checked=${!!s.admin} onChange=${(e) => patch('staff', s.id, { admin: e.target.checked })} /><span class="switch-t"></span><span class="small">Správce</span></label>
       ${s.id !== S.me.id && html`<${ConfirmBtn} small confirm="Odebrat?" onConfirm=${() => del('staff', s.id)}>${''}<//>`}
     </div>`)}</div>
-    <p class="muted small">Nový trenér se objeví nahoře v Nových žádostech s kódem. Role určuje, co vidí (zdraví, správa). Odebráním ze seznamu se nezruší přístup k datům — ten odeberete smazáním e-mailu z tabulky app_members v Supabase.</p>
+    <p class="muted small">Nový trenér se objeví v Nových žádostech. Role určuje, co vidí. Odebrání ze seznamu nezruší přístup – ten zrušíš smazáním e-mailu v app_members (Supabase).</p>
   </div>`;
 }
 function MyProfile() {
@@ -129,13 +129,13 @@ function DataTools() {
   return html`<div class="stack">
     <${StorageCard} />
     <${Card} title="Záloha" eyebrow="Celá databáze klubu do jednoho souboru">
-      <p class="muted small">Stáhne tréninky, hráče, testy, karty, fyzio, cvičení i nastavení. Soukromé karty trenérů se nezálohují.</p>
+      <p class="muted small">Stáhne všechna data klubu kromě soukromých karet trenérů.</p>
       <${Btn} icon="download" onClick=${backup}>Stáhnout zálohu (JSON)<//>
     <//>
     ${canManage() && html`<${Card} title="Import" eyebrow="Ze staré aplikace, ze zálohy nebo exportovaného cvičení">
       <details class="howto"><summary>Jak přenést data ze staré aplikace (ChatGPT)</summary>
         <ol class="steps-ol small"><li>Ve staré aplikaci buďte přihlášený jako šéftrenér.</li><li>Do adresního řádku za adresu aplikace připište <code>/api/state</code> a potvrďte.</li><li>Označte celý text (Cmd+A), zkopírujte (Cmd+C) a vložte ho sem.</li></ol>
-        <p class="small muted">Převedou se hráči, tréninky, cvičení s diagramy, gym plány, kondiční karty (pohybové vyšetření, testy, Point B), období, sestavy a zátěž. Trenérské účty se nepřevádí — trenéři se přihlásí e-mailem.</p></details>
+        <p class="small muted">Převede všechna data klubu. Účty trenérů ne – ti se přihlásí e-mailem.</p></details>
       <textarea class="inp mono" rows="6" placeholder="Sem vložte JSON…" value=${text} onInput=${(e) => setText(e.target.value)} aria-label="Data k importu"></textarea>
       <div class="row gap-s wrap"><${Btn} onClick=${() => analyze(text)} disabled=${!text.trim()}>Zkontrolovat<//><label class="btn btn-ghost"><${Icon} n="upload" size=${17} /><span>Nahrát soubor</span><input type="file" accept=".json,application/json" hidden onChange=${(e) => e.target.files[0] && readFile(e.target.files[0])} /></label></div>
       ${plan && html`<div class="import-plan">

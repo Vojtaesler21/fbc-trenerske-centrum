@@ -270,7 +270,7 @@ function BlockGymCheck({ block, gym, prefix }) {
       : bad.length ? html`<b>Nestačí vybavení:</b> ${bad.map((r) => html`<span class="gchk-x">${(EQUIP[r.k] || {}).l} — ${r.who.join(', ')} potřebují ${r.need}, v gymu ${r.have}</span>`)}`
       : html`<span>Vybavení v ${gym.name || 'gymu'} stačí (${rows.map((r) => (EQUIP[r.k] || {}).l).join(', ')})</span>`}</span>
     ${gym && (gym.items || []).length > 0 && html`<${Btn} small icon="board" onClick=${() => setMap(true)}>Rozmístění<//>`}
-    ${map && html`<${Modal} wide title=${`Blok ${prefix} · ${gym.name || 'gym'}`} onClose=${() => setMap(false)}><${GymMap} gym=${gym} assign=${assignStations(block, gym, prefix)} /><p class="muted small">Barevně zvýrazněné vybavení používá tento blok (kód cviku). Rozmístění vybavení upravíte v Kondice → Cviky a gymy → Gymy.</p><//>`}
+    ${map && html`<${Modal} wide title=${`Blok ${prefix} · ${gym.name || 'gym'}`} onClose=${() => setMap(false)}><${GymMap} gym=${gym} assign=${assignStations(block, gym, prefix)} /><p class="muted small">Zvýrazněné vybavení používá tento blok. Rozmístění: Kondice → Cviky a gymy → Gymy.</p><//>`}
   </div>`;
 }
 function GymSelect({ value, onChange }) {
@@ -335,7 +335,7 @@ function GymEditor({ id, onBack }) {
         ${(EQUIP[cur.type] || {}).qty && html`<${Field} label="Počet (souprav / kusů)"><input class="inp inp-xs" inputMode="numeric" value=${cur.qty ?? 1} onChange=${(ev) => updCur({ qty: clamp(num(ev.target.value) || 1, 1, 99) })} /><//>`}
         <${Field} label="Rozměr · m"><div class="row gap-xs"><input class="inp inp-xs" inputMode="decimal" value=${num(cur.w) || EQUIP[cur.type].w} aria-label="Šířka" onChange=${(ev) => updCur({ w: clamp(num(ev.target.value) || 1, 0.2, 40) })} /><span class="muted">×</span><input class="inp inp-xs" inputMode="decimal" value=${num(cur.h) || EQUIP[cur.type].h} aria-label="Délka" onChange=${(ev) => updCur({ h: clamp(num(ev.target.value) || 1, 0.2, 40) })} /></div><//>
         <div class="row gap-s wrap"><${Btn} small icon="copy" onClick=${() => { const c = { ...cur, id: uid().slice(0, 8), x: clamp(cur.x + 0.5, 0, (num(g.w) || 20) - 0.5), y: clamp(cur.y + 0.5, 0, (num(g.h) || 12) - 0.5) }; save([...items, c]); setSel(c.id); }}>Duplikovat<//><${Btn} small onClick=${() => updCur({ rot: cur.rot ? 0 : 1 })}>Otočit o 90°<//><${Btn} small kind="danger" icon="trash" onClick=${() => { save(items.filter((x) => x.id !== sel)); setSel(null); }}>Odebrat<//></div>
-      </div>` : html`<p class="muted small">Vybrané vybavení můžete přejmenovat (např. „Klec 1“), změnit počet, rozměr nebo otočit.</p>`}
+      </div>` : html`<p class="muted small">Vybavení jde přejmenovat, změnit počet, rozměr nebo otočit.</p>`}
       <div class="chips gpal">${Object.entries(EQUIP).map(([k, q]) => html`<button type="button" class="chip chip-s" onClick=${() => add(k)}><i class="gp-dot" style=${'background:' + q.c}></i>${q.l}${sup[k] ? html`<span class="chip-n">${sup[k]}</span>` : ''}</button>`)}</div>
     <//>
     <div class="row between wrap gap-s"><span class="muted small">${used ? `Používá ${used} tréninků. ` : ''}Při plánování gym tréninku vyberte tento gym — v každém bloku se zkontroluje, jestli vybavení stačí.</span><${ConfirmBtn} small confirm="Smazat gym?" onConfirm=${() => { del('gyms', id); onBack(); }}>Smazat gym<//></div>
@@ -347,7 +347,7 @@ function GymsView() {
   if (open && S.d.gyms[open]) return html`<${GymEditor} id=${open} onBack=${() => setOpen(null)} key=${open} />`;
   const create = () => { const id = uid(); put('gyms', id, { name: '', w: 20, h: 12, notes: '', items: [], createdBy: S.me.id, createdAt: Date.now() }); setOpen(id); };
   return html`<div class="stack">
-    <div class="row between wrap gap-s"><p class="muted small" style="max-width:62ch">Gym = prostor a vybavení. U gym tréninku pak vyberete, kde se cvičí, a aplikace v každém bloku hlídá, aby víc cviků nepotřebovalo stejné vybavení, než kolik ho je.</p><${Btn} kind="primary" icon="plus" onClick=${create}>Nový gym<//></div>
+    <div class="row between wrap gap-s"><p class="muted small" style="max-width:62ch">Gym = prostor a vybavení. Aplikace pak hlídá, aby blok nepotřeboval víc vybavení, než je.</p><${Btn} kind="primary" icon="plus" onClick=${create}>Nový gym<//></div>
     <div class="ccgrid">${list.map((g) => { const sup = gymSupply(g); return html`<button type="button" class="ccx" onClick=${() => setOpen(g.id)}>
       <div class="ccx-h"><${Icon} n="dumbbell" /><div class="grow"><b>${g.name || 'Bez názvu'}</b><span class="muted small">${fmtNum(num(g.w) || 20, 0)} × ${fmtNum(num(g.h) || 12, 0)} m · ${(g.items || []).length} kusů vybavení</span></div></div>
       <div class="gmini"><${GymPlan} gym=${g} /></div>
@@ -394,7 +394,7 @@ function VariantPicker({ name, onPick, onClose }) {
     onPick(v.name, v); toast('Varianta: ' + v.name);
   };
   return html`<${Modal} title=${'Varianta · ' + root0.name} onClose=${onClose} footer=${html`<span class="muted small grow">${label ? root0.name + ' · ' + label : 'Vyberte úpravu'}</span><${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" disabled=${!label} onClick=${pick}>Použít variantu<//>`}>
-    <p class="muted small">Varianta se eviduje jako samostatný cvik — vlastní maximálka, historie i osobní rekordy. <${Info} k="variant" /></p>
+    <p class="muted small">Varianta = samostatný cvik s vlastním maximem a rekordy. <${Info} k="variant" /></p>
     <div class="chips">${VARIANT_MODS.map(([k, l, u]) => html`<button type="button" class=${cls('chip', mods[k] != null && 'on')} onClick=${() => tog(k, u)}>${l}</button>`)}</div>
     ${VARIANT_MODS.filter(([k, , u]) => u && mods[k] != null).map(([k, l, u]) => html`<${Field} label=${l + (u === 'txt' ? '' : ' (' + u + ')')}><input class="inp inp-xs" value=${mods[k] === true ? '' : mods[k]} placeholder=${u === 'cm' ? '5' : u === 's' ? '2' : u === 'desky' ? '2' : '31X1'} onInput=${(ev) => setMods({ ...mods, [k]: ev.target.value.slice(0, 12) })} /><//>`)}
     ${kids.length > 0 && html`<div class="stack-s"><div class="field-l">Existující varianty</div><div class="list">${kids.map((g) => html`<button type="button" class="list-i list-row" onClick=${() => { onPick(g.name, g); }}><b class="grow">${g.name}</b><${Icon} n="chevR" /></button>`)}</div></div>`}

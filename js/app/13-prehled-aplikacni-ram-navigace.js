@@ -131,7 +131,7 @@ function App() {
         <${NotifyBell} />
         <${Btn} icon="search" title="Hledat" onClick=${() => setSearch(true)} />
       </header>
-      ${S.mode === 'local' && html`<div class="banner">Ukázkový režim: aplikace není připojená k databázi, data (ukázková) zůstávají jen v tomto prohlížeči.</div>`}
+      ${S.mode === 'local' && html`<div class="banner">Ukázkový režim: bez databáze, data jen v tomto prohlížeči.</div>`}
       ${pendingMe && html`<div class="banner banner-warn">Čekáš na přidělení role od šéftrenéra.${myStaff() && myStaff().code ? html` Pošli mu kód <b class="req-code">${myStaff().code}</b>.` : ''} Zatím vidíš základní přehled.</div>`}
       ${S.stale && S.mode === 'cloud' && html`<div class="banner banner-warn">Data klubu se zatím nepodařilo načíst. Zobrazený stav může být neúplný.</div>`}
       <main class="content"><div class="route-anim" key=${r}><${ErrorGuard}>${routeView(r)}<//></div></main>

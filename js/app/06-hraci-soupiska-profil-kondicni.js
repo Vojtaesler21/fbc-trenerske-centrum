@@ -165,7 +165,7 @@ function MovementScreen({ c, save }) {
         ${j.moves.map((m) => html`<div class="mt-r"><span class="mt-l">${MOVE_LABEL[m] || m}</span>
           ${j.sided ? [Cell({ k: `${j.id}_left_${m}` }), Cell({ k: `${j.id}_right_${m}` })] : Cell({ k: `${j.id}_${m}` })}</div>`)}
       </div>
-      <p class="muted small">Prázdné pole znamená nezaznamenaný údaj. Levá a pravá označují vyšetřovanou končetinu.</p>
+      <p class="muted small">Prázdné = nezměřeno. L / P = vyšetřovaná strana.</p>
       ${c.pid && (() => { const cs = casesForJoint(c.pid, j.id); const st = jointStatus(mv, j); return cs.length ? html`<div class="alert alert-bad small"><${Icon} n="cross" size=${15} /><div>Aktivní zranění: ${cs.map((m) => `${m.area} — ${m.diagnosis || m.type}, fáze ${m.stage || 1}/6`).join(' · ')}${canMed() ? html` <button type="button" class="link" onClick=${() => { pref.set('ptab', 'physio'); go('h-' + c.pid); }}>otevřít fyzio</button>` : ''}</div></div>` : st.status === 'pain' && canMed() ? html`<div class="alert alert-warn small"><${Icon} n="alert" size=${15} /><div>Ve vyšetření je bolest. <button type="button" class="link" onClick=${() => { newCaseFrom(c.pid, JOINT_AREA[j.id], { diagnosis: 'Bolest ve vyšetření · ' + j.label }); toast('Fyzio případ založen'); pref.set('ptab', 'physio'); go('h-' + c.pid); }}>Založit fyzio případ</button></div></div>` : null; })()}
     <//>
   </div>`;

@@ -83,7 +83,7 @@ const METHOD_SHORT = { me: 'ME', he: 'HE', rm: 'RE', gpp: 'GPP', de: 'DE', cars:
 function MethodTag({ e, onChange }) {
   const m = methodOf(e);
   const set = (k) => { const MM = METHODS[k]; onChange(MM ? { method: k, ...(MM.extra || {}), track: METHOD_TRACK[k] || ['kg', 'reps'], ...((e.sets || []).length ? {} : { sets: MM.make({}) }) } : { method: '' }); };
-  return html`<select class=${cls('inp sel body-sel meth-sel', m && 'on')} value=${m} aria-label="Typ cviku" title=${METHODS[m] ? METHODS[m].label : 'Typ cviku'} onChange=${(ev) => set(ev.target.value)}>
+  return html`<select class=${cls('inp sel body-sel meth-sel', m && 'on', m && 'mt-' + m)} value=${m} aria-label="Typ cviku" title=${METHODS[m] ? METHODS[m].label : 'Typ cviku'} onChange=${(ev) => set(ev.target.value)}>
     <option value="">Typ…</option>${Object.entries(METHODS).map(([k, x]) => html`<option value=${k} title=${x.label}>${METHOD_SHORT[k] || x.label}</option>`)}</select>`;
 }
 /* guessMethod je čistě podle textu – výsledek se pamatuje (volá se pro každou sérii) */
@@ -95,3 +95,5 @@ function MethodTag({ e, onChange }) {
     return v;
   };
 }
+/* barevný štítek typu cviku (ME / DE …) – v tréninku hráče u názvu cviku */
+const MethodChip = ({ e }) => { const m = methodOf(e); return m && METHOD_SHORT[m] ? html`<span class=${'mchip mt-' + m} title=${METHODS[m].label}>${METHOD_SHORT[m]}</span>` : null; };

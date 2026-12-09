@@ -29,7 +29,7 @@ buildCard = function (pid) {
 function PlayerScreenView({ c }) {
   if (!c.screen) return html`<${Card} title="Pohybové vyšetření" eyebrow="Kondiční karta"><p class="muted small">Trenér ti zatím pohybové vyšetření nezapsal.</p><//>`;
   return html`<${Card} title="Pohybové vyšetření" eyebrow=${c.screen.at ? 'Aktualizováno ' + fmtTs(c.screen.at) : 'Kondiční karta'}>
-    <p class="muted small">Výsledky vyšetření od trenéra. Klepni na kloub a uvidíš rozsah a projevy (upravuje trenér).</p>
+    <p class="muted small">Vyšetření od trenéra. Klepni na kloub pro detail.</p>
     <div class="ro-screen"><${MovementScreen} c=${{ movement: c.screen.movement }} save=${() => toast('Vyšetření upravuje trenér', 'warn')} /></div>
   <//>`;
 }
@@ -93,7 +93,7 @@ function PlayerHealthView({ c }) {
   return html`<${Card} title="Moje zdraví" eyebrow=${act.length ? plural(act.length, 'aktivní zranění', 'aktivní zranění', 'aktivních zranění') : 'Bez aktivního zranění'}>
     ${av && html`<div class=${'alert alert-' + (av.tone === 'ok' ? 'info' : av.tone === 'warn' ? 'warn' : 'bad')}><${Icon} n="cross" size=${16} /><div><b>${av.label}</b>${c.avail.note ? ' · ' + c.avail.note : ''}</div></div>`}
     ${act.map((m) => html`<${Case} m=${m} open=${true} />`)}
-    ${!med.length && html`<p class="muted small">Nemáš zapsané žádné zranění. Když tě něco bolí, napiš to v ranním dotazníku nebo trenérovi.</p>`}
+    ${!med.length && html`<p class="muted small">Bez zranění. Když něco bolí, napiš to ráno do dotazníku nebo trenérovi.</p>`}
     ${old.length > 0 && html`<details class="howto"><summary>Starší zranění (${old.length})</summary><div class="stack-s">${old.map((m) => html`<${Case} m=${m} open=${false} />`)}</div></details>`}
   <//>`;
 }

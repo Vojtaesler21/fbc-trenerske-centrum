@@ -127,7 +127,7 @@ function CoachOwnCard({ pid }) {
 /* Moje karta (menu): údaje pro ostatní trenéry + vlastní váha, maximálky, diagnostika, zdraví */
 function MyCardPage() {
   return html`<div class="page">
-    <${PageHead} eyebrow="Karta trenéra" title="Moje karta" sub="Tvoje údaje pro ostatní trenéry, váha, maximálky, diagnostika a zdraví."
+    <${PageHead} eyebrow="Karta trenéra" title="Moje karta" sub="Tvoje údaje, váha, maxima, diagnostika a zdraví."
       actions=${html`<${Btn} icon="users" onClick=${() => go('karty')}>Všichni trenéři<//>`} />
     <${CoachWellness} />
     <${CoachOwnCard} pid=${selfPidOf()} />

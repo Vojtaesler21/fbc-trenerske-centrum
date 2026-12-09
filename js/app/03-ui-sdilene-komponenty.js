@@ -146,7 +146,7 @@ function ErrorGuard({ children }) {
   });
   if (err) return html`<div class="card stack-s" style="margin:12px 0">
     <b>Tahle obrazovka narazila na chybu</b>
-    <p class="muted small">Nic se neztratilo – zapsaná data jsou uložená. Zkus to znovu, případně se vrať na přehled.</p>
+    <p class="muted small">Data jsou uložená. Zkus to znovu nebo se vrať na přehled.</p>
     <code class="small" style="white-space:pre-wrap;word-break:break-word;opacity:.7">${String((err && err.message) || err).slice(0, 300)}</code>
     <div class="row gap-s wrap"><${Btn} kind="primary" icon="check" onClick=${reset}>Zkusit znovu<//><${Btn} onClick=${() => { reset(); if (S.mode !== 'portal') go('prehled'); }}>Na přehled<//></div>
   </div>`;
