@@ -397,14 +397,16 @@ function CoachPlans({ pid, onStart }) {
 }
 function MyTrainingView() {
   const pid = selfPidOf();
-  const [sid, setSid] = useState(null);
+  const run = pref.get('own-run', null) && S.d.sessions[pref.get('own-run', null)] ? pref.get('own-run', null) : null;
+  const [sid, setSid] = useState(run);
+  const start = (id) => { pref.set('own-run', id); setSid(id); }; // spuštěný trénink si pamatujeme, dokud ho nedokončíš
   useEffect(() => { ensureSelf(); }, []);
   const s = sid && S.d.sessions[sid];
   const create = (id, ev) => { ensureSelf(); put('sessions', id, { type: 'gym', date: ev.date, start: ev.start, title: ev.title, focus: 'Můj trénink', status: 'done', published: false, playerIds: [pid], items: [], src: 'self', owner: S.me.id, blocks: cleanOwnBlocks(ev.blocks), ...(ev.grp ? { grp: ev.grp } : {}), createdAt: Date.now() }); };
-  if (s) return html`<div class="page"><button type="button" class="link" onClick=${() => setSid(null)}><${Icon} n="chevL" /> Moje tréninky</button><h2 class="calbar-t">${sessionTitle(s)}</h2><${KioskGym} pid=${pid} s=${s} sid=${sid} onFinish=${() => { toast('Trénink uložen do tvé historie', 'ok'); setSid(null); }} /></div>`;
+  if (s) return html`<div class="page"><button type="button" class="link" onClick=${() => setSid(null)}><${Icon} n="chevL" /> Moje tréninky</button><h2 class="calbar-t">${sessionTitle(s)}</h2><${KioskGym} pid=${pid} s=${s} sid=${sid} onFinish=${() => { toast('Trénink uložen do tvé historie', 'ok'); if (pref.get('own-run', null) === sid) pref.set('own-run', null); setSid(null); }} /></div>`;
   return html`<div class="page">
     <${PageHead} eyebrow="Pro trenéry" title="Můj trénink" sub="Tvoje vlastní tréninky. Evidují se jen tobě, hráči je nevidí." />
-    <div class="stack" style="max-width:760px"><${CoachPlans} pid=${pid} onStart=${setSid} /><${PairInvites} onJoin=${(ev) => { const id = 'own' + uid(); create(id, ev); setSid(id); }} /><${OwnWorkout} startFlow=${(x) => setSid(x.id)} onCreate=${create} /><${ProgressPanel} pid=${pid} /><${WeekBoard} b=${weekBoard()} me=${shortPerson({ self: true, owner: S.me.id })} /><${TrainingLog} pid=${pid} onOpen=${(x) => setSid(x.id)} /></div>
+    <div class="stack" style="max-width:760px">${run && html`<${RunBar} title=${sessionTitle(S.d.sessions[run])} onOpen=${() => setSid(run)} />`}<${CoachPlans} pid=${pid} onStart=${start} /><${PairInvites} onJoin=${(ev) => { const id = 'own' + uid(); create(id, ev); start(id); }} /><${OwnWorkout} startFlow=${(x) => start(x.id)} onCreate=${create} /><${ProgressPanel} pid=${pid} /><${WeekBoard} b=${weekBoard()} me=${shortPerson({ self: true, owner: S.me.id })} /><${TrainingLog} pid=${pid} onOpen=${(x) => setSid(x.id)} /></div>
   </div>`;
 }
 

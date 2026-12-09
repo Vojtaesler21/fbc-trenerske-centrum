@@ -33,6 +33,7 @@ function PlayerOwnFlow({ pid, onClose }) {
     pref.set('pself-sid', null); pref.set('pself-s', null); setSid(null); onClose();
   };
   if (s) return html`<div class="stack"><button type="button" class="link" onClick=${() => { if (confirm('Ukončit trénink? Zapsané série se uloží.')) finish(); }}><${Icon} n="chevL" /> Ukončit</button>
+    <button type="button" class="link" onClick=${onClose}>Odejít — trénink poběží dál</button>
     <h2 class="pa-h">${s.title || 'Vlastní trénink'}</h2>
     <${KioskGym} pid=${pid} s=${s} sid=${sid} onFinish=${finish} /></div>`;
   return html`<div class="stack">
@@ -42,4 +43,9 @@ function PlayerOwnFlow({ pid, onClose }) {
     <${OwnWorkout} open startFlow=${(x) => setSid(x.id)} onCreate=${create} />
     <${ProgressPanel} pid=${pid} title="Moje zlepšení" />
   </div>`;
+}
+
+/* lišta dole: rozběhnutý vlastní trénink nezmizí, klepnutím se vrátíš */
+function RunBar({ title, onOpen }) {
+  return html`<button type="button" class="runbar" onClick=${onOpen}><span class="runbar-dot"></span><b>Trénink běží</b><span class="grow runbar-t">${title || 'Vlastní trénink'}</span><span>Pokračovat ›</span></button>`;
 }

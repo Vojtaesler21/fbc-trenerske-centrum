@@ -855,3 +855,10 @@ button.lf-prb { border: 0; background: none; padding: 0 2px; cursor: pointer; fo
 .hk-r code { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .hk-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .hk-wh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* ---------- lišta běžícího vlastního tréninku ---------- */
+.runbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(520px, calc(100% - 24px)); z-index: 31; display: flex; align-items: center; gap: 10px; padding: 11px 16px; border: 0; border-radius: 16px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; text-align: left; }
+.runbar-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; opacity: .9; }
+.runbar-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; flex: none; animation: runpulse 1.4s ease-in-out infinite; }
+@keyframes runpulse { 50% { opacity: .3; } }
+@media (max-width: 900px) { .runbar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }

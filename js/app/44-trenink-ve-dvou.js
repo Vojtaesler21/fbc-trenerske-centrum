@@ -82,7 +82,7 @@ function PairInviteSheet({ code, title, onClose }) {
   const [sent, setSent] = useState({});
   useEffect(() => { pairRegister(true); DB.collection('grp_dir').get().then((snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.id !== S.me.id && x.name))).catch(() => setList([])); }, []);
   const nq = normTxt(q);
-  const hits = (list || []).filter((x) => !nq || normTxt(x.name).includes(nq)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 60);
+  const hits = (list || []).filter((x) => !nq || normTxt(x.name).includes(nq)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
   const send = async (x) => { try { await pairInvite(code, x.id, title); setSent({ ...sent, [x.id]: true }); toast('Pozvánka odeslána: ' + x.name, 'ok'); } catch { toast('Pozvánku se nepodařilo odeslat', 'bad'); } };
   return html`<${Modal} sheet title="Pozvat do tréninku ve dvou" onClose=${onClose}>
     <div class="stack">
@@ -135,3 +135,6 @@ function PairMateSets({ mates, eid }) {
   if (!list.length) return null;
   return html`<div class="pair-mate">${list.map((m) => html`<span><b>${String(m.name || 'Kamarád').split(' ')[0]}</b> ${m.ex[eid].join(' · ')}</span>`)}</div>`;
 }
+
+/* zapsat do adresáře každého přihlášeného, ať jde pozvat kdokoliv z klubu */
+(() => { let n = 0; const b = () => { if (S.mode === 'cloud' || S.mode === 'portal') pairRegister(); else if (++n < 40) setTimeout(b, 500); }; setTimeout(b, 2500); })();

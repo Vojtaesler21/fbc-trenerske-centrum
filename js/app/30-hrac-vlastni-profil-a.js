@@ -287,6 +287,7 @@ function PlayerApp() {
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${TodayBar} /><${SyncBadge} /></header>
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
+    ${!fs && !self && pref.get('pself-sid', null) && html`<${RunBar} title=${(pref.get('pself-s', null) || { s: {} }).s.title} onOpen=${() => setSelf({ own: true })} />`}
     ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
     ${!fs && !well && !self && (hasW || !pid) && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Plán', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
   </div>`;
