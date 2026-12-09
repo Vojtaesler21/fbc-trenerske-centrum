@@ -379,8 +379,6 @@ img { -webkit-touch-callout: none; }
 .ios input[type="date"].inp::-webkit-date-and-time-value, .ios input[type="time"].inp::-webkit-date-and-time-value { text-align: left; }
 .ios select.inp { -webkit-appearance: none; appearance: none; }
 .ios .inp { -webkit-appearance: none; }
-/* iOS nainstalovaná aplikace: místo pod hodinami a Dynamic Island */
-.ios.standalone .top { padding-top: max(10px, env(safe-area-inset-top)); }
 /* Android: menší oblouky jako Material, ripple-like zvýraznění */
 .android .btn:active:not(:disabled), .android .chip:active { filter: brightness(1.12); }
 /* posuvníky skryté v mobilním rozložení, posouvání zůstává */

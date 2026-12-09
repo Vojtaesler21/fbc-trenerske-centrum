@@ -866,3 +866,5 @@ button.lf-prb { border: 0; background: none; padding: 0 2px; cursor: pointer; fo
 
 /* zápis tréninku: velká tlačítka přes celou šířku */
 .lf-big { display: block; width: 100%; margin-top: 10px; }
+/* běžící trénink: tlačítko + nad lištou, ne přes ni */
+body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)); }
