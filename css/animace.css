@@ -725,7 +725,8 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 /* telefon: rozmazání pozadí (blur) iPhone přepočítává při každém posunu a úhozu – nahrazeno plnou barvou */
 @media (hover: none), (max-width: 760px) {
   :not(#_), :not(#_)::before, :not(#_)::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } /* :not(#_) = vyšší priorita než třídy */
-  .top, .bnav, .pa-nav, body::before { background: var(--surface) !important; }
+  .bnav, .pa-nav { background: var(--surface) !important; }
+  .top, .p-h, body::before { background: var(--bg) !important; } /* stejná barva jako systémová lišta (theme-color = --bg) – žádný šedý pruh nahoře */
   .modal-bg, .scrim { background: rgba(6,8,12,.55) !important; }
   .modal { will-change: auto !important; }
 }
@@ -862,3 +863,6 @@ button.lf-prb { border: 0; background: none; padding: 0 2px; cursor: pointer; fo
 .runbar-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; flex: none; animation: runpulse 1.4s ease-in-out infinite; }
 @keyframes runpulse { 50% { opacity: .3; } }
 @media (max-width: 900px) { .runbar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+
+/* zápis tréninku: velká tlačítka přes celou šířku */
+.lf-big { display: block; width: 100%; margin-top: 10px; }
