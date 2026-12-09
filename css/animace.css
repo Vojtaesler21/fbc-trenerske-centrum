@@ -826,3 +826,31 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .mchip { animation: chipIn .3s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes chipIn { from { transform: scale(.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lf-row.done + .lf-row:not(.done) .lf-in, .lf-ex.open > :not(.lf-eh), .mchip { animation: none; } .lf-in:focus { transform: none; } }
+/* vzkaz od trenéra nahoře v tréninku */
+.lf-msg { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold, #f5c542) 55%, transparent); background: color-mix(in srgb, var(--gold, #f5c542) 12%, var(--surface)); animation: msgIn .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.lf-msg p { margin: 4px 0 0; white-space: pre-line; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .lf-msg { animation: none; } }
+/* hodnocení tréninku: 5 hvězd, vyplní se postupně */
+.stars { display: flex; gap: 6px; justify-content: center; }
+.star { border: 0; background: none; font-size: 38px; line-height: 1; color: var(--line2, #555); cursor: pointer; padding: 2px; transition: transform .15s, color .2s; }
+.star.on { color: #f5c542; animation: starPop .35s cubic-bezier(.2, 1.8, .4, 1) calc(var(--i) * 40ms) both; text-shadow: 0 0 12px rgba(245, 197, 66, .45); }
+.star:active { transform: scale(.85); }
+@keyframes starPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { .star.on { animation: none; } }
+/* mapa svalů po tréninku */
+.mm { margin: 6px 0 14px; text-align: center; }
+.mm-svg { width: 100%; max-width: 320px; display: block; margin: 4px auto; }
+.mm-h, .mm-p { fill: var(--line2, #444); opacity: .45; }
+.mm-p.on { fill: var(--accent); opacity: var(--o); animation: mmIn .5s ease-out calc(var(--i) * 30ms) both; }
+.mm-t { font-size: 8px; fill: var(--muted, #999); text-anchor: middle; }
+.mm-l { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: 13px; }
+@keyframes mmIn { from { opacity: 0; transform: scale(.6); } }
+.mm-p.on { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .mm-p.on { animation: none; } }
+button.lf-prb { border: 0; background: none; padding: 0 2px; cursor: pointer; font-size: 16px; line-height: 1; }
+/* Apple Zdraví: řádky ke kopírování do zkratky */
+.hk-r { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center; }
+.hk-r .muted { grid-column: 1 / -1; }
+.hk-r code { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hk-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }

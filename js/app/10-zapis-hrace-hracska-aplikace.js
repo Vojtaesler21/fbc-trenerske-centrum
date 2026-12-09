@@ -5,11 +5,12 @@
 function KioskWellness({ pid, onSaved, onSubmit, init }) {
   const p = S.d.players[pid] || {};
   const prev = (onSubmit ? init : wellnessFor(pid, today())) || {};
-  const [v, setV] = useState(() => ({ ...Object.fromEntries(WELLNESS_Q.map((q) => [q.id, prev[q.id] ?? null])), sleepH: prev.sleepH ?? '', pain: prev.pain || { areas: [], note: '' } }));
+  const hk = (S.mode === 'portal' && (((myPx() || {}).in || {}).hk || {})[today()]) || {}; // z Apple Zdraví (supabase/16)
+  const [v, setV] = useState(() => ({ ...Object.fromEntries(WELLNESS_Q.map((q) => [q.id, prev[q.id] ?? null])), sleepH: prev.sleepH ?? hk.sleepH ?? '', pain: prev.pain || { areas: [], note: '' } }));
   const ready = WELLNESS_Q.every((q) => v[q.id] != null);
   const save = () => {
     const docId = `${today()}_${p.cat}`;
-    const entry = { ...v, sleepH: num(v.sleepH), at: Date.now() };
+    const entry = { ...(hk.hrv ? { hrv: hk.hrv } : {}), ...(hk.rhr ? { rhr: hk.rhr } : {}), ...v, sleepH: num(v.sleepH), at: Date.now() };
     if (onSubmit) { onSubmit(entry); toast('Uloženo.'); onSaved && onSaved(); return; } // trenér: soukromě
     if (S.d.wellness[docId]) patch('wellness', docId, { entries: { [pid]: entry } });
     else put('wellness', docId, { date: today(), cat: p.cat, entries: { [pid]: entry } });

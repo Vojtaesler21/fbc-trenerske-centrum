@@ -82,3 +82,104 @@ function WeekRecap({ pid }) {
     <div class="wr-g">${T('🏋️', n, plural(n, 'trénink', 'tréninky', 'tréninků').slice(String(n).length + 1))}${T('📦', fmtNum(v.kg / 1000, 1) + ' t', dv == null ? 'objem' : `objem · ${dv > 0 ? '+' : ''}${dv} %`)}${T('🏅', prs, plural(prs, 'rekord', 'rekordy', 'rekordů').slice(String(prs).length + 1))}${all ? T('✅', Math.round((100 * at) / all) + ' %', 'docházka') : ''}${T('🌙', wd + '/7', 'wellness')}</div>
     <div class="muted small">${prs ? 'Rekordy padají – jen tak dál! 💪' : n >= 2 ? 'Dobrá práce, drž tempo.' : 'Příští týden přidej trénink navíc.'}</div></div>`;
 }
+
+/* obsazený stroj: 2–3 podobné cviky (podobný název / kategorie, stejná partie, jiné vybavení, které gym má) */
+const altWords = (n) => new Set(normTxt(n).split(/[^a-z0-9]+/).filter((w) => w.length > 3));
+function altFor(e) {
+  const lib = ownLib(), n0 = normName(e.name), g0 = lib.find((g) => normName(g.name) === n0);
+  if (!g0) return [];
+  const w0 = altWords(g0.name), eq0 = new Set(equipFor(rawEx(g0.id) || g0)), types = gymTypes(gymChoice());
+  return lib.filter((g) => g.id !== g0.id && g.b === g0.b)
+    .map((g) => { let w = 0; for (const x of altWords(g.name)) if (w0.has(x)) w++; return { g, s: (w ? 3 : 0) + (g.cat === g0.cat ? 2 : 0) + (g.fo === g0.fo ? 1 : 0) }; })
+    .filter((x) => x.s >= 4).sort((a, b) => b.s - a.s || a.g.name.length - b.g.name.length).slice(0, 12)
+    .map((x) => { const raw = rawEx(x.g.id) || x.g; return { ...x, miss: types ? missingEquip(raw, types).length : 0, s: x.s + (equipFor(raw).some((k) => !eq0.has(k)) ? 1 : 0) }; })
+    .filter((x) => !x.miss).sort((a, b) => b.s - a.s).slice(0, 3).map((x) => ownEx(x.g));
+}
+
+/* mapa svalů na konci tréninku: hotové série → partie podle názvu a kategorie cviku (zjednodušeně, ne anatomický atlas) */
+const MUSCLES = [
+  ['chest', 'Hrudník', /hrudn|bench|chest|klik|push.?up|\bfly|\bdip|crossover|floor press|board press|pin press|spoto/],
+  ['sh', 'Ramena', /ramen|overhead|military|nad hlav|shoulder|lateral|z press|push press|upright|external rot|dislocat|jammer/],
+  ['back', 'Záda', /\bzad[ay]|\brow\b|pritah|pull|shyb|chin|pulldown|veslov/],
+  ['traps', 'Trapézy', /trapez|shrug/],
+  ['bi', 'Biceps', /biceps|(?<!leg |nordic )curl/],
+  ['tri', 'Triceps', /triceps|\bdip|skull|pushdown|kickback|francouz|bench|floor press|board press|pin press|spoto|jm press|tate|db extension/],
+  ['fore', 'Předloktí', /predlokt|uchop|grip|wrist|farmer|nosen/],
+  ['core', 'Trup', /trup|core|plank|bric|rotac|pallof|carry|nosen|spodni zad|hollow|dead bug|crunch|ab wheel|twist|sit.?up|hody|toss|cable lift|leg raise/],
+  ['quad', 'Přední stehna', /kvadr|squat|drep|lunge|vypad|leg press|step|skok|jump|leg ext|sprint|split|skip|bound|snatch|clean|kondice|bednu|sled|letma|smer|brzd/],
+  ['ham', 'Zadní stehna', /hamstr|deadlift|rdl|good morning|nordic|leg curl|\btah|hinge|swing|mrtv|reverse hyper|back ext/],
+  ['glute', 'Hýždě', /hyzd|hip thrust|glute|bridge|\bmost|kycl|deadlift|squat|drep|lunge|vypad/],
+  ['calf', 'Lýtka', /lytk|calf|sprint|skok|jump|plantar|vypon|skip|bound/],
+];
+const musclesOf = (e) => { const t = normTxt(e.name + ' ' + (e.category || (libEx(e.name) || {}).category || ''));return MUSCLES.filter(([, , re]) => re.test(t)).map(([k]) => k); };
+// [partie, cx, cy, rx, ry] – vlevo zepředu, vpravo zezadu
+const MM_SHAPES = [
+  ['sh', 34, 30, 6, 5], ['sh', 66, 30, 6, 5], ['chest', 43, 35, 7, 6], ['chest', 57, 35, 7, 6], ['bi', 29, 45, 4, 8], ['bi', 71, 45, 4, 8],
+  ['fore', 26, 63, 3.5, 8], ['fore', 74, 63, 3.5, 8], ['core', 50, 53, 7, 10], ['quad', 44, 87, 5.5, 15], ['quad', 56, 87, 5.5, 15], ['calf', 44, 122, 4, 11], ['calf', 56, 122, 4, 11],
+  ['traps', 150, 26, 9, 4], ['sh', 134, 30, 6, 5], ['sh', 166, 30, 6, 5], ['back', 143, 42, 7, 11], ['back', 157, 42, 7, 11], ['tri', 129, 45, 4, 8], ['tri', 171, 45, 4, 8],
+  ['fore', 126, 63, 3.5, 8], ['fore', 174, 63, 3.5, 8], ['core', 150, 58, 6, 5], ['glute', 144, 72, 6, 6], ['glute', 156, 72, 6, 6], ['ham', 144, 92, 5, 13], ['ham', 156, 92, 5, 13], ['calf', 144, 122, 4.5, 11], ['calf', 156, 122, 4.5, 11],
+];
+function MuscleMap({ s, sid, pid }) {
+  const r = S.d.results[sid + '_' + pid];
+  if (!r || !r.log) return null;
+  const n = {};
+  for (const e of [...(s.blocks || []).flatMap((b) => b.exercises || []), ...(r.extra || [])]) {
+    const k = ((r.log[e.id] || []).filter((x) => x && x.done)).length;
+    if (k) for (const m of musclesOf(e)) n[m] = (n[m] || 0) + k;
+  }
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1]);
+  if (!top.length) return null;
+  const max = top[0][1], lbl = Object.fromEntries(MUSCLES.map(([k, l]) => [k, l]));
+  return html`<div class="mm"><div class="k-q">Co jsi dnes zatížil</div>
+    <svg viewBox="0 0 200 140" class="mm-svg" role="img" aria-label=${'Zatížené partie: ' + top.map(([k]) => lbl[k]).join(', ')}>
+      <circle cx="50" cy="12" r="7" class="mm-h" /><circle cx="150" cy="12" r="7" class="mm-h" />
+      ${MM_SHAPES.map(([k, cx, cy, rx, ry], i) => html`<ellipse cx=${cx} cy=${cy} rx=${rx} ry=${ry} class=${cls('mm-p', n[k] && 'on')} style=${n[k] ? `--o:${(0.3 + 0.7 * n[k] / max).toFixed(2)};--i:${i}` : ''} />`)}
+      <text x="50" y="139" class="mm-t">zepředu</text><text x="150" y="139" class="mm-t">zezadu</text>
+    </svg>
+    <div class="mm-l">${top.map(([k, v]) => html`<span><b>${lbl[k]}</b> ${plural(v, 'série', 'série', 'sérií')}</span>`)}</div>
+  </div>`;
+}
+
+/* sdílení rekordu jako obrázek (1080×1350, sedí do příspěvku i story) – sdílí telefon, jinak se stáhne */
+async function sharePR(exName, x, pid) {
+  const p = S.d.players[pid || (myPx() || {}).pid] || {};
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const g = c.getContext('2d'), W = 1080, F = (w, s) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const bg = g.createLinearGradient(0, 0, W, 1350); bg.addColorStop(0, '#1a0b10'); bg.addColorStop(1, '#5a0f1f'); g.fillStyle = bg; g.fillRect(0, 0, W, 1350);
+  try { const im = new Image(); im.src = 'icons/logo.webp'; await im.decode(); g.drawImage(im, W / 2 - 110, 110, 220, 220 * im.height / im.width); } catch {}
+  g.textAlign = 'center'; g.fillStyle = '#f5c542'; g.font = F(800, 64); g.fillText('🏆 NOVÝ REKORD', W / 2, 470);
+  g.fillStyle = '#fff'; g.font = F(700, 56); g.fillText(String(exName || '').slice(0, 32), W / 2, 600);
+  g.font = F(900, 200); g.fillText(`${fmtNum(num(x.kg), 1)} kg`, W / 2, 830);
+  g.font = F(700, 80); g.fillText(`× ${num(x.reps) || 1}`, W / 2, 950);
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = F(600, 44); g.fillText([pubName(p), fmtShort(today())].filter(Boolean).join(' · '), W / 2, 1110);
+  g.font = F(600, 36); g.fillText(cfg().name || 'FBC Strakonice', W / 2, 1250);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png')); if (!blob) return toast('Obrázek se nepovedlo vytvořit', 'warn');
+  const file = new File([blob], 'rekord.png', { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], title: 'Nový rekord' }); } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rekord.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* Apple Zdraví / WHOOP (supabase/16): zkratka v iPhonu ráno pošle spánek, HRV a klidový tep; WHOOP zapisuje do Apple Zdraví sám */
+function HealthCard() {
+  const [key, setKey] = useState(null), [busy, setBusy] = useState(false);
+  if (S.mode !== 'portal' || !window.fbcSupabase || !(window.FBC_CONFIG || {}).supabaseUrl) return null;
+  const hk = ((myPx() || {}).in || {}).hk || {}, last = Object.keys(hk).sort().pop(), L = last && hk[last];
+  const cfgS = window.FBC_CONFIG || {}, url = cfgS.supabaseUrl + '/rest/v1/rpc/health_push';
+  const get = async (p_new) => { setBusy(true); const { data, error } = await window.fbcSupabase.rpc('health_token', { p_new }); setBusy(false); if (error) return toast('Klíč se nepovedlo získat', 'bad'); setKey(data); if (p_new) toast('Nový klíč – ve zkratce ho vyměň', 'ok'); };
+  const cp = (t, what) => navigator.clipboard.writeText(t).then(() => toast(what + ' zkopírováno', 'ok'), () => toast('Kopírování nejde – označ text ručně', 'warn'));
+  const Row = ({ l, v }) => html`<div class="hk-r"><span class="muted small">${l}</span><code>${v.length > 48 ? v.slice(0, 22) + '…' + v.slice(-10) : v}</code><${Btn} small onClick=${() => cp(v, l)}>Kopírovat<//></div>`;
+  return html`<${Card} title="Apple Zdraví / WHOOP" eyebrow="Spánek se ti ráno předvyplní sám">
+    ${L ? html`<p class="small">Poslední data ${fmtShort(last)}: ${[L.sleepH && fmtNum(L.sleepH, 1) + ' h spánku', L.hrv && 'HRV ' + L.hrv, L.rhr && 'tep ' + L.rhr].filter(Boolean).join(' · ')}</p>`
+      : html`<p class="small muted">Zkratka v iPhonu každé ráno pošle spánek, HRV a klidový tep. WHOOP, Garmin i hodinky zapisují do Apple Zdraví, takže stačí tohle.</p>`}
+    ${!key ? html`<${Btn} kind="primary" disabled=${busy} onClick=${() => get(false)}>Nastavit zkratku<//>` : html`<div class="stack">
+      <${Row} l="Adresa" v=${url} /><${Row} l="apikey" v=${cfgS.supabaseAnonKey || ''} /><${Row} l="p_token (tvůj klíč)" v=${key} />
+      <ol class="hk-steps small">
+        <li>Zkratky → Automatizace → Nová → <b>Denní čas</b> (např. 7:30) → Spustit okamžitě.</li>
+        <li><b>Najít vzorky ze Zdraví</b>: Spánek, hodnota <i>Spánek</i> (ne V posteli / Vzhůru), začátek za posledních 14 hodin → <b>Vypočítat statistiku</b>: Součet doby trvání → vyděl 3600 (hodiny).</li>
+        <li><b>Najít vzorky ze Zdraví</b>: Variabilita srdečního tepu, seřadit od nejnovějšího, limit 1. Totéž pro <b>Klidový tep</b>.</li>
+        <li><b>Získat obsah URL</b>: Adresa výše, metoda POST, hlavička <code>apikey</code>, tělo JSON: <code>p_token</code>, <code>p_sleep_h</code>, <code>p_hrv</code>, <code>p_rhr</code> (čísla z kroků 2–3).</li>
+      </ol>
+      <p class="small muted">Klíč nikomu neposílej. Trenéři ho nevidí. Když unikne, vytvoř nový.</p>
+      <${Btn} small disabled=${busy} onClick=${() => get(true)}>Vytvořit nový klíč<//></div>`}
+  <//>`;
+}

@@ -41,8 +41,10 @@ function adjReasons(pid) {
   if (f.tone === 'bad') r.push('nízká připravenost ' + fmtNum(f.score, 1));
   if (ls.acwr != null && ls.acwr > 1.5) r.push('ACWR ' + fmtNum(ls.acwr, 2));
   if (canMed() && activeInjuries(pid).length) r.push('zdravotní omezení');
+  const w = wellnessFor(pid, today()); if (w && (num(w.sleepH) != null && num(w.sleepH) > 0 && num(w.sleepH) < 6 || (num(w.sleep) != null && num(w.sleep) <= 2))) r.push(num(w.sleepH) ? 'spal jen ' + fmtNum(num(w.sleepH), 1) + ' h' : 'špatný spánek');
   return r;
 }
+const adjPct = (why) => (why.every((x) => /spán|spal/.test(x)) ? '-10' : '-20'); // jen málo spánku → mírnější úprava
 function AdjustSuggest() {
   const [, re] = useState(0), t = today(), hid = pref.get('adj-x', {});
   const items = [];
@@ -57,10 +59,10 @@ function AdjustSuggest() {
   }
   if (!items.length) return null;
   const hide = (k) => { pref.set('adj-x', { ...hid, [k]: 1 }); re((x) => x + 1); };
-  const apply = ({ s, p, k, why }) => { patch('sessions', s.id, { blocks: s.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map((e) => (exMod(e, p.id) ? e : { ...e, mods: { ...e.mods, [p.id]: { mode: 'pct', pct: '-20', note: 'Sníženo: ' + why.join(', ') } } })) })) }); hide(k); toast('Upraveno: ' + p.name + ' −20 %'); };
-  return html`<${Card} title="Návrhy úprav" eyebrow="Stačí potvrdit · zátěž −20 %">
+  const apply = ({ s, p, k, why }) => { patch('sessions', s.id, { blocks: s.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map((e) => (exMod(e, p.id) ? e : { ...e, mods: { ...e.mods, [p.id]: { mode: 'pct', pct: adjPct(why), note: 'Sníženo: ' + why.join(', ') } } })) })) }); hide(k); toast('Upraveno: ' + p.name + ' ' + adjPct(why).replace('-', '−') + ' %'); };
+  return html`<${Card} title="Návrhy úprav" eyebrow="Stačí potvrdit · −20 %, jen spánek −10 %">
     <div class="adj-l">${items.map((x) => html`<div class="adj-i"><div class="grow"><b>${x.p.name}</b><div class="muted small">${sessionTitle(x.s)} · ${x.s.date === t ? 'dnes' : 'zítra'} · ${x.why.join(', ')}</div></div>
-      <${Btn} small kind="primary" onClick=${() => apply(x)}>Potvrdit<//><${Btn} small onClick=${() => hide(x.k)}>Ne<//></div>`)}</div>
+      <${Btn} small kind="primary" onClick=${() => apply(x)}>${adjPct(x.why).replace('-', '−')} %<//><${Btn} small onClick=${() => hide(x.k)}>Ne<//></div>`)}</div>
   <//>`;
 }
 

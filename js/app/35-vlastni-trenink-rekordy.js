@@ -228,6 +228,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const [xf, setXf] = useState(() => clone(existing.xf || {}));
   const base = (s.blocks || []).flatMap((b, bi) => (b.exercises || []).map((e0, ei) => { const e = effectiveEx(e0, pid); return e ? { ...e, code: 'ABCDEFGHIJ'[bi] + (ei + 1), block: b.title, modNote: exMod(e0, pid) ? exMod(e0, pid).note || 'upraveno pro tebe' : '' } : null; }).filter(Boolean));
   const exs = [...base, ...extra.map((e, i) => ({ ...e, code: '+' + (i + 1), block: 'Navíc' }))];
+  const addEx = (e) => { const ne = { id: e.id, name: e.name, fields: e.fields, effort: e.effort, maxRef: e.maxRef || '', videoUrl: e.videoUrl || '', notes: '', restSeconds: null, sets: e.sets }; const n = [...extra, ne]; setExtra(n); const nl = { ...log, [ne.id]: mkSets(ne) }; setLog(nl); save(nl, { extra: n }); setAdding(false); setOpen(ne.id); if (grp) pairAddEx(grp, ne).then(() => toast('Cvik přidán i kamarádovi', 'ok')).catch(() => toast('Kamarádovi se cvik nepřidal', 'warn')); };
   const rms = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, best1RM(pid, maxRefOf(e))])), [pid, extra.length]);
   const adj = useMemo(() => Object.fromEntries(base.map((e) => [e.id, gymAdj(pid, s, e)])), [pid]);
   const prev = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, prevSetsFor(pid, e.name, sid)])), [pid, extra.length]);
@@ -310,6 +311,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     <div class="lf-prog"><i style=${`width:${total ? (done / total) * 100 : 0}%`}></i></div>
     <div class="lf-stats"><div><span>Délka</span><b class="lf-acc">${fmtDur(now - startedAt)}</b></div><div><span>Objem</span><b>${fmtNum(vol, 0)} kg</b></div><div><span>Série</span><b>${done}</b></div><div><span>Rekordy</span><b>${(() => { const c = Object.values(log).flat().filter((x) => x && x.done && x.pr).length; return (c ? '🏅 ' : '') + c; })()}</b></div></div>
     ${s.focus && html`<p class="lf-focus">${s.focus}</p>`}
+    ${s.notesForPlayers && html`<div class="lf-msg" role="note"><b>📣 Vzkaz od trenéra</b><p>${s.notesForPlayers}</p></div>`}
     ${grp ? html`<${PairPanel} code=${grp} title=${s.title} exs=${exs} log=${log} onPlan=${(p) => fromPlan.current(p)} onMates=${setMates} />`
       : pairable && pairOk() && html`<button type="button" class="pair-start" disabled=${pairBusy} onClick=${startPair}><span class="pair-start-i">👥</span><span class="grow"><b>Trénink ve dvou</b><span class="muted small">Pozvi kamaráda — stejné cviky, každý své váhy</span></span><${Icon} n="chevR" /></button>`}
     ${exs.map((e) => { const sets = log[e.id] || []; const isOpen = open === e.id; const F = fieldsFor(e); const cus = custom(e); const pv = prev[e.id] || [];
@@ -330,7 +332,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
           <div class="lf-tbl" style=${`--cols:${F.cols.length}`}>
             <div class="lf-row lf-head"><span>SÉRIE</span><span>MINULE</span>${F.cols.map((k) => html`<span>${cus[k] ? cus[k].l.toUpperCase() : k === 'eff' && e.effort === 'rir' ? 'RIR' : LF_HEAD[k]}</span>`)}<span></span></div>
             ${sets.map((x, k) => { const plan = (e.sets || [])[k] || {}; return html`<div class=${cls('lf-row', x.done && 'done', x.done && x.pr && 'pr')}>
-              <span class="lf-n">${plan.label ? plan.label.slice(0, 2) : k + 1}${x.done && x.pr ? html`<span class="lf-prb" title=${x.pr}>🏅</span>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
+              <span class="lf-n">${plan.label ? plan.label.slice(0, 2) : k + 1}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x, pid); }}>🏅</button>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
               <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
               <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
@@ -352,11 +354,12 @@ function KioskGym({ pid, s, sid, onFinish }) {
         return html`<div class="lf-sh-t">${e.name}</div><div class="lf-sh-l">Přidat hodnotu k zápisu</div>
           <div class="lf-chips">${LOGF.filter(([k]) => !have.has(k) && k !== 'pct' || (k === 'pct' && !have.has('pct'))).filter(([k]) => !have.has(k)).map(([k, l]) => html`<button type="button" class="fchip" onClick=${() => addField(e.id, { k })}><${Icon} n="plus" size=${12} />${l}</button>`)}</div>
           <form class="lf-own" onSubmit=${(ev) => { ev.preventDefault(); const l = ev.target.elements.l.value.trim().slice(0, 24); const u = ev.target.elements.u.value.trim().slice(0, 8); if (!l) return; addField(e.id, { k: 'c_' + normTxt(l).replace(/[^a-z0-9]+/g, '').slice(0, 16) + (Object.keys(xf).length + 1), l, u }); ev.target.reset(); }}><input name="l" class="inp" placeholder="Vlastní hodnota (např. Úhel, Výška boxu)" /><input name="u" class="inp lf-u" placeholder="jedn." /><button class="btn btn-primary btn-sm">Přidat</button></form>
+          ${e.block !== 'Navíc' && (() => { const alt = altFor(e); return alt.length > 0 && html`<div class="lf-sh-l">Stroj obsazený? Náhrada</div><div class="lf-chips">${alt.map((a) => html`<button type="button" class="fchip alt-chip" onClick=${() => { addEx({ ...a, id: 'x' + uid(), sets: e.sets || a.sets }); setMenu(null); toast('Místo ' + e.name + ' cvičíš ' + a.name, 'ok'); }}>⇄ ${a.name}</button>`)}</div>`; })()}
           <button type="button" class="lf-sh-i" onClick=${() => { setSets(e.id, [...(log[e.id] || []), { done: false }]); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="plus" size=${20} /></span>Přidat sérii</button>
           ${(log[e.id] || []).length > 1 && html`<button type="button" class="lf-sh-i" onClick=${() => { setSets(e.id, (log[e.id] || []).slice(0, -1)); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="x" size=${20} /></span>Odebrat poslední sérii</button>`}
           ${e.block === 'Navíc' && html`<button type="button" class="lf-sh-i lf-del" onClick=${() => { const n = extra.filter((x) => x.id !== e.id); setExtra(n); const nl = { ...log }; delete nl[e.id]; setLog(nl); save(nl, { extra: n }); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="trash" size=${20} /></span>Odebrat cvik</button>`}`; })()}
       <button type="button" class="lf-sh-close" onClick=${() => setMenu(null)}>Zavřít</button></div></div>`}
-    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${(e) => { const ne = { id: e.id, name: e.name, fields: e.fields, effort: e.effort, maxRef: e.maxRef || '', videoUrl: e.videoUrl || '', notes: '', restSeconds: null, sets: e.sets }; const n = [...extra, ne]; setExtra(n); const nl = { ...log, [ne.id]: mkSets(ne) }; setLog(nl); save(nl, { extra: n }); setAdding(false); setOpen(ne.id); if (grp) pairAddEx(grp, ne).then(() => toast('Cvik přidán i kamarádovi', 'ok')).catch(() => toast('Kamarádovi se cvik nepřidal', 'warn')); }} />`}
+    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${addEx} />`}
   </div>`;
 }
 
@@ -427,7 +430,7 @@ function KioskRpe({ pid, s, sid, onSaved }) {
     <textarea class="inp" rows="2" placeholder="Co se ti povedlo?" value=${mf.good} onInput=${(e) => setMf({ ...mf, good: e.target.value.slice(0, 500) })}></textarea>
     <textarea class="inp" rows="2" placeholder="Co chceš zlepšit?" value=${mf.better} onInput=${(e) => setMf({ ...mf, better: e.target.value.slice(0, 500) })}></textarea>`}
     ${!isMatch && S.mode === 'portal' && html`<h3 class="k-q">Anonymně: jak se ti trénink líbil?</h3>
-    <div class="chips">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" aria-pressed=${af.r === n} aria-label=${n + ' hvězd'} class=${cls('chip', af.r === n && 'on')} onClick=${() => setAf({ ...af, r: n })}>${'★'.repeat(n)}</button>`)}</div>
+    <div class="stars" role="radiogroup" aria-label="Hodnocení tréninku">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" role="radio" aria-checked=${af.r === n} aria-label=${n + ' z 5'} class=${cls('star', af.r >= n && 'on')} style=${'--i:' + n} onClick=${() => setAf({ ...af, r: n })}>★</button>`)}</div>
     ${af.r && html`<textarea class="inp" rows="2" placeholder="Co zlepšit? Trenér neuvidí, kdo to napsal." value=${af.t} onInput=${(e) => setAf({ ...af, t: e.target.value.slice(0, 500) })}></textarea>`}`}
     <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
   </div>`;

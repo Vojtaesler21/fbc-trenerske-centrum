@@ -106,7 +106,7 @@ function SetLog({ e, x, plan, k, onChange, rm, prev, tgt }) {
   const vt = num(e.targetVel), vms = num(x.ms);
   const pctOf = tr.includes('kg') && !isEffort(e) && rm && num(x.kg) ? Math.round((num(x.kg) / rm) * 100) : null;
   return html`<div class=${cls('k-set2', x.done && 'done')}>
-    <span class="k-set-n">${k + 1}${x.done && x.pr ? html`<span class="lf-prb" title=${x.pr}>🏅</span>` : ''}</span>
+    <span class="k-set-n">${k + 1}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x); }}>🏅</button>` : ''}</span>
     <span class="sl-plan muted small">${planTxt(e, plan)}${r.includes('-') && html` <${Info} k="range" />`}${pctOf ? html` · ≈${pctOf} % max` : ''}</span>
     <div class="sl-in">${tr.map((key) => { const t = TRACK[key]; const tone = key === 'ms' && vms && vt ? (vms >= vt ? 'tone-ok' : vms >= vt - 0.1 ? 'tone-warn' : 'tone-bad') : ''; return html`<label class=${cls('sl-f', tone)}><input class="inp k-inp" inputMode=${t.im} value=${x[key] ?? ''} placeholder=${ph[key] || ''} aria-label=${t.l} onInput=${(ev) => onChange({ [key]: ev.target.value.replace(',', '.') })} /><span>${key === 'pct' && isEffort(e) ? '% úsilí' : t.u}<${Info} k=${key === 'pct' && isEffort(e) ? 'effort' : t.g} /></span></label>`; })}</div>
     <button type="button" class=${cls('k-done', x.done && 'on')} aria-label="Série hotová" aria-pressed=${!!x.done} onClick=${() => onChange({ done: !x.done })}><${Icon} n="check" size=${22} /></button>

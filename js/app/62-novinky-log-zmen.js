@@ -1,6 +1,13 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Vzkaz pro hráče je přímo v hlavním formuláři tréninku. Hráč ho vidí nahoře v tréninku a přijde mu oznámení (i když vzkaz změníš).', kde: 'Trénink → 📣 Vzkaz pro hráče', p: 1 },
+  { d: '2026-12-09', t: 'Stroj obsazený? V menu cviku jsou 2–3 podobné cviky na jiné vybavení, ťuknutím cvičíš náhradu.', kde: 'Můj trénink → ⋯ u cviku', p: 1 },
+  { d: '2026-12-09', t: 'Na konci tréninku mapa svalů: co jsi dnes zatížil a kolik sérií.', kde: 'Konec tréninku', p: 1 },
+  { d: '2026-12-09', t: 'Rekord jako obrázek: ťukni na 🏅 u série a sdílej kartu do story nebo zpráv.', kde: 'Můj trénink → 🏅', p: 1 },
+  { d: '2026-12-09', t: 'Hodnocení tréninku pěti hvězdami (anonymně, trenér vidí jen průměr).', kde: 'Konec tréninku', p: 1 },
+  { d: '2026-12-09', t: 'Apple Zdraví / WHOOP: zkratka v iPhonu ráno pošle spánek, HRV a tep, hodiny spánku se předvyplní ve wellness.', kde: 'Profil → Údaje → Apple Zdraví', p: 1 },
+  { d: '2026-12-09', t: 'Návrhy úprav hlídají i spánek: kdo spal pod 6 h, dostane návrh −10 %. Nic se nemění, dokud nepotvrdíš.', kde: 'Přehled → Návrhy úprav' },
   { d: '2026-12-09', t: 'Rozsah opakování (např. 8–12) zadáš jedním polem pro celý cvik. Hráč ho vidí u cviku pořád (🎯 8–12 opak.); odškrtnutí bez psaní zapíše spodní hranici.', kde: 'Trénink → cvik → Rozsah opakování', p: 1 },
   { d: '2026-12-09', t: 'Po hotové sérii se rozsvítí další, rozbalení cviku je plynulé. Soupiska po zápisu hráče přepočítá zátěž jen jemu.', kde: 'Můj trénink, Hráči', p: 1 },
   { d: '2026-12-09', t: 'Každá změna na obrazovce (psaní, odškrtnutí, stopky) je až 7× levnější – jedno CSS pravidlo zdržovalo celou stránku. Ozdobné animace se po 3 opakováních zastaví (méně baterie).', kde: 'Všude', p: 1 },

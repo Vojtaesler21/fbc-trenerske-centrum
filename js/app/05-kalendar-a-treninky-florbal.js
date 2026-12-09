@@ -164,6 +164,7 @@ function SessionView({ id }) {
         <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
       </div></details>
       <${Field} label=${isGym ? 'Zaměření pro hráče' : 'Hlavní zaměření'} wide><${TF} value=${s.focus} placeholder=${isGym ? 'Co je dnes cílem a na co si dát pozor' : 'Co chceme dnes dostat do hry?'} onCommit=${P('focus')} /><//>
+      <${Field} label="📣 Vzkaz pro hráče" hint="Hráči ho uvidí nahoře v tréninku a přijde jim oznámení" wide><${TF} multiline rows=${2} value=${s.notesForPlayers} placeholder="Co si přinést, na co se soustředit, změna času…" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
       <div class="sess-actions">
         <${Seg} value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
         <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${!!s.published} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům</span></label>
@@ -498,7 +499,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
         ${trackOf(e).includes('ms') && html`<${Field} label="Cílová rychlost · m/s" info="vbt" hint="Např. 0,75–1,0 rychlostní síla"><input class="inp" inputMode="decimal" value=${e.targetVel ?? ''} onChange=${(ev) => onChange({ targetVel: num(ev.target.value) })} /><//>`}
         <${Field} label="Video (YouTube / https://)" cls="span2" hint=${libEx(e.name) ? 'Uloží se i do zásobníku — hráči ho uvidí u cviku všude' : ''}><input class="inp" value=${e.videoUrl || ''} placeholder=${videoFor({ name: e.name }) || 'https://youtu.be/…'} onChange=${(ev) => { const u = ev.target.value.trim(); onChange({ videoUrl: u }); const g = libEx(e.name); if (g && safeUrl(u) && !safeUrl(g.videoUrl)) { patch('gymex', g.id, { videoUrl: u }); toast('Video uloženo i do zásobníku'); } }} /><${VideoUpload} onDone=${(u) => onChange({ videoUrl: u })} /><//>
       </div>
-      <${TF} multiline rows=${2} value=${e.notes} placeholder="Technické body, varianty, regrese…" onCommit=${(v) => onChange({ notes: v })} />
+      <${TF} multiline rows=${2} value=${e.notes} placeholder="Pokyn pro hráče – uvidí ho u cviku v tréninku (technika, na co si dát pozor)…" onCommit=${(v) => onChange({ notes: v })} />
       ${hasPct && players.length > 0 && html`<details class="loads"><summary>Individuální zátěž hráčů (${players.length}) · z 1RM a tělesné hmotnosti</summary>
         <div class="tbl-w"><table class="tbl tbl-s"><thead><tr><th>Hráč</th><th>BW</th><th>1RM</th>${sets.map((x, k) => html`<th>S${k + 1}</th>`)}</tr></thead><tbody>
           ${players.map((p) => { const ef = effectiveEx(e, p.id); if (!ef) return html`<tr><td>${p.name}</td><td colspan=${2 + sets.length} class="muted">vynechává</td></tr>`; const rm = best1RM(p.id, ef.name); const bw = playerBW(p.id); return html`<tr><td>${p.name}${ef.modded ? html` <span class="pill pill-info">${modSummary(exMod(e, p.id))}</span>` : ''}</td><td class="tnum">${bw ? fmtNum(bw, 1) : html`<span class="muted">chybí</span>`}</td><td class="tnum">${rm ? fmtNum(rm, 1) : html`<span class="muted">chybí</span>`}</td>${(ef.sets || []).map((x) => { const kg = setTargetKg(p.id, ef.name, x); return html`<td class="tnum">${kg != null ? fmtNum(kg, 1) : '—'}</td>`; })}</tr>`; })}
@@ -585,6 +586,5 @@ function FeedbackPanel({ s, id }) {
       <div class="compose"><textarea class="inp" rows="2" value=${text} placeholder="Co fungovalo? Co příště upravit?" aria-label="Nová zpětná vazba" onInput=${(e) => setText(e.target.value)}></textarea><${Btn} kind="primary" onClick=${add} disabled=${!text.trim()}>Přidat<//></div>
     <//>
     <${Card} title="Poznámka k jednotce"><${TF} multiline rows=${4} value=${s.notes} placeholder="Interní poznámka trenérů (hráči ji nevidí)" onCommit=${(v) => patch('sessions', id, { notes: v })} /><//>
-    <${Card} title="Vzkaz pro hráče"><${TF} multiline rows=${3} value=${s.notesForPlayers} placeholder="Co si mají hráči přinést, na co se připravit… (uvidí ho po zpřístupnění)" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
   </div>`;
 }
