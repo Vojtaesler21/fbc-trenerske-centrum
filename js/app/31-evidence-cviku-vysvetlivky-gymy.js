@@ -104,7 +104,7 @@ function MsReps({ x, reps, onChange }) {
   const n = clamp(num(String(reps || '').split(/[-–]/).pop()) || 1, 1, 10);
   if (n < 2) return null;
   const vals = String(x.msr || '').split(' ');
-  const set = (i, v) => { const a = Array.from({ length: n }, (_, j) => (j === i ? v.replace(',', '.') : vals[j] || '')); const ok = a.map(num).filter((y) => y > 0); onChange({ msr: ok.length ? a.join(' ') : '', ms: ok.length ? String(Math.round((ok.reduce((p, q) => p + q, 0) / ok.length) * 100) / 100) : '' }); };
+  const set = (i, v) => { const a = Array.from({ length: n }, (_, j) => (j === i ? v.replace(',', '.') : vals[j] || '')); const ok = a.map(num).filter((y) => y > 0); onChange({ msr: a.some((y) => y !== '') ? a.join(' ') : '', /* rozepsané „0,“ musí zůstat, jinak se políčko vymaže */ ms: ok.length ? String(Math.round((ok.reduce((p, q) => p + q, 0) / ok.length) * 100) / 100) : '' }); };
   return html`<div class="msr"><span class="msr-l">m/s po opak.</span>${Array.from({ length: n }, (_, i) => html`<label class="msr-f"><i>${i + 1}.</i><input class="lf-in" inputMode="decimal" value=${vals[i] || ''} placeholder="0,00" aria-label=${'Rychlost opakování ' + (i + 1)} onInput=${(ev) => set(i, ev.target.value)} /></label>`)}${num(x.ms) && x.msr ? html`<b class="msr-avg">Ø ${fmtNum(num(x.ms), 2)}</b>` : ''}</div>`;
 }
 function SetLog({ e, x, plan, k, onChange, rm, prev, tgt }) {
