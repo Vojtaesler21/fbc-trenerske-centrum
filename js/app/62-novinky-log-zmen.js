@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Další zrychlení: Soupiska 5×, Kondice a Přehled 3× (po zápisu hráče se přepočítá jen on). Kratší hlášky a nápovědy.', kde: 'Soupiska, Kondice, Přehled' },
   { d: '2026-12-09', t: 'V sériích je šedě vidět, kolik jsi dal minule (nebo plán trenéra). Začneš psát = zmizí; odškrtneš bez psaní = doplní se.', kde: 'Můj trénink → cvik', p: 1 },
   { d: '2026-12-09', t: 'Kotouče: ťukáním přidáváš kotouče na osu a vidíš celkovou váhu, Použít ji zapíše do série.', kde: 'Můj trénink → cvik → Kotouče', p: 1 },
   { d: '2026-12-09', t: 'Graf maxima z posledních tréninků přímo u cviku.', kde: 'Můj trénink → cvik', p: 1 },

@@ -17,7 +17,7 @@ function PlateCalc({ init, onUse, onClose }) {
   const sorted = side.slice().sort((a, b) => b - a);
   return html`<${Modal} title="Kotouče" onClose=${onClose} footer=${html`<${Btn} onClick=${() => setSide([])}>Vyprázdnit<//><span class="grow"></span>${onUse && html`<${Btn} kind="primary" icon="check" onClick=${() => onUse(total)}>Použít ${fmtNum(total, 2)} kg<//>`}`}>
     <div class="pc">
-      <div class="pc-total"><b>${fmtNum(total, 2)}</b> kg</div>
+      <div class="pc-total"><b key=${total}>${fmtNum(total, 2)}</b> kg</div>
       <div class="pc-bar" aria-label=${'Na každé straně: ' + (sorted.join(' + ') || 'nic')}>
         <div class="pc-side pc-l">${sorted.slice().reverse().map((p) => html`<i class="pc-p" style=${`--h:${30 + p * 2.6}px;--c:${PLATE_CLR[p]}`}></i>`)}</div>
         <div class="pc-axle"></div>

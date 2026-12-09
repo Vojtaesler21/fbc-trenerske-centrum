@@ -344,3 +344,5 @@ function ProgramEditor({ id, onBack }) {
     <div class="row end"><${ConfirmBtn} confirm="Smazat program?" onConfirm=${() => { del('programs', id); onBack(); }}>Smazat program<//></div>
   </div>`;
 }
+
+recentPRs = memo(recentPRs);

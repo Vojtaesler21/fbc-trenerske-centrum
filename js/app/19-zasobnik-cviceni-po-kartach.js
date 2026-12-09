@@ -113,7 +113,7 @@ function DrillLibrary({ domain = 'florbal' }) {
           ${noTopic.length > 0 && html`<button type="button" class="topcard topcard-muted" onClick=${() => setTopic('__none')}><b>Bez zaměření</b><span class="muted small">${noTopic.length} cvičení</span></button>`}
           <button type="button" class="topcard topcard-add" onClick=${() => create(sec, '')}><b>+ Nové zaměření</b><span class="muted small">Založí cvičení, zaměření doplníte v něm</span></button>
         </div>
-        ${!topics.length && !noTopic.length && html`<${Empty} icon="target" title="Zatím žádné dovednosti">Založte první cvičení a vyplňte mu zaměření, např. „Práce s hloubkou hřiště“.<//>`}`
+        ${!topics.length && !noTopic.length && html`<${Empty} icon="target" title="Zatím žádné dovednosti">Založ první cvičení a vyplň zaměření.<//>`}`
     : html`
         ${S_.topics.length > 0 && sec !== 'dovednosti' && (topics.length > 0 || noTopic.length < secDrills.length) && html`<div class="chips"><button type="button" class=${cls('chip', !topic && 'on')} onClick=${() => setTopic(null)}>Vše · ${secDrills.length}</button>${topics.map((t) => html`<button type="button" class=${cls('chip', topic === t && 'on')} onClick=${() => setTopic(t)}>${t} · ${secDrills.filter((d) => drillTopic(d) === t).length}</button>`)}</div>`}
         ${grid(drillsShown)}

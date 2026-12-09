@@ -175,7 +175,7 @@ function saveCase(id, data, { syncAvail = true } = {}) {
 function PhysioCases({ tabs, embedded }) {
   const [form, setForm] = useState(null);
   const [showClosed, setShowClosed] = useState(false);
-  if (!canMed()) return html`<div class="page"><${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér">Stav hráčů (k dispozici / omezeně / mimo trénink) vidíte na soupisce a v tréninku.<//></div>`;
+  if (!canMed()) return html`<div class="page"><${Empty} icon="lock" title="Zdravotní záznamy vidí fyzio, šéftrenér a kondiční trenér">Stav hráčů uvidíš na soupisce a v tréninku.<//></div>`;
   const ps = olderInScope();
   const pids = new Set(ps.map((p) => p.id));
   const cases = Object.entries(S.d.med).map(([id, m]) => ({ ...m, id })).filter((m) => pids.has(m.pid) && m.kind !== 'nemoc');

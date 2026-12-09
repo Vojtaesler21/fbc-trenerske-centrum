@@ -57,7 +57,7 @@ function icsText(list, name) {
 function icsDownload(list, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([icsText(list, name)], { type: 'text/calendar' })); a.download = 'fbc-treninky.ics';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-  toast('Otevři stažený soubor – tréninky se přidají do kalendáře v telefonu.');
+  toast('Otevři soubor – tréninky se přidají do kalendáře.');
 }
 const sessionMinutes = (s) => (s.items || []).reduce((a, i) => a + (num(i.minutes) || 0), 0);
 
@@ -312,7 +312,7 @@ function BlocksEditor({ blocks = [], onChange, players = [], gym = null }) {
     <${Btn} icon="plus" onClick=${() => setBlocks([...blocks, { id: uid(), title: '', notes: '', exercises: [] }])}>Přidat blok<//>
     ${libFor && html`<${Modal} title="Zásobník cviků" onClose=${() => setLibFor(null)}>
       ${lib.length ? html`<${LibPick} lib=${lib} onPick=${(g) => { addEx(libFor, { ...g, sets: g.defaultSets }); setLibFor(null); }} />` : null}
-      ${!lib.length && html`<${Empty} icon="dumbbell" title="Zásobník cviků je prázdný">Načtěte klubový zásobník v Kondice → Cviky a gymy, nebo uložte cvik tlačítkem „Do zásobníku“.<//>`}
+      ${!lib.length && html`<${Empty} icon="dumbbell" title="Zásobník cviků je prázdný">Načti zásobník (Kondice → Cviky a gymy) nebo ulož cvik „Do zásobníku“.<//>`}
 
     <//>`}
   </div>`;

@@ -470,7 +470,7 @@ function sessionPlayers(s) {
   if (s.playerIds && s.playerIds.length) return s.playerIds.map((id) => ({ ...(S.d.players[id] || { name: playerName(id) }), id })).filter((p) => p.name);
   return playersList(s.cat);
 }
-const sessionsList = (all) => Object.entries(S.d.sessions).filter(([, s]) => all || !s || s.src !== 'self').map(([id, s]) => ({ ...s, id })); // trenérovy vlastní tréninky (src: self) se do klubových přehledů nepočítají
+const sessionsList = memo((all) => Object.entries(S.d.sessions).filter(([, s]) => all || !s || s.src !== 'self').map(([id, s]) => ({ ...s, id }))); // sdílené pole – volající jen filter/map; trenérovy vlastní tréninky (src: self) se do klubových přehledů nepočítají
 
 function staffName(uidv) {
   if (!uidv) return 'Neznámý';
@@ -670,4 +670,4 @@ const isYoung = (cat) => !!cat && (YOUNG_CATS.includes(cat) || !!(categories().f
 const YOUNG_TYPES = ['florbal', 'pohyb', 'zapas', 'regen', 'jine'];
 const typesFor = (cat) => Object.entries(SESSION_TYPES).filter(([k]) => !isYoung(cat) || YOUNG_TYPES.includes(k));
 const olderInScope = () => playersInScope().filter((p) => !isYoung(p.cat));
-loadEntries = memo(loadEntries); attendanceStats = memo(attendanceStats); wellBaseline = memo(wellBaseline); best1RM = memo(best1RM);
+loadEntries = memo(loadEntries); loadSummary = memo(loadSummary); readinessFlag = memo(readinessFlag); attendanceStats = memo(attendanceStats); wellBaseline = memo(wellBaseline); best1RM = memo(best1RM);

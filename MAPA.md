@@ -74,7 +74,7 @@ SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 Staf
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
 go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:51 SyncBadge:53 Onboarding:63 App:92
 
-## `js/app/14-silove-kondicni-priprava-hub.js` (347 ř.)
+## `js/app/14-silove-kondicni-priprava-hub.js` (349 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
 SC_TYPES:5 KEY_LIFTS:6 KONDICE_GROUPS:9 KONDICE_SUB:10 KondiceView:11 scSessions:42 compliance:43 recentPRs:49 ScSessions:67 moveLabel:82 ProgramsView:91 MD_SEQ:115 MD_WEEKS:116 DE_WAVE:118 mdSeq:119 mdRot:120 mdEx:121 deSets:122 meEx:123 MD_LEG:125 mdCfg:126 mdSessions:130 mdMain:173 mdExTxt:174 ExSlot:176 RotPick:182 MD_KIND:192 MD_PARTS:193 MD_LIGHT:194 MD_SEC:196 MD_SECK:197 mdSecKinds:200 mdKindLabels:201 secEx:202 wdOrd:203 mdSlots:204 ACC_OPT:205 CK_LABEL:206 MdBlockCard:207 ProgramEditor:268
 
@@ -150,7 +150,7 @@ GLOSSARY:7 INFO:43 openInfo:44 Info:45 InfoHost:49 TRACK:57 METHOD_TRACK:67 trac
 32 · PROGRESE HRÁČE, ODPOČET PAUZY, UPOZORNĚNÍ NA PŘETÍŽENÍ, VIDEO
 compactSet:7 isDoneSet:8 perfHistory:9 perfCard:26 sessBest:40 bestTxt:48 improveStreak:49 setsTxt:54 repRange:67 rirTarget:68 actualRir:69 kgStep:70 roundKg:71 progressTarget:72 cmpSet:97 ProgressHint:107 setFeedback:118 applyFeedback:133 REST:146 REST_DEF:147 restFor:148 startRest:149 stopRest:150 restBeep:151 RestTimer:152 summaryItems:169 WorkoutSummary:178 SessionSummary:190 ProgressList:196 ytId:207 VideoModal:208
 
-## `js/app/33-tydenni-vyzva-zlepseni-vuci.js` (199 ř.)
+## `js/app/33-tydenni-vyzva-zlepseni-vuci.js` (202 ř.)
 33 · TÝDENNÍ VÝZVA (zlepšení vůči sobě) + NÁVRH LEHČÍHO TÝDNE
 computeBoard:9 syncBoard:33 BoardRows:39 TeamChallenge:44 perfSessions:58 deloadCheck:75 applyDeload:84 deloadActive:98 DeloadRow:99 syncDeloadEvents:104 CODE_ABC:117 genCode:118 normCode:119 normName:120 accessPendingCount:121 ApproveModal:123 RolesEditor:171 startApp:193
 
@@ -246,9 +246,9 @@ CYCLE_DAYS:10 maxCycle:12 lastSpeedTest:17 speedCycle:22 inBodB:27 sbPlan:30 Max
 56 · INDIVIDUÁLNÍ TRÉNINKY V KALENDÁŘI
 isIndiv:8 indivGroup:11 indivWho:18 openIndiv:20 IndivHost:21 CalChip:35
 
-## `js/app/57-trener-objem-navrhy-porovnani.js` (105 ř.)
+## `js/app/57-trener-objem-navrhy-porovnani.js` (102 ř.)
 
-doneSets:2 weekVol:3 volWeeks:12 VolumeCard:13 ReadinessCard:21 CoachNotes:31 adjReasons:42 AdjustSuggest:49 MissedToday:71 CompareCard:88
+doneSets:2 volByWeek:4 weekVol:8 volWeeks:9 VolumeCard:10 ReadinessCard:18 CoachNotes:28 adjReasons:39 AdjustSuggest:46 MissedToday:68 CompareCard:85
 
 ## `js/app/58-zapas-hodnoceni-rozcvicka.js` (55 ř.)
 
@@ -258,7 +258,7 @@ MATCH_TAGS:2 FEEL:3 sendPx:4 MatchPanel:6 WarmupPanel:26 MatchEvalCard:44
 
 PDF_PERIODS:2 periodFrom:3 avgOf:4 SeasonReport:6 TrainingsReport:22
 
-## `js/app/60-hrac-cile-zebricky-odznaky.js` (113 ř.)
+## `js/app/60-hrac-cile-zebricky-odznaky.js` (115 ř.)
 
 goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 monthBadges:54 _syncRec:76 LB_TABS:85 Leaderboards:86 BadgesCard:99 REST_LOCK:108 _startRest:109
 
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (68 ř.)
+## `js/app/62-novinky-log-zmen.js` (69 ř.)
 
-CHANGELOG:3 newsList:44 newsUnseen:45 NewsPage:46 NewsNudge:59
+CHANGELOG:3 newsList:45 newsUnseen:46 NewsPage:47 NewsNudge:60
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -325,7 +325,7 @@ fb_anon:7 fb_anon_send:12 fb_anon_list:27 push_week_summary:39
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (790 ř.)
+## `css/animace.css` (797 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629
 
 ## `css/app.css` (1252 ř.)

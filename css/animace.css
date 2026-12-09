@@ -787,3 +787,10 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .mt-cars, .mt-pails, .mt-pimas, .mt-himas { --mc: #8a94a6; }
 .mchip { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #fff; background: var(--mc); }
 .gex-h .meth-sel.on[class*=mt-] { color: var(--mc); border-color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, transparent); }
+/* kotouče: číslo poskočí při změně, tlačítka pružně */
+.pc-total b { display: inline-block; animation: pcBump .28s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pcBump { from { transform: scale(1.12); } }
+.pc-b { transition: transform .12s; }
+.exs { animation: fadeUpS .3s ease-out both; }
+@keyframes fadeUpS { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pc-total b, .exs { animation: none; } }

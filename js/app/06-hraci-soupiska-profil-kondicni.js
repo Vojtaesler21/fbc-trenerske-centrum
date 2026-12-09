@@ -41,7 +41,7 @@ function RosterView() {
           ${inj > 0 && canMed() ? html`<${Icon} n="cross" size=${15} cls="tone-bad" />` : html`<span></span>`}
         </button>`;
       })}</div>
-      ${!ps.length && html`<${Empty} icon="users" title="Soupiska čeká na první jméno">Přidejte hráče. Stejnou soupisku pak použijete v trénincích, gymu i monitoringu.<//>`}
+      ${!ps.length && html`<${Empty} icon="users" title="Soupiska čeká na první jméno">Přidej hráče – soupiska platí pro tréninky, gym i monitoring.<//>`}
     <//>
     <${CompareCard} />
   </div>`;

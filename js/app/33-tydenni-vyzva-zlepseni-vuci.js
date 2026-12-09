@@ -196,3 +196,6 @@ function startApp() {
   boot().then(() => { if (S.ui.cat !== 'all' && !myCats().includes(S.ui.cat)) S.ui.cat = 'all'; notify(); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp); else setTimeout(startApp, 0);
+
+/* mezipaměť: přepočet jen po změně dat hráče */
+perfSessions = memoPid(perfSessions); deloadCheck = memoPid(deloadCheck);

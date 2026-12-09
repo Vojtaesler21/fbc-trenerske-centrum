@@ -137,7 +137,7 @@ function RiskWarnings({ s }) {
   const skipFor = (pid, exId) => {
     const blocks = clone(S.d.sessions[s.id].blocks || []);
     blocks.forEach((b) => (b.exercises || []).forEach((e) => { if (e.id === exId) e.mods = { ...(e.mods || {}), [pid]: { mode: 'skip', note: 'Vynecháno kvůli omezení' } }; }));
-    patch('sessions', s.id, { blocks }); toast('Cvik pro hráče vynechán — náhradu nastavíte u cviku v Úpravách pro hráče');
+    patch('sessions', s.id, { blocks }); toast('Cvik vynechán – náhradu nastavíš v Úpravách pro hráče');
   };
   return html`<div class=${cls('alert', bad ? 'alert-bad' : 'alert-warn', 'risk')}>
     <${Icon} n="alert" />

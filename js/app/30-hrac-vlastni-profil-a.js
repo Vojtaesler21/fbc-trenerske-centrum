@@ -89,7 +89,7 @@ function PlayerTemplates() {
     <div class="row end"><${Btn} kind="primary" icon="plus" onClick=${create}>Nová šablona<//></div>
     <div class="slist">${list.map((s) => { const n = (s.blocks || []).reduce((a, b) => a + (b.exercises || []).filter((e) => e.name).length, 0); const used = sessionsList().filter((x) => x.self && x.tplId === s.id).length; return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
       <${TypeTag} type=${s.type} small /><span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).name} · ${n} cviků${used ? ' · odcvičeno ' + used + '×' : ''}</span></span>${!n && html`<${Pill} tone="warn">bez cviků<//>`}<${Icon} n="chevR" /></button>`; })}
-      ${!list.length && html`<${Empty} icon="layers" title="Zatím žádná šablona">Vytvořte novou, nebo u libovolného gym tréninku zapněte „Šablona pro hráče“.<//>`}</div>
+      ${!list.length && html`<${Empty} icon="layers" title="Zatím žádná šablona">Vytvoř novou, nebo u gym tréninku zapni „Šablona pro hráče“.<//>`}</div>
   </div>`;
 }
 

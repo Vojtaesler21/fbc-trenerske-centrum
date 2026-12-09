@@ -235,7 +235,7 @@ function PlayerAccounts() {
   const ok = all.filter((x) => x.ok).sort((a, b) => czSort(playerName(a.pid), playerName(b.pid)));
   useEffect(() => resolveProfiles(all.map((x) => x.id).concat(pendStaff.map((x) => x.id))), [all.length, pendStaff.length]);
   const acct = (id) => (S.profiles[id] && S.profiles[id].name) || '';
-  const find = () => { const c = normCode(code); const r = reqs.find((x) => x.code && normCode(x.code) === c); if (!r) { toast('Kód nenalezen. Hráčův profil se neuložil — ať se hráč odhlásí, znovu přihlásí a vytvoří profil znovu.', 'warn'); return; } setOpen(r); setCode(''); };
+  const find = () => { const c = normCode(code); const r = reqs.find((x) => x.code && normCode(x.code) === c); if (!r) { toast('Kód nenalezen. Ať se hráč odhlásí, přihlásí a vytvoří profil znovu.', 'warn'); return; } setOpen(r); setCode(''); };
   const reject = (r) => { if (r.kind === 'px') del('px', r.id); else del('staff', r.id); toast('Žádost zamítnuta'); };
   const setGroup = (x, c) => { if (!c || !S.d.players[x.pid]) return; patch('players', x.pid, { cat: c }); toast('Tým změněn'); };
   return html`<div class="stack">

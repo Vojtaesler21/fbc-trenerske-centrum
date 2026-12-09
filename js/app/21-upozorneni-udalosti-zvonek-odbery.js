@@ -129,7 +129,7 @@ function NotifyPanel({ onClose }) {
         <span class=${'ev-dot ev-t-' + e.topic}></span>
         <span class="grow"><b>${e.title}</b>${e.n > 1 ? html`<span class="muted small"> · ${e.n}×</span>` : ''}${e.text && html`<span class="ev-txt">${e.text}</span>`}<span class="muted small">${staffName(e.by)} · ${fmtTs(e.at)} · ${TOPICS[e.topic] ? TOPICS[e.topic].label : ''}</span></span>
       </button>`)}</div>`)}
-    ${!evs.length && html`<${Empty} icon="bell" title="Žádná upozornění">Tady se objeví změny, které udělají ostatní trenéři — podle témat, která odebíráte.<//>`}
+    ${!evs.length && html`<${Empty} icon="bell" title="Žádná upozornění">Změny ostatních trenérů v tématech, která odebíráš.<//>`}
   <//>`;
 }
 function NotifySettings() {
@@ -140,7 +140,7 @@ function NotifySettings() {
   const askBrowser = async () => {
     if (typeof Notification === 'undefined') { toast('Tento prohlížeč systémová upozornění nepodporuje.', 'warn'); return; }
     try { const r = await Notification.requestPermission(); if (r === 'granted') { pref.set('notif-browser', true); toast('Systémová upozornění zapnuta'); notify(); } else toast('Prohlížeč upozornění nepovolil.', 'warn'); }
-    catch { toast('Upozornění v tomto okně nejdou zapnout. Zkuste povolit upozornění v nastavení prohlížeče.', 'warn'); }
+    catch { toast('Tady upozornění nejdou. Povol je v nastavení prohlížeče.', 'warn'); }
   };
   const mailer = (cfg().mailer) || {};
   return html`<div class="stack">

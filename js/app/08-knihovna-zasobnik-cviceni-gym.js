@@ -35,7 +35,7 @@ function GymLibrary() {
       <${Icon} n=${x.parent ? 'layers' : 'dumbbell'} /><span class="grow"><b>${x.name || 'Bez názvu'}</b><span class="muted small"> ${x.category ? '· ' + x.category : ''} · ${(x.defaultSets || []).length} × ${(x.defaultSets || [])[0] ? x.defaultSets[0].reps || '—' : '—'}</span></span>${safeUrl(x.videoUrl) && html`<${Pill} tone="info">video<//>`}${html`<${Pill}>${BODY_LBL[exBody(x)]}<//>`}${methodOf(x) && html`<${Pill} tone="accent">${METHODS[methodOf(x)].label}<//>`}
     </button>`)}</div>
     ${sorted.length > more && html`<${Btn} full onClick=${() => setMore(more + 120)}>Zobrazit další (${sorted.length - more})<//>`}
-    ${!list.length && html`<${Empty} icon="dumbbell" title="Vlastní cviky na jednom místě">Uložte cvik, jeho obvyklé dávkování a video. V tréninku ho pak najdete podle názvu.<//>`}
+    ${!list.length && html`<${Empty} icon="dumbbell" title="Vlastní cviky na jednom místě">Ulož cvik s dávkováním a videem, v tréninku ho najdeš podle názvu.<//>`}
     ${g && html`<${Modal} title=${g.name || 'Nový cvik'} onClose=${() => setOpen(null)} footer=${html`<${ConfirmBtn} onConfirm=${() => { del('gymex', open); setOpen(null); }}>Smazat<//><span class="grow"></span><${Btn} kind="primary" onClick=${() => setOpen(null)}>Hotovo<//>`}>
       <div class="form-grid">
         <${Field} label="Název"><${TF} value=${g.name} onCommit=${(v) => patch('gymex', open, { name: v })} /><//>

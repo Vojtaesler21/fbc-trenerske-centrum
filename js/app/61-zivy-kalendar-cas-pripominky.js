@@ -12,7 +12,7 @@ function LiveCalBtn() {
   if (S.mode === 'local') return null;
   return html`<${Btn} small icon="cal" disabled=${busy} onClick=${() => load(false)}>Živý kalendář<//>
     ${url && html`<${Modal} title="Živý kalendář v telefonu" onClose=${() => setUrl(null)}>
-      <p class="small">Kalendář v telefonu se bude sám aktualizovat (Google cca po hodinách, iPhone dle nastavení).</p>
+      <p class="small">Kalendář se aktualizuje sám (Google po hodinách, iPhone dle nastavení).</p>
       <div class="row gap-s wrap"><a class="btn btn-primary" href=${url.replace(/^https:/, 'webcal:')}>Přidat do telefonu</a>
         <${Btn} onClick=${() => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Odkaz zkopírován'); }}>Kopírovat odkaz<//></div>
       <p class="muted small">Google Kalendář: Další kalendáře → Z adresy URL. Odkaz nesdílej. <button type="button" class="link" onClick=${() => load(true)}>Vytvořit nový (starý přestane fungovat)</button></p>

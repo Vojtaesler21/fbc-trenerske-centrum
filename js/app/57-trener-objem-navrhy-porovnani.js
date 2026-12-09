@@ -1,14 +1,11 @@
 /* 57 · Trenér: objem po týdnech, graf připravenosti, sdílené poznámky, návrhy úprav, kdo dnes necvičil, porovnání hráčů */
 const doneSets = (r) => Object.values((r && r.log) || {}).flat().filter((x) => x && x.done);
-function weekVol(pid, ws) {
-  let kg = 0, sets = 0; const we = addDays(ws, 6);
-  for (const s of sessionsList(true)) {
-    if (!s.date || s.date < ws || s.date > we) continue;
-    const ds = doneSets(S.d.results[`${s.id}_${pid}`]); sets += ds.length;
-    kg += ds.reduce((a, x) => a + (num(x.kg) || 0) * (num(x.reps) || 0), 0);
-  }
-  return { kg, sets };
-}
+/* objem po týdnech (klíč = pondělí): jen výsledky tohoto hráče, ne všechny tréninky × týdny */
+const volByWeek = memoPid((pid) => { const o = {};
+  for (const r of resultsOf(pid)) { const ss = S.d.sessions[r.sessionId]; if (!ss || !ss.date) continue; const ds = doneSets(r); if (!ds.length) continue;
+    const w = o[weekStart(ss.date)] = o[weekStart(ss.date)] || { kg: 0, sets: 0 }; w.sets += ds.length; w.kg += ds.reduce((a, x) => a + (num(x.kg) || 0) * (num(x.reps) || 0), 0); }
+  return o; });
+const weekVol = (pid, ws) => ({ ...(volByWeek(pid)[ws] || { kg: 0, sets: 0 }) });
 const volWeeks = (pid, n = 12) => { const ws = weekStart(today()); return [...Array(n)].map((_, i) => { const w = addDays(ws, (i - n + 1) * 7); return { w, ...weekVol(pid, w) }; }); };
 function VolumeCard({ pid }) {
   const wk = volWeeks(pid), last = wk[wk.length - 1];
