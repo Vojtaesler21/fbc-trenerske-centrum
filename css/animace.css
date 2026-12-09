@@ -884,3 +884,9 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .msr-f .lf-in { width: 54px; min-width: 0; padding: 6px 4px; text-align: center; font-size: 15px; }
 .msr-avg { font-size: 13px; color: var(--accent); margin-left: 4px; }
 .k-set2 .msr { padding-left: 4px; }
+
+/* hráčský kalendář: po dnech */
+.pdays { display: flex; flex-direction: column; gap: 14px; }
+.pday-h { margin: 0 0 6px; font-size: 14px; font-weight: 800; text-transform: capitalize; }
+.pday.is-today .pday-h { color: var(--accent); }
+.pday .ogym { width: 100%; text-align: left; }
