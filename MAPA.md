@@ -30,9 +30,9 @@ LOGO_SRC:7 Logo:8 uid:9 clone:10 num:11 round:12 fmtNum:13 clamp:14 byKey:15 CZ_
 02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
 COLS:5 LOCAL_KEY:6 S:8 DB:23 listeners:24 notifyQueued:25 notify:26 memoGen:33 memoCheck:34 memo:39 resultsOf:41 resultsIdx:42 pxIdx:43 memoPid:45 useStore:51 pref:58 isObj:64 deepMerge:65 stableStr:73 jsonClean:74 pending:77 OUTBOX_KEY:78 NET_CODES:79 isNetErr:80 mergeOps:81 outboxTimer:86 outboxPaths:87 saveOutbox:88 restoreOutbox:97 retryTimer:113 scheduleRetry:114 flushQueue:118 enqueue:121 runQueue:128 execOp:154 handleWriteError:177 CACHE_COLS:189 CACHE_KEY:190 cacheTimer:191 saveCache:192 writeCache:196 loadCache:198 put:203 patch:213 del:224 putMine:232 delMine:238 bulkPut:244 pubTimers:255 afterWrite:256 syncPub:270 pubName:280 syncRoster:284 pubView:293 boot:327 staleTimer:363 subscribeAll:364 startPortal:397 startLocal:406 localTimer:416 saveLocal:417 cfg:423 categories:424 catById:425 UNMEASURED_TESTS:427 testDefs:428 myStaff:429 myRole:430 myRoles:436 canManage:442 canMed:443 MED_CATS:446 medOnly:447 myCats:448 painRecent:455 medExtra:459 scopeCats:460 inScope:461 playersList:463 playersInScope:467 playerName:468 sessionPlayers:469 sessionsList:473 staffName:475 profTimer:482 resolveProfiles:483 loadEntries:497 loadSummary:507 dailyLoads:516 wellnessFor:522 wellBaseline:531 readinessFlag:539 zTxt:548 wellScore:549 latestWellness:550 wellnessHistory:554 attIdxS:560 attIdx:561 attendanceStats:567 best1RM:575 activeInjuries:596 availability:599 itemBoard:603 seedDemo:606 demoBoard:655 hasStrength:665 defaultCat:666 YOUNG_CATS:668 isYoung:669 YOUNG_TYPES:670 typesFor:671 olderInScope:672
 
-## `js/app/03-ui-sdilene-komponenty.js` (264 ř.)
+## `js/app/03-ui-sdilene-komponenty.js` (269 ř.)
 03 · UI — sdílené komponenty
-ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:99 Avatar:103 Empty:106 Card:109 PageHead:115 Tabs:118 Modal:126 ErrorGuard:142 ConfirmBtn:156 toasts:165 toast:166 Toasts:172 Spark:179 Bars:197 Meter:206 Stat:210 PlayerPicker:215 AvailDot:230 TodayBar:237 CatSwitch:242 CatSelect:250 offerDownload:256
+ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:99 Avatar:103 Empty:106 Card:109 PageHead:115 Tabs:118 Modal:126 ErrorGuard:142 ConfirmBtn:156 toasts:165 toast:166 Toasts:172 Spark:179 Bars:197 Meter:206 Stat:210 PlayerPicker:215 AvailDot:235 TodayBar:242 CatSwitch:247 CatSelect:255 offerDownload:261
 
 ## `js/app/04-takticka-tabule-florbalove-hriste.js` (392 ř.)
 04 · TAKTICKÁ TABULE — florbalové hřiště 40 × 20 m (1000 × 500)
@@ -70,7 +70,7 @@ PortalApp:5
 12 · NASTAVENÍ — tým a role, klub, oznámení, import/export
 SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 StaffAdmin:54 MyProfile:69 ClubSettings:80 DataTools:113 rb:152 buildImport:157
 
-## `js/app/13-prehled-aplikacni-ram-navigace.js` (149 ř.)
+## `js/app/13-prehled-aplikacni-ram-navigace.js` (150 ř.)
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
 go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:51 SyncBadge:53 Onboarding:63 App:92
 
@@ -138,9 +138,9 @@ exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:4
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 gymexByName:10 exBody:11 BodyChips:31 BodyTag:34 sx:40 ACCOM:41 METHODS:42 guessMethod:53 methodOf:62 MethodPicker:63 methodLabel:79 METHOD_SHORT:82 MethodTag:83 MethodChip:99
 
-## `js/app/30-hrac-vlastni-profil-a.js` (343 ř.)
+## `js/app/30-hrac-vlastni-profil-a.js` (344 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
-pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 PlayerApp:238 pxOf:296 overloadList:297 syncPxSelf:302
+pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 PlayerApp:238 pxOf:297 overloadList:298 syncPxSelf:303
 
 ## `js/app/31-evidence-cviku-vysvetlivky-gymy.js` (480 ř.)
 31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
@@ -158,9 +158,9 @@ computeBoard:9 syncBoard:33 BoardRows:39 TeamChallenge:44 perfSessions:58 deload
 34 · REGISTRACE — žádosti o přístup, schválení / zamítnutí v aplikaci
 ACCESS_ROLES:6 AccessRequests:8 PasswordCard:61 ApproveRow:83 PendingBanner:113 cardOptions:127 CardSelect:131 LinkCardBtn:140 unlinkPx:161 pxEntriesFor:166 AccountLinkCard:167
 
-## `js/app/35-vlastni-trenink-rekordy.js` (478 ř.)
+## `js/app/35-vlastni-trenink-rekordy.js` (480 ř.)
 35 · VLASTNÍ TRÉNINK, ZÁPIS SÉRIÍ, REKORDY A ŽEBŘÍČEK, MŮJ TRÉNINK (trenér)
-gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:366 ensureSelf:367 ensureSelfFor:369 CoachPick:371 CoachPlans:377 MyTrainingView:398 KioskRpe:411 adjKg:439 inSessionAdj:440 OFF_ICE:446 buzz:447 EX_FOCUS:448 maxRefOf:449 LF_ORDER:452 focusOf:453 MePrGoal:467
+gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:366 ensureSelf:367 ensureSelfFor:369 CoachPick:371 CoachPlans:377 MyTrainingView:398 KioskRpe:413 adjKg:441 inSessionAdj:442 OFF_ICE:448 buzz:449 EX_FOCUS:450 maxRefOf:451 LF_ORDER:454 focusOf:455 MePrGoal:469
 
 ## `js/app/36-oblibene-sdileni-spolecne.js` (126 ř.)
 36 · OBLÍBENÉ TRÉNINKY, SDÍLENÍ KAMARÁDŮM, SPOLEČNÝ TRÉNINK (2+ lidí)
@@ -182,9 +182,9 @@ FB_TYPES:8 FB_STATUS:9 fbIsCoach:10 fbMyName:11 fbId:12 useFbData:14 fbSeenKey:2
 40 · CELÁ KARTA PRO HRÁČE — pohybové vyšetření, všechny testy, všechny tréninky
 __buildCardBase:7 PlayerScreenView:29 PlayerTestsView:38 ATT_TXT:51 PlayerHistoryView:52 __buildCardFull:66 PlayerHealthView:77 __PlayerProfileBase:102 PlayerProfile:103
 
-## `js/app/41-hrac-vlastni-trenink.js` (46 ř.)
+## `js/app/41-hrac-vlastni-trenink.js` (52 ř.)
 41 · HRÁČ: VLASTNÍ TRÉNINK STEJNĚ JAKO TRENÉR
-pselfCreate:7 PlayerOwnFlow:12
+pselfCreate:7 PlayerOwnFlow:12 RunBar:49
 
 ## `js/app/42-obsah-treninku-graf.js` (109 ř.)
 42 · OBSAH TRÉNINKŮ — co se trénuje (v % času) za trénink / týden / měsíc / sezonu
@@ -194,9 +194,9 @@ CONTENT_BUCKETS:8 ITEM_TO_BUCKET:22 GYM_TO_BUCKET:23 TYPE_TO_BUCKET:24 sessionCo
 43 · VELKÝ KATALOG CVIKŮ — Max Effort, Dynamic Effort, doplňky / hypertrofie
 KAT_FIELDS:10 KAT_SETS:15 KAT_NOTES:20 katEx:25 KATALOG:27 katAdd:28
 
-## `js/app/44-trenink-ve-dvou.js` (138 ř.)
+## `js/app/44-trenink-ve-dvou.js` (146 ř.)
 44 · TRÉNINK VE DVOU (a víc) — pozvánka přímo v aplikaci, společné cviky,
-PAIR_TTL:11 pairOk:12 hhmm:13 pairSetTxt:14 pairPlanEx:15 pairRegister:19 pairStart:26 pairAddEx:31 pairInvite:36 pairEvent:40 PairInvites:46 PairInviteSheet:79 PairPanel:102 PairMateSets:133
+PAIR_TTL:11 pairOk:12 hhmm:13 pairSetTxt:14 pairPlanEx:15 pairRegister:19 pairStart:26 pairAddEx:31 pairInvite:36 pairEvent:40 PairInvites:46 PairInviteSheet:79 PairPanel:107 PairMateSets:138
 
 ## `js/app/45-rekordy-hlavni-cviky.js` (126 ř.)
 45 · REKORDY — Lower body a Upper body
@@ -334,11 +334,14 @@ health_tokens:5 health_token:9 health_push:22
 ## `supabase/17-whoop.sql`
 whoop_links:5 whoop_states:8 health_put:13 health_push:23 whoop_status:38
 
+## `supabase/18-pozvanky-lide.sql`
+grp_people:3
+
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (858 ř.)
-posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629
+## `css/animace.css` (865 ř.)
+posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629 · lišta běžícího vlastního tréninku:859
 
 ## `css/app.css` (1252 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:433 · roster / player:500 · monitoring:540 · physio:567 · periods / lineups / room:595 · kiosk:637 · portal:708 · boot / onboarding:722

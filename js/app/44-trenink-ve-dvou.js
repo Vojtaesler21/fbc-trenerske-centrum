@@ -80,14 +80,19 @@ function PairInviteSheet({ code, title, onClose }) {
   const [list, setList] = useState(null);
   const [q, setQ] = useState('');
   const [sent, setSent] = useState({});
-  useEffect(() => { pairRegister(true); DB.collection('grp_dir').get().then((snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.id !== S.me.id && x.name))).catch(() => setList([])); }, []);
+  const [cat, setCat] = useState('');
+  useEffect(() => { pairRegister(true); const sb = window.fbcSupabase; (sb ? sb.rpc('grp_people').then(({ data, error }) => { if (error || !Array.isArray(data)) throw error; setList(data.filter((x) => x.id !== S.me.id)); }) : Promise.reject()).catch(() => DB.collection('grp_dir').get().then((snap) => setList(snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.id !== S.me.id && x.name))).catch(() => setList([]))); }, []);
   const nq = normTxt(q);
-  const hits = (list || []).filter((x) => !nq || normTxt(x.name).includes(nq)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 300);
+  const cats = categories().filter((c) => (list || []).some((x) => x.cat === c.id));
+  const hits = (list || []).filter((x) => (!cat || x.cat === cat) && (!nq || normTxt(x.name).includes(nq))).sort((a, b) => (b.at || 0) - (a.at || 0));
+  const sendAll = async () => { const to = hits.filter((x) => !sent[x.id]); const ok = {}; for (const x of to) { try { await pairInvite(code, x.id, title); ok[x.id] = true; } catch {} } setSent({ ...sent, ...ok }); toast(`Pozváno: ${Object.keys(ok).length}`, 'ok'); };
   const send = async (x) => { try { await pairInvite(code, x.id, title); setSent({ ...sent, [x.id]: true }); toast('Pozvánka odeslána: ' + x.name, 'ok'); } catch { toast('Pozvánku se nepodařilo odeslat', 'bad'); } };
   return html`<${Modal} sheet title="Pozvat do tréninku ve dvou" onClose=${onClose}>
     <div class="stack">
       <p class="muted small">Kamarád dostane pozvánku. Stejné cviky, každý své váhy, nové cviky uvidíte oba.</p>
       <div class="inp-ic"><${Icon} n="search" size=${16} /><input class="inp" value=${q} placeholder="Hledat jméno" onInput=${(e) => setQ(e.target.value)} /></div>
+      <div class="chips"><button type="button" aria-pressed=${!cat} class=${cls('chip', !cat && 'on')} onClick=${() => setCat('')}>Všichni</button>${cats.map((c) => html`<button type="button" aria-pressed=${cat === c.id} class=${cls('chip', cat === c.id && 'on')} onClick=${() => setCat(c.id)}>${c.short || c.name}</button>`)}</div>
+      ${hits.some((x) => !sent[x.id]) && html`<${Btn} kind="primary" icon="users" onClick=${sendAll}>Pozvat všechny${cat ? ' · ' + catById(cat).short : ''} (${hits.filter((x) => !sent[x.id]).length})<//>`}
       <div class="pair-list">
         ${list == null ? html`<p class="muted small">Načítám…</p>` : hits.map((x) => html`<div class="pair-p" key=${x.id}><span class="av" style="--s:34px">${initials(x.name)}</span><div class="grow"><b>${x.name}</b><span class="muted small">${[x.role, x.cat && catById(x.cat) ? catById(x.cat).short : ''].filter(Boolean).join(' · ')}</span></div>
           <${Btn} small kind=${sent[x.id] ? 'ghost' : 'primary'} icon=${sent[x.id] ? 'check' : 'plus'} disabled=${sent[x.id]} onClick=${() => send(x)}>${sent[x.id] ? 'Pozván' : 'Pozvat'}<//></div>`)}
