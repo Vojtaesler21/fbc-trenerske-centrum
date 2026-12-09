@@ -47,7 +47,7 @@ function TacticsView() {
     <div class="tgrid">${list.map((t) => { const c = TACTIC_CATS[t.category] || TACTIC_CATS.principy; return html`<button type="button" class="tcard" style=${`--tc:${c.color}`} onClick=${() => setOpen({ id: t.id })}>
       ${t.board && t.board.steps && t.board.steps.length ? html`<${BoardView} board=${t.board} compact />` : html`<div class="board-empty">Bez diagramu</div>`}
       <div class="tcard-b"><span class="ttag ttag-sm">${c.label}</span><b>${t.title || 'Bez názvu'}</b>
-        <span class="muted small">${(t.principles || t.description || '').split('\n').filter((l) => l.trim())[0] || 'Doplňte principy'}</span>
+        <span class="muted small">${(t.principles || t.description || '').split('\n').filter((l) => l.trim())[0] || 'Doplň principy'}</span>
         <span class="tcard-f">${t.system && html`<span>${t.system}</span>`}<span>${t.cat ? catById(t.cat).short : 'Celý klub'}</span>${t.board && t.board.steps && t.board.steps.length > 1 ? html`<span>${t.board.steps.length} kroků</span>` : ''}${t.published && html`<span class="tone-ok">● hráči vidí</span>`}</span></div>
     </button>`; })}</div>
     ${!list.length && html`<${Empty} icon="board" title="Playbook je zatím prázdný">Začni rozehrávkou nebo přesilovkou: postavení, pohyb a principy.<//>`}
@@ -76,7 +76,7 @@ function TacticModal({ id, startEdit, onClose }) {
         ${t.roles && html`<div><div class="field-l">Úkoly hráčů</div><ul class="bul">${t.roles.split('\n').map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean).map((l) => html`<li>${l}</li>`)}</ul></div>`}
         ${safeUrl(t.videoUrl) && html`<a class="btn btn-ghost" href=${safeUrl(t.videoUrl)} target="_blank" rel="noopener"><${Icon} n="play" size=${15} /><span>Video ukázka</span></a>`}
         ${drills.length > 0 && html`<div><div class="field-l">Cvičení pro nácvik</div><div class="list">${drills.map((d) => html`<div class="list-row"><${Icon} n="book" size=${15} /><span class="grow">${d.title}</span><span class="muted small">${d.duration ? d.duration + ' min' : ''}</span></div>`)}</div></div>`}
-        ${!t.description && !t.principles && !t.roles && html`<p class="muted">Přepněte na Upravit a doplňte popis situace, principy a úkoly hráčů.</p>`}
+        ${!t.description && !t.principles && !t.roles && html`<p class="muted">Přepni na Upravit a doplň popis situace, principy a úkoly hráčů.</p>`}
       </aside>
     </div>` : html`<div class="drill-ed">
       <div class="drill-form">

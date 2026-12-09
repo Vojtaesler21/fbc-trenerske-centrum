@@ -42,3 +42,43 @@ function ExMaxSpark({ pid, name }) {
   return html`<div class="exs"><div class="row between small"><span class="muted">Maximum · posledních ${pts.length} tréninků</span><span>nejvíc <b>${fmtNum(best, 1)} kg</b> · minule ${fmtNum(last[1], 1)} kg</span></div>
     <${Spark} values=${pts.map((x) => x[1] - lo)} max=${best - lo} w=${300} hgt=${44} area=${false} dots /></div>`;
 }
+
+/* ---------- živé rekordy: kdo má zrovna otevřený trénink, uvidí rekordy ostatních ----------
+   Realtime broadcast na soukromém kanálu – číst i posílat smí jen schválení členové klubu (supabase/14-zive-rekordy.sql). */
+const LIVE = { ch: null, n: 0 };
+function liveJoin() {
+  const sb = window.fbcSupabase; if (!sb || S.mode === 'local') return () => {};
+  LIVE.n++;
+  if (!LIVE.ch) LIVE.ch = sb.channel('live-pr', { config: { private: true, broadcast: { self: false } } })
+    .on('broadcast', { event: 'pr' }, ({ payload: p }) => { if (!p || !p.name) return; buzz([30, 30, 80]); toast(`🏆 ${p.name} · ${p.ex} ${fmtNum(p.kg, 1)} kg × ${p.reps} · ${p.what}`, 'ok'); })
+    .subscribe();
+  return () => { if (--LIVE.n === 0 && LIVE.ch) { sb.removeChannel(LIVE.ch); LIVE.ch = null; } };
+}
+function livePR(pid, ex, x, what) {
+  const p = S.d.players[pid]; if (!LIVE.ch || !p || (S.d.px[pxOf(pid)] || myPx() || {}).hideLb) return; // kdo se skryl ze žebříčku, nerozesílá se
+  LIVE.ch.send({ type: 'broadcast', event: 'pr', payload: { name: pubName(p), ex, kg: num(x.kg), reps: num(x.reps), what } });
+}
+/* rekord proti historii i proti sériím odcvičeným dnes (2. série se stejnou váhou už rekord není) */
+function prNow(b, today, x) {
+  if (!b || !(b.kg || b.e1)) return null; // první cvičení cviku = ještě není s čím srovnat
+  const t = { kg: b.kg, e1: b.e1, reps: { ...b.reps } };
+  for (const y of today) { const kg = num(y.kg), r = num(y.reps); if (!kg || !r) continue; t.kg = Math.max(t.kg, kg); t.e1 = Math.max(t.e1, e1rm(kg, r) || kg); t.reps[kg] = Math.max(t.reps[kg] || 0, r); }
+  return prOf(t, x);
+}
+
+/* ---------- týdenní souhrn hráče: v neděli za tento týden, v pondělí za minulý ---------- */
+function WeekRecap({ pid }) {
+  const dow = new Date().getDay(), ws = dow === 1 ? addDays(weekStart(today()), -7) : weekStart(today()), we = addDays(ws, 6);
+  const [hid, setHid] = useState(() => pref.get('recap-x', '') === ws);
+  if (!pid || (dow !== 0 && dow !== 1) || hid) return null;
+  let n = 0, prs = 0;
+  for (const r of resultsOf(pid)) { const s = S.d.sessions[r.sessionId], d = r.date || (s && s.date) || ''; if (d < ws || d > we) continue; const ds = doneSets(r); if (!ds.length) continue; n++; prs += ds.filter((y) => y.pr).length; }
+  let at = 0, all = 0; for (const [d, a] of attIdx()[pid] || []) if (d >= ws && d <= we) { all++; if (a === 'present' || a === 'late') at++; }
+  let wd = 0; for (let i = 0; i < 7; i++) if (wellnessFor(pid, addDays(ws, i))) wd++;
+  const v = weekVol(pid, ws), v0 = weekVol(pid, addDays(ws, -7)), dv = v0.kg ? Math.round((v.kg / v0.kg - 1) * 100) : null;
+  if (!n && !all && !wd) return null;
+  const T = (ic, val, l) => html`<div class=${cls('wr-t', ic === '🏅' && val > 0 && 'wr-hot')}><span class="wr-ic">${ic}</span><b>${val}</b><span class="muted small">${l}</span></div>`;
+  return html`<div class="card wr"><div class="row between"><b>Tvůj týden · ${fmtShort(ws)}–${fmtShort(we)}</b><button type="button" class="icon-btn" aria-label="Skrýt" onClick=${() => { pref.set('recap-x', ws); setHid(true); }}><${Icon} n="x" size=${16} /></button></div>
+    <div class="wr-g">${T('🏋️', n, plural(n, 'trénink', 'tréninky', 'tréninků').slice(String(n).length + 1))}${T('📦', fmtNum(v.kg / 1000, 1) + ' t', dv == null ? 'objem' : `objem · ${dv > 0 ? '+' : ''}${dv} %`)}${T('🏅', prs, plural(prs, 'rekord', 'rekordy', 'rekordů').slice(String(prs).length + 1))}${all ? T('✅', Math.round((100 * at) / all) + ' %', 'docházka') : ''}${T('🌙', wd + '/7', 'wellness')}</div>
+    <div class="muted small">${prs ? 'Rekordy padají – jen tak dál! 💪' : n >= 2 ? 'Dobrá práce, drž tempo.' : 'Příští týden přidej trénink navíc.'}</div></div>`;
+}

@@ -53,7 +53,7 @@ function CoachPlayerChat({ uidv }) {
   useEffect(() => resolveProfiles([...new Set(msgs.filter((m) => m.by).map((m) => m.by))]), [msgs.length]);
   if (!px) return null;
   const nm = playerName(px.pid);
-  return html`<${ChatThread} msgs=${msgs} mineFrom="c" who=${(m) => (m.from === 'p' ? nm : (m.name || staffName(m.by)))} empty=${'Napište hráči ' + nm + ' první zprávu. Uvidí ji ve své aplikaci.'}
+  return html`<${ChatThread} msgs=${msgs} mineFrom="c" who=${(m) => (m.from === 'p' ? nm : (m.name || staffName(m.by)))} empty=${'Napiš hráči ' + nm + ' první zprávu. Uvidí ji ve své aplikaci.'}
     onSend=${(t) => patch('px', uidv, { cm: { [uid()]: { t, at: Date.now(), by: S.me.id, name: staffName(S.me.id) } } })} />`;
 }
 function PlayerChats() {
@@ -62,11 +62,11 @@ function PlayerChats() {
   const [sel, setSel] = useState(pref.get('pc-open', ''));
   const cur = list.find((r) => r.id === sel) || null;
   const pick = (id) => { setSel(id); pref.set('pc-open', id); };
-  if (!list.length) return html`<${Empty} icon="chat" title="Zatím žádný hráč s vlastním účtem">Po schválení hráče (Tým a nastavení → Přístupy) si tu můžete psát.<//>`;
+  if (!list.length) return html`<${Empty} icon="chat" title="Zatím žádný hráč s vlastním účtem">Po schválení hráče (Tým a nastavení → Lidé a přístupy) si tu můžeš psát.<//>`;
   return html`<div class="pchat">
     <div class=${cls('pchat-l', cur && 'has-cur')}>${list.map((r) => html`<button type="button" class=${cls('pchat-p', cur && cur.id === r.id && 'on')} onClick=${() => pick(r.id)}>
       <${Avatar} name=${r.name} size=${32} /><span class="grow"><b>${r.name}</b><span class="muted small">${r.cat ? catById(r.cat).short : ''}${r.last ? ' · ' + fmtTs(r.last) : ''}</span></span>${r.n > 0 && html`<span class="nav-b">${r.n}</span>`}</button>`)}</div>
-    <div class="pchat-r">${cur ? html`<div class="row between gap-s"><button type="button" class="link pchat-back" onClick=${() => pick('')}><${Icon} n="chevL" size=${14} /> Hráči</button><button type="button" class="link" onClick=${() => go('h-' + cur.x.pid)}>${cur.name} — karta hráče</button></div><${CoachPlayerChat} uidv=${cur.id} key=${cur.id} />` : html`<p class="muted">Vyberte hráče vlevo.</p>`}</div>
+    <div class="pchat-r">${cur ? html`<div class="row between gap-s"><button type="button" class="link pchat-back" onClick=${() => pick('')}><${Icon} n="chevL" size=${14} /> Hráči</button><button type="button" class="link" onClick=${() => go('h-' + cur.x.pid)}>${cur.name} — karta hráče</button></div><${CoachPlayerChat} uidv=${cur.id} key=${cur.id} />` : html`<p class="muted">Vyber hráče vlevo.</p>`}</div>
   </div>`;
 }
 
@@ -85,7 +85,7 @@ function PlayerTemplates() {
   const list = sessionsList().filter((s) => s.tpl && inScope(s.cat)).sort((a, b) => czSort(sessionTitle(a), sessionTitle(b)));
   const create = () => { const id = uid(); put('sessions', id, { type: 'gym', cat: defaultCat(), date: '', start: '', duration: 60, title: '', focus: '', location: '', status: 'draft', published: false, tpl: true, playerIds: [], blocks: GYM_TEMPLATE(), createdBy: S.me.id, createdAt: Date.now() }); go('t-' + id); };
   return html`<div class="stack">
-    <div class="alert alert-info"><${Icon} n="dumbbell" /><div><b>Šablony tréninků pro hráče.</b> Hráč si šablonu v aplikaci vybere, odcvičí ji sám (třeba doma nebo v posilovně mimo tým) a zapíše váhy, opakování a RPE. Výsledek se vám objeví v kalendáři, v jeho kartě i v zátěži. Váhy z % 1RM se hráči dopočítají podle jeho maxim.</div></div>
+    <div class="alert alert-info"><${Icon} n="dumbbell" /><div><b>Šablony tréninků pro hráče.</b> Hráč si šablonu v aplikaci vybere, odcvičí ji sám (třeba doma nebo v posilovně mimo tým) a zapíše váhy, opakování a RPE. Výsledek se ti objeví v kalendáři, v jeho kartě i v zátěži. Váhy z % 1RM se hráči dopočítají podle jeho maxim.</div></div>
     <div class="row end"><${Btn} kind="primary" icon="plus" onClick=${create}>Nová šablona<//></div>
     <div class="slist">${list.map((s) => { const n = (s.blocks || []).reduce((a, b) => a + (b.exercises || []).filter((e) => e.name).length, 0); const used = sessionsList().filter((x) => x.self && x.tplId === s.id).length; return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
       <${TypeTag} type=${s.type} small /><span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).name} · ${n} cviků${used ? ' · odcvičeno ' + used + '×' : ''}</span></span>${!n && html`<${Pill} tone="warn">bez cviků<//>`}<${Icon} n="chevR" /></button>`; })}
@@ -100,6 +100,7 @@ function tplToExs(pid, t) {
       sets: sets.map((x) => initLog(pid, e, x)) }; }));
 }
 function SelfWorkout({ pid, init, onClose }) {
+  useEffect(() => liveJoin(), []);
   const px = myPx(); const ex0 = init.fid ? ((px.in || {}).f || {})[init.fid] : null;
   const tpl = init.tpl ? S.d.pub[init.tpl] : null;
   const [fid] = useState(init.fid || uid().replace(/-/g, '').slice(0, 16));
@@ -112,6 +113,8 @@ function SelfWorkout({ pid, init, onClose }) {
   const hist = (name) => (name && name.trim() ? perfHistory(pid, name, 'self_' + fid) : []);
   const setSet = (i, j, f) => {
     const e = w.exs[i]; const arr = e.sets.map((x, k) => (k === j ? { ...x, ...f } : x));
+    if (f.done === false) arr[j] = { ...arr[j], pr: null };
+    if (f.done && arr[j].done && e.name) { const pl = prNow(exBests(pid, e.name, 'self_' + fid), arr.filter((y, k) => k !== j && y.done), arr[j]); if (pl) { arr[j] = { ...arr[j], pr: pl }; buzz([30, 30, 80]); toast('🏅 ' + pl + ' · ' + e.name + ' ' + fmtNum(num(arr[j].kg), 1) + ' kg × ' + arr[j].reps, 'ok'); livePR(pid, e.name, arr[j], pl); } }
     applyFeedback(exE(e), arr, j, f); setEx(i, { sets: arr });
     if (f.done && arr[j].done) { const left = w.exs.reduce((a, x, xi) => a + (xi === i ? arr : x.sets).filter((y) => !y.done).length, 0); if (left) startRest(restFor(exE(e)), e.name); }
   };
@@ -261,6 +264,7 @@ function PlayerApp() {
     : tab === 'dnes' ? html`<div class="stack">
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
+        ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} />`}
         ${typeof PushCard === 'function' && html`<${PushCard} compact />`}
         ${deloadActive() && html`<div class="alert alert-info"><${Icon} n="pulse" /><div><b>Máš lehčí týden</b> (do ${fmtShort(c.deload)}). Méně váhy, víc kvality — tělo se zregeneruje a pak poroste. <${Info} k="deload" /></div></div>`}
         <h2 class="pa-h">Týmové tréninky</h2>

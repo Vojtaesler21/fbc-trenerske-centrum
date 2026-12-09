@@ -16,7 +16,7 @@ function PeriodsView({ embedded }) {
       <div class="split-l">${list.map((p) => { const active = p.start <= today() && p.end >= today(); return html`<button type="button" class=${cls('per', cur === p.id && 'on')} onClick=${() => setSel(p.id)}>
         <span class="eyebrow">${fmtShort(p.start)} — ${fmtShort(p.end)}${active ? ' · běží' : ''}</span><b>${p.title || 'Bez názvu'}</b><span class="muted small">${catById(p.cat).name}</span>
         ${active && html`<span class="per-prog"><i style=${`width:${clamp(diffDays(today(), p.start) / Math.max(1, diffDays(p.end, p.start)), 0, 1) * 100}%`}></i></span>`}
-      </button>`; })}${!list.length && html`<${Empty} icon="target" title="Žádné období">Nastavte zaměření období pro kategorii.<//>`}</div>
+      </button>`; })}${!list.length && html`<${Empty} icon="target" title="Žádné období">Nastav zaměření období pro kategorii.<//>`}</div>
       <div class="split-r">${cur && html`<${PeriodEditor} id=${cur} key=${cur} />`}</div>
     </div>
   </div>`;
@@ -62,7 +62,7 @@ function LineupsView() {
   return html`<div class="page">
     <${PageHead} eyebrow="Lidé a hrací den" title="Sestavy" sub="Každý hráč má své místo. Každá lajna jasný úkol." actions=${html`<${Btn} kind="primary" icon="plus" onClick=${create}>Nový hrací den<//>`} />
     <div class="chips">${list.map((l) => html`<button type="button" class=${cls('chip', cur === l.id && 'on')} onClick=${() => setSel(l.id)}>${fmtShort(l.date)} · ${catById(l.cat).short}${l.opponent ? ' · ' + l.opponent : ''}</button>`)}</div>
-    ${cur ? html`<${LineupEditor} id=${cur} key=${cur} />` : html`<${Empty} icon="users" title="Zatím žádná sestava">Vytvořte hrací den a rozestavte lajny.<//>`}
+    ${cur ? html`<${LineupEditor} id=${cur} key=${cur} />` : html`<${Empty} icon="users" title="Zatím žádná sestava">Vytvoř hrací den a rozestav lajny.<//>`}
   </div>`;
 }
 function LineupEditor({ id }) {

@@ -104,11 +104,11 @@ function ProgramsView() {
     <div class="row end gap-s"><${PresetBtn} onCreated=${setOpen} /><${Btn} kind="primary" icon="plus" onClick=${create}>Nový program<//></div>
     <div class="progs">${list.map((p) => { const deployed = sessionsList().filter((s) => s.programId === p.id); return html`<button type="button" class="prog" onClick=${() => setOpen(p.id)}>
       <span class="eyebrow">${catById(p.cat).name} · ${p.weeks} týdnů × ${(p.days || []).length} dny</span><b>${p.title || 'Nový program'}</b>
-      <span class="muted small">${p.goal || 'Doplňte cíl programu'}</span>
+      <span class="muted small">${p.goal || 'Doplň cíl programu'}</span>
       <span class="prog-w">${Array.from({ length: p.weeks || 0 }, (_, i) => { const pr = (p.progression || [])[i] || {}; return html`<i class=${cls(num(pr.pct) < 0 && 'deload')} title=${`Týden ${i + 1}: ${num(pr.pct) > 0 ? '+' : ''}${pr.pct || 0} %`} style=${`height:${clamp(50 + (num(pr.pct) || 0) * 4, 15, 100)}%`}></i>`; })}</span>
       <span class="small">${deployed.length ? html`<${Pill} tone="ok">V kalendáři · ${deployed.length} jednotek<//>` : html`<${Pill}>Zatím nenasazeno<//>`}</span>
     </button>`; })}</div>
-    ${!list.length && html`<${Empty} icon="layers" title="Zatím žádný program">Vytvořte první mezocyklus pro dorost.<//>`}
+    ${!list.length && html`<${Empty} icon="layers" title="Zatím žádný program">Vytvoř první mezocyklus pro dorost.<//>`}
   </div>`;
 }
 /* ---------- dlouhodobý blok ME / DE: tým 1× týdně (střídání po týdnech), individuál 2–4× týdně ---------- */

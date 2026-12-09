@@ -53,7 +53,7 @@ const navActive = (r, id) => r === id || (id === 'chat' && r === 'satna') || (id
 function SyncBadge() {
   if (S.mode === 'local') return html`<span class="sync sync-local" title="Data jsou jen v tomto prohlížeči"><${Icon} n="cloud" size=${15} />Ukázka</span>`;
   if (S.writeError) return html`<span class="sync sync-bad" title=${S.writeError}><${Icon} n="alert" size=${15} />Neuloženo</span>`;
-  if (S.outbox && S.offline) return html`<span class="sync sync-warn" title="Změny jsou uložené v zařízení a odešlou se po připojení. Nezavírejte prohlížeč v anonymním režimu."><${Icon} n="cloud" size=${15} />Offline · čeká ${S.outbox}</span>`;
+  if (S.outbox && S.offline) return html`<span class="sync sync-warn" title="Změny jsou uložené v zařízení a odešlou se po připojení. Nezavírej prohlížeč v anonymním režimu."><${Icon} n="cloud" size=${15} />Offline · čeká ${S.outbox}</span>`;
   if (S.offline) return html`<span class="sync sync-warn" title="Bez připojení — změny se uloží v zařízení a odešlou později"><${Icon} n="cloud" size=${15} />Offline</span>`;
   if (S.saving) return html`<span class="sync sync-busy"><${Icon} n="cloud" size=${15} />Ukládám…</span>`;
   if (S.stale) return html`<span class="sync sync-warn" title="Data se nepodařilo načíst, mohou být neaktuální"><${Icon} n="cloud" size=${15} />Offline?</span>`;

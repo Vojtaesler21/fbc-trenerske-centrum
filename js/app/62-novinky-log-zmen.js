@@ -1,6 +1,10 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Rekord hlídá i vlastní trénink a druhá série se stejnou váhou už se nepočítá jako nový rekord. Kdo zrovna cvičí, uvidí tvůj rekord hned (když nejsi skrytý ze žebříčku).', kde: 'Můj trénink', p: 1 },
+  { d: '2026-12-09', t: 'Konec pauzy teď pípne i na iPhonu (vibrace umí jen Android), poslední 3 s lišta pulzuje.', kde: 'Můj trénink → pauza', p: 1 },
+  { d: '2026-12-09', t: 'Týdenní souhrn: v neděli (a v pondělí za minulý týden) tréninky, objem, rekordy, docházka a wellness.', kde: 'Dnes', p: 1 },
+  { d: '2026-12-09', t: 'Texty sjednocené (tykání všude) a opravené cesty v nápovědách (Knihovna cviků, Lidé a přístupy).', kde: 'Všude', p: 1 },
   { d: '2026-12-09', t: 'Další zrychlení: Soupiska 5×, Kondice a Přehled 3× (po zápisu hráče se přepočítá jen on). Kratší hlášky a nápovědy.', kde: 'Soupiska, Kondice, Přehled' },
   { d: '2026-12-09', t: 'V sériích je šedě vidět, kolik jsi dal minule (nebo plán trenéra). Začneš psát = zmizí; odškrtneš bez psaní = doplní se.', kde: 'Můj trénink → cvik', p: 1 },
   { d: '2026-12-09', t: 'Kotouče: ťukáním přidáváš kotouče na osu a vidíš celkovou váhu, Použít ji zapíše do série.', kde: 'Můj trénink → cvik → Kotouče', p: 1 },

@@ -239,7 +239,7 @@ function PlayerAccounts() {
   const reject = (r) => { if (r.kind === 'px') del('px', r.id); else del('staff', r.id); toast('Žádost zamítnuta'); };
   const setGroup = (x, c) => { if (!c || !S.d.players[x.pid]) return; patch('players', x.pid, { cat: c }); toast('Tým změněn'); };
   return html`<div class="stack">
-    <${Card} title="Nové žádosti" eyebrow=${reqs.length ? plural(reqs.length, 'čeká žádost', 'čekají žádosti', 'čeká žádostí') : 'Hráč nebo trenér vám pošle kód z aplikace'}>
+    <${Card} title="Nové žádosti" eyebrow=${reqs.length ? plural(reqs.length, 'čeká žádost', 'čekají žádosti', 'čeká žádostí') : 'Hráč nebo trenér ti pošle kód z aplikace'}>
       <div class="compose"><input class="inp jcode-in" value=${code} placeholder="K7M4QX" maxlength="9" autocomplete="off" onInput=${(e) => setCode(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && find()} aria-label="Kód od hráče nebo trenéra" /><${Btn} kind="primary" icon="check" disabled=${normCode(code).length < 6} onClick=${find}>Ověřit kód<//></div>
       ${reqs.length ? html`<div>${reqs.map((r) => html`<div class="req-r">
         <${Avatar} name=${r.name} size=${36} />

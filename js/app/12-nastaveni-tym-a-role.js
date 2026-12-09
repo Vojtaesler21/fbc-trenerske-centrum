@@ -29,9 +29,9 @@ function InviteHelp() {
   const pubCount = Object.keys(S.d.pub).filter((k) => !k.startsWith('_') && !k.startsWith('tac_') && !k.startsWith('tpl_')).length;
   return html`<div class="stack-s">
     <ol class="steps-ol small">
-      <li>Pošlete jim adresu aplikace. Přihlásí se svým e-mailem (odkaz bez hesla). Hráčům stačí přihlášení, trenérům navíc vlastník přidá e-mail mezi trenéry (Supabase → tabulka <b>app_members</b>, role <b>editor</b>).</li>
-      <li>Pošlete jim odkaz. Hráč zvolí <b>Hráč</b> a vyplní svůj vlastní profil, trenér zvolí <b>Trenér</b>. Oba dostanou šestimístný kód.</li>
-      <li>Kód zadáte nahoře v <b>Nové žádosti</b>: hráče zařadíte do skupiny (z profilu se založí karta), trenérovi dáte roli a kategorie.</li>
+      <li>Pošli jim adresu aplikace. Přihlásí se svým e-mailem (odkaz bez hesla). Hráčům stačí přihlášení, trenérům navíc vlastník přidá e-mail mezi trenéry (Supabase → tabulka <b>app_members</b>, role <b>editor</b>).</li>
+      <li>Pošli jim odkaz. Hráč zvolí <b>Hráč</b> a vyplní svůj vlastní profil, trenér zvolí <b>Trenér</b>. Oba dostanou šestimístný kód.</li>
+      <li>Kód zadáš nahoře v <b>Nové žádosti</b>: hráče zařadíš do skupiny (z profilu se založí karta), trenérovi dáte roli a kategorie.</li>
     </ol>
     <ul class="bul small">
       <li><b>Hráč vidí:</b> dnešní tréninky a wellness, týdenní plán (${pubCount} zveřejněných tréninků), tréninky k samostatnému cvičení (šablony), chat s trenéry a svůj profil s maximy a vývojem.</li>
@@ -70,7 +70,7 @@ function MyProfile() {
   const st = myStaff() || {};
   return html`<${Card} title="Můj profil v klubu">
     <div class="form-grid">
-      <${Field} label="Jméno v klubu" hint="Tak vás uvidí ostatní trenéři"><${TF} value=${st.displayName || S.me.name} onCommit=${(v) => (st.role ? patch('staff', S.me.id, { displayName: v }) : put('staff', S.me.id, { role: S.me.isOwner ? 'head' : 'pending', displayName: v, joinedAt: Date.now(), categories: [] }))} /><//>
+      <${Field} label="Jméno v klubu" hint="Tak tě uvidí ostatní trenéři"><${TF} value=${st.displayName || S.me.name} onCommit=${(v) => (st.role ? patch('staff', S.me.id, { displayName: v }) : put('staff', S.me.id, { role: S.me.isOwner ? 'head' : 'pending', displayName: v, joinedAt: Date.now(), categories: [] }))} /><//>
       <${Field} label="Role"><span class="inp inp-ro">${myRoles().map((k) => roleDef(k).label).join(' · ')}</span><//>
       <${Field} label="Kategorie"><span class="inp inp-ro">${myCats().map((c) => catById(c).short).join(', ')}</span><//>
     </div>
@@ -116,7 +116,7 @@ function DataTools() {
   const [prog, setProg] = useState(null);
   const analyze = (raw) => {
     try { const j = JSON.parse(raw); const p = buildImport(j); setPlan(p); if (!p.entries.length && !p.mine.length) toast('V souboru jsem nenašel žádná data k převodu.', 'warn'); }
-    catch (e) { setPlan(null); toast('Text není platný JSON. Zkopírujte celý obsah.', 'bad'); }
+    catch (e) { setPlan(null); toast('Text není platný JSON. Zkopíruj celý obsah.', 'bad'); }
   };
   const run = async () => {
     setProg([0, plan.entries.length]);
@@ -134,9 +134,9 @@ function DataTools() {
     <//>
     ${canManage() && html`<${Card} title="Import" eyebrow="Ze staré aplikace, ze zálohy nebo exportovaného cvičení">
       <details class="howto"><summary>Jak přenést data ze staré aplikace (ChatGPT)</summary>
-        <ol class="steps-ol small"><li>Ve staré aplikaci buďte přihlášený jako šéftrenér.</li><li>Do adresního řádku za adresu aplikace připište <code>/api/state</code> a potvrďte.</li><li>Označte celý text (Cmd+A), zkopírujte (Cmd+C) a vložte ho sem.</li></ol>
+        <ol class="steps-ol small"><li>Ve staré aplikaci buď přihlášený jako šéftrenér.</li><li>Do adresního řádku za adresu aplikace připište <code>/api/state</code> a potvrď.</li><li>Označ celý text (Cmd+A), zkopíruj (Cmd+C) a vlož ho sem.</li></ol>
         <p class="small muted">Převede všechna data klubu. Účty trenérů ne – ti se přihlásí e-mailem.</p></details>
-      <textarea class="inp mono" rows="6" placeholder="Sem vložte JSON…" value=${text} onInput=${(e) => setText(e.target.value)} aria-label="Data k importu"></textarea>
+      <textarea class="inp mono" rows="6" placeholder="Sem vlož JSON…" value=${text} onInput=${(e) => setText(e.target.value)} aria-label="Data k importu"></textarea>
       <div class="row gap-s wrap"><${Btn} onClick=${() => analyze(text)} disabled=${!text.trim()}>Zkontrolovat<//><label class="btn btn-ghost"><${Icon} n="upload" size=${17} /><span>Nahrát soubor</span><input type="file" accept=".json,application/json" hidden onChange=${(e) => e.target.files[0] && readFile(e.target.files[0])} /></label></div>
       ${plan && html`<div class="import-plan">
         <b>Připraveno k převodu</b>

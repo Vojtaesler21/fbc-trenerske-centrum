@@ -148,7 +148,11 @@ const REST_DEF = { me: 180, he: 150, rm: 90, gpp: 45, de: 60, cars: 20, pails: 3
 const restFor = (e) => num(e && e.restSeconds) || REST_DEF[methodOf(e || {})] || (trackOf(e).includes('sec') && !trackOf(e).includes('kg') ? 30 : 90);
 function startRest(sec, label) { if (!sec) return; REST.end = Date.now() + sec * 1000; REST.total = sec; REST.label = label || ''; REST.fired = false; REST.l.forEach((f) => f()); }
 function stopRest() { REST.end = 0; REST.l.forEach((f) => f()); }
-function restBeep() { try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const ctx = new A(); [0, 0.25].forEach((t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.2); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22); }); setTimeout(() => ctx.close && ctx.close(), 1200); } catch {} }
+/* jeden zvukový kontext odemčený prvním ťuknutím – iPhone jinak zvuk mimo dotyk nepustí (a vibrace z webu neumí vůbec) */
+let BEEP_CTX = null;
+const beepCtx = () => { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; if (!BEEP_CTX) BEEP_CTX = new A(); if (BEEP_CTX.state === 'suspended') BEEP_CTX.resume().catch(() => {}); return BEEP_CTX; };
+document.addEventListener('pointerdown', () => { if (REST.end || document.querySelector('.lf-chk, .k-done')) beepCtx(); }, { passive: true });
+function restBeep() { try { const ctx = beepCtx(); if (!ctx) return; [0, 0.25].forEach((t) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.0001, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.2); o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22); }); } catch {} }
 function RestTimer() {
   const [, f] = useState(0);
   useEffect(() => { const l = () => f((x) => x + 1); REST.l.add(l); const t = setInterval(() => { if (REST.end) f((x) => x + 1); }, 250); return () => { REST.l.delete(l); clearInterval(t); }; }, []);

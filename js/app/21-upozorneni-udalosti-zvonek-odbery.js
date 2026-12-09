@@ -157,7 +157,7 @@ function NotifySettings() {
       <label class="switch"><input type="checkbox" checked=${p.emailOn} disabled=${!okMail} onChange=${(e) => saveNotifyPrefs({ emailOn: e.target.checked, email: email.trim() })} /><span class="switch-t"></span><span>Posílat mi upozornění e-mailem</span></label>
       <div class=${cls('alert', mailer.enabled ? 'alert-info' : 'alert-warn')}><${Icon} n="cloud" /><div>${mailer.enabled
         ? html`E-mailové rozesílání běží${mailer.lastRunAt ? html` · naposledy ${fmtTs(mailer.lastRunAt)}` : ''}. E-maily chodí z klubové adresy správce.`
-        : html`E-maily zatím nerozesílá nikdo. Aplikace sama e-mail odeslat neumí — rozesílání zapne vlastník aplikace (potřebuje napojení na e-mailovou službu). Vaše nastavení se už ukládá a začne platit hned po zapnutí.`}</div></div>
+        : html`E-maily zatím nerozesílá nikdo. Aplikace sama e-mail odeslat neumí — rozesílání zapne vlastník aplikace (potřebuje napojení na e-mailovou službu). Tvoje nastavení se už ukládá a začne platit hned po zapnutí.`}</div></div>
     <//>
 ` : canManage() ? html`<p class="muted small">E-maily zatím nejsou zapnuté (potřebují e-mailovou službu). Ozvi se, jestli je chceš.</p>` : null}
     ${typeof PushCard === 'function' && html`<${PushCard} />`}

@@ -75,7 +75,7 @@ function ExerciseDetail({ pid, ex, onBack }) {
           <td class="small">${r.sets.map((x) => (x.kg != null ? fmtNum(x.kg, 1) + '×' : '') + (x.reps ?? '–')).join(' · ')}</td>
           <td class="tnum">${metric === 'reps' ? r.reps || '—' : r.kg ? fmtNum(r.kg, 1) : '—'}</td><td class="tnum">${r.rm ? html`<b>${fmtNum(r.rm, 1)}</b>` : '—'}${r.rm && r.rm === allBest && metric === 'rm' ? html` <${Pill} tone="ok">PR<//>` : ''}</td><td class="tnum muted">${r.vol ? fmtNum(r.vol, 0) : '—'}</td></tr>`)}
       </tbody></table></div>
-      ${!rows.length && html`<p class="muted" style="padding:12px 16px">V tomto období žádný záznam. Zkuste delší období.</p>`}
+      ${!rows.length && html`<p class="muted" style="padding:12px 16px">V tomto období žádný záznam. Zkus delší období.</p>`}
     <//>
   </div>`;
 }

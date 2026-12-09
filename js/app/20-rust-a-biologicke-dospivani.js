@@ -52,7 +52,7 @@ function PlayerGrowth({ id, p }) {
   const es = growthEntries(id);
   const m = maturity(id);
   const add = () => {
-    const h = num(f.heightCm); if (!h) { toast('Doplňte výšku.', 'warn'); return; }
+    const h = num(f.heightCm); if (!h) { toast('Doplň výšku.', 'warn'); return; }
     saveTestEntry(id, { id: uid(), date: f.date, mode: 'growth', heightCm: h, sitCm: num(f.sitCm), weightKg: num(f.weightKg), bodyWeightKg: num(f.weightKg), uid: S.me.id });
     const up = { height: h }; if (num(f.weightKg)) up.weight = num(f.weightKg);
     patch('players', id, up);

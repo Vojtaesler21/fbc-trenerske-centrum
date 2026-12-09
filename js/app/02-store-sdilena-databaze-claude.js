@@ -176,11 +176,11 @@ async function execOp(path, op) {
 }
 function handleWriteError(e, path) {
   const code = e && e.code;
-  const msg = code === 'quota_exceeded' ? 'Databáze je plná. Smažte staré záznamy a zkuste to znovu.'
+  const msg = code === 'quota_exceeded' ? 'Databáze je plná. Smaž staré záznamy a zkus to znovu.'
     : code === 'invalid_argument' ? 'Změnu se nepodařilo uložit — nemáte oprávnění zapisovat, nebo je záznam příliš velký.'
     : code === 'revoked' ? 'Přístup k aplikaci byl odebrán.'
     : code === 'permission_denied' ? 'Na tuto změnu nemáte oprávnění.'
-    : 'Změnu se nepodařilo uložit. Zkontrolujte připojení.';
+    : 'Změnu se nepodařilo uložit. Zkontroluj připojení.';
   S.writeError = msg;
   toast(msg, 'bad');
   console.warn('write failed', path, e);

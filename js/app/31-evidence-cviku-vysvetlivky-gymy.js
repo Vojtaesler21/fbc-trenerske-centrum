@@ -37,7 +37,7 @@ const GLOSSARY = {
   accom: { t: 'Gumy a řetězy', d: 'Akomodační odpor: nahoře je zátěž těžší než dole. Učí zrychlovat celou dráhou pohybu. Obvykle ~25 % zátěže.' },
   variant: { t: 'Varianta cviku', d: 'Stejný cvik s jinou úpravou (gumy, řetězy, úchop, box, deficit, dotahy…). Eviduje se jako samostatný cvik — má vlastní maximálku i historii.' },
   equip: { t: 'Vybavení', d: 'Co cvik potřebuje (klec, lavice, osa…). V jednom bloku nemůže víc cviků používat totéž vybavení, než kolik ho v gymu je.' },
-  track: { t: 'Co hráč zapisuje', d: 'Vyberte, co hráč u cviku vyplňuje: váhu, opakování, RPE nebo RIR, % (maximálky nebo úsilí), rychlost z Metricu nebo čas.' },
+  track: { t: 'Co hráč zapisuje', d: 'Vyber, co hráč u cviku vyplňuje: váhu, opakování, RPE nebo RIR, % (maximálky nebo úsilí), rychlost z Metricu nebo čas.' },
   block: { t: 'Blok', d: 'Skupina cviků, které se dělají společně (např. superset A1 + A2 nebo kolečko). Cviky v jednom bloku běží současně, proto potřebují každý své vybavení.' },
 };
 const INFO = { k: null, l: null };
@@ -106,7 +106,7 @@ function SetLog({ e, x, plan, k, onChange, rm, prev, tgt }) {
   const vt = num(e.targetVel), vms = num(x.ms);
   const pctOf = tr.includes('kg') && !isEffort(e) && rm && num(x.kg) ? Math.round((num(x.kg) / rm) * 100) : null;
   return html`<div class=${cls('k-set2', x.done && 'done')}>
-    <span class="k-set-n">${k + 1}</span>
+    <span class="k-set-n">${k + 1}${x.done && x.pr ? html`<span class="lf-prb" title=${x.pr}>🏅</span>` : ''}</span>
     <span class="sl-plan muted small">${planTxt(e, plan)}${r.includes('-') && html` <${Info} k="range" />`}${pctOf ? html` · ≈${pctOf} % max` : ''}</span>
     <div class="sl-in">${tr.map((key) => { const t = TRACK[key]; const tone = key === 'ms' && vms && vt ? (vms >= vt ? 'tone-ok' : vms >= vt - 0.1 ? 'tone-warn' : 'tone-bad') : ''; return html`<label class=${cls('sl-f', tone)}><input class="inp k-inp" inputMode=${t.im} value=${x[key] ?? ''} placeholder=${ph[key] || ''} aria-label=${t.l} onInput=${(ev) => onChange({ [key]: ev.target.value.replace(',', '.') })} /><span>${key === 'pct' && isEffort(e) ? '% úsilí' : t.u}<${Info} k=${key === 'pct' && isEffort(e) ? 'effort' : t.g} /></span></label>`; })}</div>
     <button type="button" class=${cls('k-done', x.done && 'on')} aria-label="Série hotová" aria-pressed=${!!x.done} onClick=${() => onChange({ done: !x.done })}><${Icon} n="check" size=${22} /></button>
@@ -266,11 +266,11 @@ function BlockGymCheck({ block, gym, prefix }) {
   if (!rows.length || (!gym && !Object.keys(S.d.gyms).length)) return null;
   return html`<div class=${cls('gchk', bad.length && 'gchk-bad', !gym && 'gchk-mute')}>
     <${Icon} n=${bad.length ? 'alert' : gym ? 'check' : 'dumbbell'} size=${15} />
-    <span class="grow">${!gym ? html`<span class="muted">Vybavení: ${rows.map((r) => (EQUIP[r.k] || {}).l + (r.need > 1 ? ' ×' + r.need : '')).join(', ')} · vyberte gym pro kontrolu</span>`
+    <span class="grow">${!gym ? html`<span class="muted">Vybavení: ${rows.map((r) => (EQUIP[r.k] || {}).l + (r.need > 1 ? ' ×' + r.need : '')).join(', ')} · vyber gym pro kontrolu</span>`
       : bad.length ? html`<b>Nestačí vybavení:</b> ${bad.map((r) => html`<span class="gchk-x">${(EQUIP[r.k] || {}).l} — ${r.who.join(', ')} potřebují ${r.need}, v gymu ${r.have}</span>`)}`
       : html`<span>Vybavení v ${gym.name || 'gymu'} stačí (${rows.map((r) => (EQUIP[r.k] || {}).l).join(', ')})</span>`}</span>
     ${gym && (gym.items || []).length > 0 && html`<${Btn} small icon="board" onClick=${() => setMap(true)}>Rozmístění<//>`}
-    ${map && html`<${Modal} wide title=${`Blok ${prefix} · ${gym.name || 'gym'}`} onClose=${() => setMap(false)}><${GymMap} gym=${gym} assign=${assignStations(block, gym, prefix)} /><p class="muted small">Zvýrazněné vybavení používá tento blok. Rozmístění: Kondice → Cviky a gymy → Gymy.</p><//>`}
+    ${map && html`<${Modal} wide title=${`Blok ${prefix} · ${gym.name || 'gym'}`} onClose=${() => setMap(false)}><${GymMap} gym=${gym} assign=${assignStations(block, gym, prefix)} /><p class="muted small">Zvýrazněné vybavení používá tento blok. Rozmístění: Knihovna cviků → Gymy.</p><//>`}
   </div>`;
 }
 function GymSelect({ value, onChange }) {
@@ -327,7 +327,7 @@ function GymEditor({ id, onBack }) {
         <${Field} label="Adresa / poznámka"><${TF} value=${g.notes} placeholder="Kde to je, otevírací doba…" onCommit=${P('notes')} /><//>
       </div>
     <//>
-    <${Card} title="Prostor a vybavení" eyebrow="Klepněte na vybavení dole a přetáhněte ho na místo · mřížka = 1 m">
+    <${Card} title="Prostor a vybavení" eyebrow="Klepni na vybavení dole a přetáhni ho na místo · mřížka = 1 m">
       <div class="gplan-w"><${GymPlan} gym=${{ ...g, items }} sel=${sel} onSel=${setSel} onMove=${onMove} interactive /></div>
       ${cur ? html`<div class="gprops">
         <${Field} label="Vybavení"><${Sel} value=${cur.type} onChange=${(v) => updCur({ type: v, w: null, h: null })} options=${Object.entries(EQUIP).map(([k, q]) => [k, q.l])} /><//>
@@ -338,7 +338,7 @@ function GymEditor({ id, onBack }) {
       </div>` : html`<p class="muted small">Vybavení jde přejmenovat, změnit počet, rozměr nebo otočit.</p>`}
       <div class="chips gpal">${Object.entries(EQUIP).map(([k, q]) => html`<button type="button" class="chip chip-s" onClick=${() => add(k)}><i class="gp-dot" style=${'background:' + q.c}></i>${q.l}${sup[k] ? html`<span class="chip-n">${sup[k]}</span>` : ''}</button>`)}</div>
     <//>
-    <div class="row between wrap gap-s"><span class="muted small">${used ? `Používá ${used} tréninků. ` : ''}Při plánování gym tréninku vyberte tento gym — v každém bloku se zkontroluje, jestli vybavení stačí.</span><${ConfirmBtn} small confirm="Smazat gym?" onConfirm=${() => { del('gyms', id); onBack(); }}>Smazat gym<//></div>
+    <div class="row between wrap gap-s"><span class="muted small">${used ? `Používá ${used} tréninků. ` : ''}Při plánování gym tréninku vyber tento gym — v každém bloku se zkontroluje, jestli vybavení stačí.</span><${ConfirmBtn} small confirm="Smazat gym?" onConfirm=${() => { del('gyms', id); onBack(); }}>Smazat gym<//></div>
   </div>`;
 }
 function GymsView() {
@@ -353,7 +353,7 @@ function GymsView() {
       <div class="gmini"><${GymPlan} gym=${g} /></div>
       <div class="dtags">${Object.entries(sup).slice(0, 8).map(([k, n]) => html`<span class="dtag">${(EQUIP[k] || {}).l} ${n > 1 ? '×' + n : ''}</span>`)}</div>
     </button>`; })}</div>
-    ${!list.length && html`<${Empty} icon="dumbbell" title="Zatím žádný gym">Založte např. KingKong a Lidickou, doplňte vybavení a rozmístěte ho v prostoru.<//>`}
+    ${!list.length && html`<${Empty} icon="dumbbell" title="Zatím žádný gym">Založ např. KingKong a Lidickou, doplň vybavení a rozmísti ho v prostoru.<//>`}
   </div>`;
 }
 
@@ -393,7 +393,7 @@ function VariantPicker({ name, onPick, onClose }) {
     const v = ensureVariant(root, mods); if (!v) return;
     onPick(v.name, v); toast('Varianta: ' + v.name);
   };
-  return html`<${Modal} title=${'Varianta · ' + root0.name} onClose=${onClose} footer=${html`<span class="muted small grow">${label ? root0.name + ' · ' + label : 'Vyberte úpravu'}</span><${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" disabled=${!label} onClick=${pick}>Použít variantu<//>`}>
+  return html`<${Modal} title=${'Varianta · ' + root0.name} onClose=${onClose} footer=${html`<span class="muted small grow">${label ? root0.name + ' · ' + label : 'Vyber úpravu'}</span><${Btn} onClick=${onClose}>Zrušit<//><${Btn} kind="primary" disabled=${!label} onClick=${pick}>Použít variantu<//>`}>
     <p class="muted small">Varianta = samostatný cvik s vlastním maximem a rekordy. <${Info} k="variant" /></p>
     <div class="chips">${VARIANT_MODS.map(([k, l, u]) => html`<button type="button" class=${cls('chip', mods[k] != null && 'on')} onClick=${() => tog(k, u)}>${l}</button>`)}</div>
     ${VARIANT_MODS.filter(([k, , u]) => u && mods[k] != null).map(([k, l, u]) => html`<${Field} label=${l + (u === 'txt' ? '' : ' (' + u + ')')}><input class="inp inp-xs" value=${mods[k] === true ? '' : mods[k]} placeholder=${u === 'cm' ? '5' : u === 's' ? '2' : u === 'desky' ? '2' : '31X1'} onInput=${(ev) => setMods({ ...mods, [k]: ev.target.value.slice(0, 12) })} /><//>`)}
@@ -404,7 +404,7 @@ function VariantPicker({ name, onPick, onClose }) {
 /* ---------- rozšíření klubového zásobníku ---------- */
 EXERCISE_SEED.push(
   // Westside · Max Effort varianty
-  EX('Pin Press', 'Westside · Max Effort', [{ reps: '3' }, { reps: '2' }, { reps: '1' }], 'Bench z pinů v kleci (dotahy). Výška pinů určuje fázi, kterou posilujete.', { method: 'me' }),
+  EX('Pin Press', 'Westside · Max Effort', [{ reps: '3' }, { reps: '2' }, { reps: '1' }], 'Bench z pinů v kleci (dotahy). Výška pinů určuje fázi, kterou posiluješ.', { method: 'me' }),
   EX('Pin Squat', 'Westside · Max Effort', [{ reps: '3' }, { reps: '2' }, { reps: '1' }], 'Dřep z pinů, start ze zastavené pozice.', { method: 'me' }),
   EX('Anderson Squat', 'Westside · Max Effort', S3('3'), 'Dřep startující zespodu z pinů — síla ze startu.', { method: 'me' }),
   EX('Zercher Squat', 'Westside · Max Effort', S3('5'), 'Osa v loktech. Trup, horní záda, kyčle.', { method: 'he' }),

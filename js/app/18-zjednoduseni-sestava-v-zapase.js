@@ -9,7 +9,7 @@ function MatchLineup({ s, id }) {
   const lid = Object.keys(S.d.lineups).find((k) => S.d.lineups[k].sessionId === id);
   if (lid) return html`<${Card} title="Sestava na zápas" eyebrow="Lajny, brankáři, principy"><${LineupEditor} id=${lid} /><//>`;
   const create = () => put('lineups', uid(), { sessionId: id, cat: s.cat, date: s.date || today(), opponent: s.title || '', title: 'Hrací den', lines: [1, 2, 3].map((n) => ({ id: uid(), name: n + '. lajna', slots: {} })), goalie: '', reserveGoalie: '', pp: [], pk: [], notes: '', attackPrinciple: '', defensePrinciple: '' });
-  return html`<${Card} title="Sestava na zápas"><p class="muted small">Rozestavte lajny a brankáře přímo k tomuto zápasu.</p><${Btn} kind="primary" icon="users" onClick=${create}>Vytvořit sestavu<//><//>`;
+  return html`<${Card} title="Sestava na zápas"><p class="muted small">Rozestav lajny a brankáře přímo k tomuto zápasu.</p><${Btn} kind="primary" icon="users" onClick=${create}>Vytvořit sestavu<//><//>`;
 }
 
 
@@ -39,7 +39,7 @@ function SearchModal({ onClose, initial }) {
     <input class="inp srch-i" autoFocus placeholder="Hráč, trénink, cvičení, cvik…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat" />
     ${groups.map(([g, rows]) => html`<div class="srch-g"><div class="eyebrow">${g}</div>${rows.map(([t, sub, fn]) => html`<button type="button" class="list-i list-row" onClick=${() => { onClose(); fn(); }}><b class="grow">${t}</b><span class="muted small">${sub}</span></button>`)}</div>`)}
     ${n.length >= 2 && !groups.length && html`<p class="muted">Nic nenalezeno.</p>`}
-    ${n.length < 2 && html`<p class="muted small">Napište aspoň 2 písmena.</p>`}
+    ${n.length < 2 && html`<p class="muted small">Napiš aspoň 2 písmena.</p>`}
   <//>`;
 }
 

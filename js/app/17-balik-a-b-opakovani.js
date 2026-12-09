@@ -146,7 +146,7 @@ function RiskWarnings({ s }) {
         ${r.av !== 'ok' && html` <${Pill} tone=${AVAIL[r.av].tone}>${AVAIL[r.av].label}${(S.d.players[r.p.id].avail || {}).note ? ' · ' + S.d.players[r.p.id].avail.note : ''}<//>`}
         ${r.painAreas.length > 0 && html` <${Pill} tone="warn">hlásí bolest: ${r.painAreas.join(', ')}<//>`}
         ${r.hits.filter((h) => canMed() || h.phv).length > 0 && html`<div class="small">${r.hits.filter((h) => canMed() || h.phv).map((h) => html`<span class=${'risk-x tone-' + h.tone}>${h.ex} → ${h.joint.toLowerCase()} (${h.why})${s.id && h.exId && html` <button type="button" class="link small" onClick=${() => skipFor(r.p.id, h.exId)}>vynechat</button>`}</span>`)}</div>`}
-      </li>`)}</ul><p class="small">Zvažte náhradu cviku, menší rozsah nebo individuální variantu. ${canMed() ? html`<button type="button" class="link" onClick=${() => { pref.set('fyztab', 'diag'); go('fyzio'); }}>Otevřít diagnostiku</button>` : ''}</p>`}
+      </li>`)}</ul><p class="small">Zvaž náhradu cviku, menší rozsah nebo individuální variantu. ${canMed() ? html`<button type="button" class="link" onClick=${() => { pref.set('fyztab', 'diag'); go('fyzio'); }}>Otevřít diagnostiku</button>` : ''}</p>`}
     </div>
   </div>`;
 }
@@ -226,7 +226,7 @@ function Reassessment({ pid }) {
   const diffs = base ? ALL_MOVE_KEYS.map((k) => ({ k, a: mvScore(base.movement[k]), b: mvScore((c.movement || {})[k]), ma: base.movement[k], mb: (c.movement || {})[k] })).filter((d) => d.a != null && d.b != null && Math.abs(d.b - d.a) >= 0.5) : [];
   const better = diffs.filter((d) => d.b > d.a), worse = diffs.filter((d) => d.b < d.a);
   const fmt = (m) => (m ? [m.range, ...(m.sensations || []).filter((x) => x !== 'Bez projevů')].filter(Boolean).join(' · ') : '—');
-  return html`<${Card} title="Kontrolní vyšetření" eyebrow="Uložte stav před programem a po něm porovnejte" actions=${html`<${Btn} small icon="check" onClick=${snapshot}>Uložit dnešní stav<//>`}>
+  return html`<${Card} title="Kontrolní vyšetření" eyebrow="Ulož stav před programem a po něm porovnej" actions=${html`<${Btn} small icon="check" onClick=${snapshot}>Uložit dnešní stav<//>`}>
     ${!hist.length ? html`<p class="muted small">Ulož dnešní stav před programem, po 4 týdnech vyšetři znovu a uvidíš rozdíl.</p>` : html`
       <div class="row gap-s wrap"><span class="muted small">Porovnat současný stav s vyšetřením z</span><${Sel} value=${cmp} onChange=${setCmp} options=${hist.map((h) => [h.date, fmtDate(h.date)])} ariaLabel="Datum vyšetření" /></div>
       ${base && (diffs.length ? html`<div class="grid2">

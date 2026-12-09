@@ -39,7 +39,7 @@ function ReadinessBoard({ ps }) {
       ${pain ? html`<div class="rtile-pain"><${Icon} n="alert" size=${13} />${w.pain.areas.join(', ')}</div>` : null}
       <div class="rtile-f"><span>ACWR <b class=${'tone-' + acwrTone(ls.acwr)}>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</b></span><span>7 d <b>${fmtNum(ls.acute, 0)}</b></span></div>
     </button>`)}</div>
-    ${!rows.length && html`<${Empty} icon="pulse" title="Žádní hráči v rozsahu">Vyberte kategorii nebo přidejte hráče.<//>`}
+    ${!rows.length && html`<${Empty} icon="pulse" title="Žádní hráči v rozsahu">Vyber kategorii nebo přidej hráče.<//>`}
     <p class="muted small">Připravenost je průměr pěti odpovědí hráče (5 = nejlepší). Barva se řídí <b>odchylkou od normálu konkrétního hráče</b> (z-skóre vůči posledním 28 dnům, potřeba aspoň 7 vyplnění): z ≤ −1 sledovat, z ≤ −1,5 řešit. Dokud hráč nemá normál, platí pevné hranice. Slouží k rozhovoru a úpravě plánu, neurčuje zdravotní způsobilost. Otázky: ${WELLNESS_Q.map((q) => q.label).join(', ')}.</p>
   </div>`;
 }
@@ -101,7 +101,7 @@ function AttendanceTable({ ps }) {
   return html`<div class="stack">
     ${sess.length ? html`<div class="tbl-w"><table class="tbl tbl-att"><thead><tr><th>Hráč</th><th>%</th>${sess.map((s) => html`<th title=${sessionTitle(s)}><span class="vert">${fmtShort(s.date)}</span><${TypeTag} type=${s.type} small /></th>`)}</tr></thead><tbody>
       ${ps.map((p) => { const st = attendanceStats(p.id, sess[0] ? sess[0].date : today()); return html`<tr><td>${p.name}</td><td class="tnum"><b>${st.pct != null ? Math.round(st.pct * 100) : '—'}</b></td>${sess.map((s) => { const a = s.attendance[p.id]; return html`<td class=${'att-c att-' + (a ? ATTENDANCE[a].tone : 'none')}>${a ? ATTENDANCE[a].short : ''}</td>`; })}</tr>`; })}
-    </tbody></table></div>` : html`<${Empty} icon="check" title="Zatím bez docházky">Docházku zapíšete v detailu tréninku na kartě Hráči a docházka.<//>`}
+    </tbody></table></div>` : html`<${Empty} icon="check" title="Zatím bez docházky">Docházku zapíšeš v detailu tréninku na kartě Hráči a docházka.<//>`}
   </div>`;
 }
 
@@ -188,7 +188,7 @@ function PhysioCases({ tabs, embedded }) {
     <p class="muted small"><${Icon} n="lock" size=${13} /> Detail vidí jen fyzio, šéftrenér a kondiční trenér. Ostatní trenéři vidí pouze stav dostupnosti a krátkou poznámku pro trenéry.</p>
     <div class="stats"><${Stat} label="Aktivní případy" value=${active.length} tone=${active.length ? 'warn' : null} /><${Stat} label="Mimo trénink" value=${ps.filter((p) => availability(p.id) === 'out').length} tone="bad" /><${Stat} label="Omezeně" value=${ps.filter((p) => availability(p.id) === 'limited').length} tone="warn" /></div>
     <div class="cases">${active.map((m) => html`<${CaseCard} m=${m} onOpen=${() => setForm(clone(m))} />`)}</div>
-    ${!active.length && html`<${Empty} icon="heart" title="Všichni zdraví">Žádný aktivní případ. Nový případ založíte tlačítkem nahoře.<//>`}
+    ${!active.length && html`<${Empty} icon="heart" title="Všichni zdraví">Žádný aktivní případ. Nový případ založíš tlačítkem nahoře.<//>`}
     <${Card} title="Dostupnost hráčů" eyebrow="Rychlé nastavení · vidí všichni trenéři">
       <div class="avl">${ps.map((p) => html`<div class="avl-r"><span>${p.name}</span><div class="seg seg-sm">${Object.entries(AVAIL).map(([k, a]) => html`<button type="button" class=${cls('seg-b', availability(p.id) === k && 'on', 'av-' + a.tone)} onClick=${() => patch('players', p.id, { avail: { status: k, note: k === 'ok' ? '' : (p.avail && p.avail.note) || '', updatedAt: Date.now(), by: S.me.id } })}>${a.short}</button>`)}</div>
         <${TF} cls="avl-note" value=${p.avail && p.avail.note} placeholder="Poznámka pro trenéry" onCommit=${(v) => patch('players', p.id, { avail: { note: v } })} /></div>`)}</div>

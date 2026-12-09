@@ -354,12 +354,12 @@ function BoardEditor({ board: initial, onChange }) {
     <div class="animbar">
       <div class="animbar-steps">
         ${board.steps.map((s, k) => html`<button type="button" class=${cls('bstep', k === si && !preview && 'on')} onClick=${() => { setPreview(false); setSi(k); setSel(null); }} title=${s.name}><span class="bstep-n">${k + 1}</span><span class="bstep-t">${s.name}</span></button>`)}
-        <button type="button" class="bstep bstep-add" onClick=${() => { setPreview(false); addStep(); setTool('select'); }} title="Zkopíruje postavení — pak jen přetáhněte hráče a míček, kam mají jít (klávesa N)"><span class="bstep-n">+</span><span class="bstep-t">Další krok</span></button>
+        <button type="button" class="bstep bstep-add" onClick=${() => { setPreview(false); addStep(); setTool('select'); }} title="Zkopíruje postavení — pak jen přetáhni hráče a míček, kam mají jít (klávesa N)"><span class="bstep-n">+</span><span class="bstep-t">Další krok</span></button>
       </div>
       ${preview ? html`<${Btn} small icon="edit" onClick=${() => setPreview(false)}>Zpět k úpravám<//>` : html`<${Btn} small kind="primary" icon="play" disabled=${board.steps.length < 2} onClick=${() => setPreview(true)}>Přehrát animaci<//>`}
     </div>
-    ${!preview && si > 0 && html`<p class="animhint">Krok ${si + 1}: přetáhněte hráče a míček na nové místo. Šedé kruhy ukazují postavení z kroku ${si}, čárkovaná čára je pohyb, který se přehraje.</p>`}
-    ${!preview && si === 0 && board.steps.length === 1 && html`<p class="animhint">1) Rozestavte hráče a míček  2) klikněte na <b>+ Další krok</b>  3) přetáhněte hráče, kam mají běžet  4) <b>Přehrát animaci</b>.</p>`}
+    ${!preview && si > 0 && html`<p class="animhint">Krok ${si + 1}: přetáhni hráče a míček na nové místo. Šedé kruhy ukazují postavení z kroku ${si}, čárkovaná čára je pohyb, který se přehraje.</p>`}
+    ${!preview && si === 0 && board.steps.length === 1 && html`<p class="animhint">1) Rozestav hráče a míček  2) klikni na <b>+ Další krok</b>  3) přetáhni hráče, kam mají běžet  4) <b>Přehrát animaci</b>.</p>`}
     ${preview ? html`<${BoardView} board=${board} autoplay />` : html`<div class="board">
       <${BoardSVG} svgRef=${svgRef} half=${board.half} vert=${vert} step=${step} prev=${si > 0 ? board.steps[si - 1] : null} idp=${idp} sel=${sel} interactive onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp}>
         ${draft && html`<${Drawing} d=${draft} idp=${idp} />`}
@@ -377,7 +377,7 @@ function BoardEditor({ board: initial, onChange }) {
           <${Field} label="Velikost"><input type="range" min="0.5" max="2" step="0.1" value=${selObj.scale || 1} onInput=${(e) => updSel((o) => (o.scale = Number(e.target.value)))} /><//>`}
         ${selKind === 'drawing' && selObj.type === 'text' && html`<${Field} label="Text"><input class="inp" value=${selObj.text} onChange=${(e) => updSel((o) => (o.text = e.target.value.slice(0, 60)))} /><//>`}
         <${Btn} small kind="danger" icon="trash" onClick=${removeSel}>Odebrat<//>
-      ` : html`<span class="muted small">${tool === 'select' ? 'Klepněte na prvek a posuňte ho. Šipky kreslete tahem prstem nebo myší.' : DRAW_TOOLS[tool] ? 'Táhněte po hřišti.' : 'Klepněte na hřiště pro vložení.'}</span>`}
+      ` : html`<span class="muted small">${tool === 'select' ? 'Klepni na prvek a posuň ho. Šipky kresli tahem prstem nebo myší.' : DRAW_TOOLS[tool] ? 'Táhni po hřišti.' : 'Klepni na hřiště pro vložení.'}</span>`}
     </div>`}
     ${!preview && html`<div class="bstep-edit">
       <${Field} label="Název kroku"><input class="inp" value=${step.name} onChange=${(e) => { const nb = clone(board); nb.steps[si].name = e.target.value; commit(nb); }} /><//>

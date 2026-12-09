@@ -74,7 +74,7 @@ function DrillLibrary({ domain = 'florbal' }) {
   const qn = q.trim().toLowerCase();
   const found = qn.length >= 2 ? all.filter((d) => `${d.title} ${d.focus} ${d.topic} ${d.folder} ${d.description} ${d.coachingPoints || ''}`.toLowerCase().includes(qn)) : null;
   const unsorted = bySec('nezarazene');
-  const S_ = sec && (secs[sec] || (sec === 'nezarazene' ? { label: 'Nezařazené', desc: 'Cvičení bez karty — otevřete a vyberte kartu', color: 'var(--t-jin)', topics: [] } : null));
+  const S_ = sec && (secs[sec] || (sec === 'nezarazene' ? { label: 'Nezařazené', desc: 'Cvičení bez karty — otevři a vyber kartu', color: 'var(--t-jin)', topics: [] } : null));
   const secDrills = S_ ? bySec(sec) : [];
   const topics = S_ ? [...new Set(secDrills.map(drillTopic).filter(Boolean))].sort(czSort) : [];
   const noTopic = secDrills.filter((d) => !drillTopic(d));
@@ -104,20 +104,20 @@ function DrillLibrary({ domain = 'florbal' }) {
           <b>${s.label}</b><span class="muted small">${s.desc}</span>
           ${tps.length > 0 && html`<span class="seccard-t">${tps.slice(0, 4).map((t) => html`<span>${t}</span>`)}${tps.length > 4 && html`<span>+${tps.length - 4}</span>`}</span>`}
         </button>`; })}
-        ${unsorted.length > 0 && html`<button type="button" class="seccard seccard-muted" style="--sc:var(--t-jin)" onClick=${() => setSec('nezarazene')}><span class="seccard-ic"><${Icon} n="folder" size=${22} /></span><span class="seccard-n tnum">${unsorted.length}</span><b>Nezařazené</b><span class="muted small">Otevřete cvičení a vyberte mu kartu</span></button>`}
+        ${unsorted.length > 0 && html`<button type="button" class="seccard seccard-muted" style="--sc:var(--t-jin)" onClick=${() => setSec('nezarazene')}><span class="seccard-ic"><${Icon} n="folder" size=${22} /></span><span class="seccard-n tnum">${unsorted.length}</span><b>Nezařazené</b><span class="muted small">Otevři cvičení a vyber mu kartu</span></button>`}
       </div>`
     : topicCards ? html`
-        <p class="muted small">${S_.desc}. Vyberte konkrétní zaměření.</p>
+        <p class="muted small">${S_.desc}. Vyber konkrétní zaměření.</p>
         <div class="topgrid">
           ${topics.map((t) => { const n = secDrills.filter((d) => drillTopic(d) === t).length; return html`<button type="button" class="topcard" style=${`--sc:${S_.color}`} onClick=${() => setTopic(t)}><b>${t}</b><span class="muted small">${n} cvičení</span></button>`; })}
           ${noTopic.length > 0 && html`<button type="button" class="topcard topcard-muted" onClick=${() => setTopic('__none')}><b>Bez zaměření</b><span class="muted small">${noTopic.length} cvičení</span></button>`}
-          <button type="button" class="topcard topcard-add" onClick=${() => create(sec, '')}><b>+ Nové zaměření</b><span class="muted small">Založí cvičení, zaměření doplníte v něm</span></button>
+          <button type="button" class="topcard topcard-add" onClick=${() => create(sec, '')}><b>+ Nové zaměření</b><span class="muted small">Založí cvičení, zaměření doplníš v něm</span></button>
         </div>
         ${!topics.length && !noTopic.length && html`<${Empty} icon="target" title="Zatím žádné dovednosti">Založ první cvičení a vyplň zaměření.<//>`}`
     : html`
         ${S_.topics.length > 0 && sec !== 'dovednosti' && (topics.length > 0 || noTopic.length < secDrills.length) && html`<div class="chips"><button type="button" class=${cls('chip', !topic && 'on')} onClick=${() => setTopic(null)}>Vše · ${secDrills.length}</button>${topics.map((t) => html`<button type="button" class=${cls('chip', topic === t && 'on')} onClick=${() => setTopic(t)}>${t} · ${secDrills.filter((d) => drillTopic(d) === t).length}</button>`)}</div>`}
         ${grid(drillsShown)}
-        ${!drillsShown.length && html`<${Empty} icon="board" title="V této kartě zatím nic není">Přidejte první ${domain === 'pohyb' ? 'hru' : 'cvičení'} tlačítkem nahoře.<//>`}`}
+        ${!drillsShown.length && html`<${Empty} icon="board" title="V této kartě zatím nic není">Přidej první ${domain === 'pohyb' ? 'hru' : 'cvičení'} tlačítkem nahoře.<//>`}`}
     ${open && S.d.drills[open] && html`<${DrillEditor} id=${open} onClose=${() => setOpen(null)} onOpen=${setOpen} />`}
   </div>`;
 }
@@ -144,13 +144,13 @@ function DrillPicker({ cat, onClose, onPick, domain: dom0 = 'florbal' }) {
   const all = Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillDomain(d) === domain && (!d.scope || d.scope === 'club' || d.scope === cat || myCats().includes(d.scope)));
   const list = all.filter((d) => (!sec || drillSection(d) === sec) && (!q || `${d.title} ${d.focus} ${d.topic} ${d.folder}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => czSort(drillTopic(a), drillTopic(b)) || czSort(a.title || '', b.title || ''));
-  return html`<${Modal} wide title="Vybrat ze zásobníku" onClose=${onClose} footer=${html`<span class="muted small">Klepnutím přidáte do tréninku. Můžete vybrat víc.</span><span class="grow"></span><${Btn} kind="primary" onClick=${onClose}>Hotovo<//>`}>
+  return html`<${Modal} wide title="Vybrat ze zásobníku" onClose=${onClose} footer=${html`<span class="muted small">Klepnutím přidáš do tréninku. Můžeš vybrat víc.</span><span class="grow"></span><${Btn} kind="primary" onClick=${onClose}>Hotovo<//>`}>
     <div class="row gap-s wrap"><${Seg} small value=${domain} onChange=${(v) => { setDomain(v); setSec(''); }} options=${[['florbal', 'Florbal'], ['pohyb', 'Pohybovka']]} /><input class="inp grow" placeholder="Hledat…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat" /></div>
     <div class="chips"><button type="button" class=${cls('chip', !sec && 'on')} onClick=${() => setSec('')}>Vše</button>${Object.entries(secs).map(([k, s]) => html`<button type="button" class=${cls('chip chip-type', sec === k && 'on')} style=${`--tc:${s.color}`} onClick=${() => setSec(sec === k ? '' : k)}><span class="ttag-dot"></span>${s.label} · ${all.filter((d) => drillSection(d) === k).length}</button>`)}</div>
     <div class="dgrid">${list.map((d) => html`<button type="button" class="dcard dcard-pick" onClick=${() => onPick(d, d.id)}>
       ${d.board && d.board.steps && d.board.steps.length ? html`<${BoardView} board=${d.board} compact />` : html`<div class="board-empty">Bez diagramu</div>`}
       <div class="dcard-b"><span class="eyebrow">${drillTopic(d) || (secs[drillSection(d)] || {}).label || 'Nezařazené'}${d.duration ? ' · ' + d.duration + ' min' : ''}</span><b>${d.title || 'Bez názvu'}</b><span class="muted small">${d.focus || ''}</span></div>
     </button>`)}</div>
-    ${!list.length && html`<${Empty} icon="book" title="Nic nenalezeno">Zkuste jinou kartu nebo výraz.<//>`}
+    ${!list.length && html`<${Empty} icon="book" title="Nic nenalezeno">Zkus jinou kartu nebo výraz.<//>`}
   <//>`;
 }

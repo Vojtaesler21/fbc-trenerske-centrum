@@ -174,7 +174,7 @@ function AccountLinkCard({ pid }) {
       <span class="grow"><b>${acct(id)}</b> <span class="muted small">${x.ok ? 'propojeno' : 'čeká na schválení'}${x.at ? ' · od ' + fmtTs(x.at) : ''}</span></span>
       <${ConfirmBtn} small kind="danger" icon="x" confirm="Odpojit účet od této karty? Hráč přestane kartu vidět. Karta, testy a tréninky zůstanou." onConfirm=${() => unlinkPx(id, (S.d.players[pid] || {}).name)}>Odpojit<//>
     </div>`)}</div>
-    <p class="muted small">Znovu propojíš v Nastavení → Lidé a přístupy.</p>`
-    : html`<p class="muted small">Propojíš ho v Nastavení → Lidé a přístupy → u hráče „Propojit s kartou“.</p>`}
+    <p class="muted small">Znovu propojíš v Tým a nastavení → Lidé a přístupy.</p>`
+    : html`<p class="muted small">Propojíš ho v Tým a nastavení → Lidé a přístupy → u hráče „Propojit s kartou“.</p>`}
   <//>`;
 }

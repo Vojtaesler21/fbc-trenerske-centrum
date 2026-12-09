@@ -33,7 +33,7 @@ function RosterView() {
         const w = latestWellness(p.id, 2); const ws = wellScore(w); const ls = loadSummary(p.id); const at = attendanceStats(p.id); const inj = activeInjuries(p.id).length;
         return html`<button type="button" class=${cls('prow', p.active === false && 'is-off')} onClick=${() => go('h-' + p.id)}>
           <${Avatar} name=${p.name} tone=${AVAIL[availability(p.id)].tone} />
-          <span class="prow-n"><b>${p.name}${(() => { const a = pxStatus(p.id); return a === 'ok' ? html` <span class="pill pill-ok acct-pill" title="Hráč používá vlastní aplikaci"><${Icon} n="tablet" size=${11} /> účet</span>` : a === 'wait' ? html` <span class="pill pill-warn acct-pill" title="Čeká na schválení v Tým a nastavení">čeká</span>` : ''; })()}</b><span class="muted small">${[p.number && '#' + p.number, p.position, p.year].filter(Boolean).join(' · ') || 'Doplňte údaje'}</span></span>
+          <span class="prow-n"><b>${p.name}${(() => { const a = pxStatus(p.id); return a === 'ok' ? html` <span class="pill pill-ok acct-pill" title="Hráč používá vlastní aplikaci"><${Icon} n="tablet" size=${11} /> účet</span>` : a === 'wait' ? html` <span class="pill pill-warn acct-pill" title="Čeká na schválení v Tým a nastavení">čeká</span>` : ''; })()}</b><span class="muted small">${[p.number && '#' + p.number, p.position, p.year].filter(Boolean).join(' · ') || 'Doplň údaje'}</span></span>
           <span class="prow-k"><span class="kl">Stav</span><${Pill} tone=${AVAIL[availability(p.id)].tone} dot>${AVAIL[availability(p.id)].short}<//></span>
           <span class="prow-k"><span class="kl">Připravenost</span><span class=${'tnum tone-' + (w && w.date ? readinessFlag(p.id, w.date).tone : 'mute')}>${ws ? fmtNum(ws, 1) : '—'}</span></span>
           <span class="prow-k"><span class="kl">ACWR</span><span class=${'tnum tone-' + acwrTone(ls.acwr)}>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</span></span>
@@ -211,8 +211,8 @@ function TestForm({ pid, form: init, onClose }) {
   const defs = testDefs();
   const save = () => {
     const e = { ...f, testId: f.mode === 'field' ? 'bw' : f.testId, loadKg: num(f.loadKg), reps: num(f.reps), bodyWeightKg: num(f.bodyWeightKg), speedMps: num(f.speedMps), value: num(f.value), uid: S.me.id };
-    if (e.mode === 'strength' && !e.loadKg) { toast('Doplňte zvednutou váhu.', 'warn'); return; }
-    if (e.mode === 'field' && e.value == null) { toast('Doplňte naměřenou hodnotu.', 'warn'); return; }
+    if (e.mode === 'strength' && !e.loadKg) { toast('Doplň zvednutou váhu.', 'warn'); return; }
+    if (e.mode === 'field' && e.value == null) { toast('Doplň naměřenou hodnotu.', 'warn'); return; }
     saveTestEntry(pid, e); if (e.mode === 'field' && e.testId === 'bw' && e.value) patch('players', pid, { weight: e.value }); if (e.mode === 'strength' && e.bodyWeightKg && e.bodyWeightKg !== num((S.d.players[pid] || {}).weight) && (e.date || '') >= today().slice(0, 7)) patch('players', pid, { weight: e.bodyWeightKg });
     toast('Uloženo'); onClose();
   };
@@ -242,7 +242,7 @@ function PlayerDev({ id, p }) {
         <button type="button" class=${cls('chk', g.done && 'on')} aria-label="Splněno" aria-pressed=${!!g.done} onClick=${() => setGoals(goals.map((x) => (x.id === g.id ? { ...x, done: !x.done, doneAt: !x.done ? today() : null } : x)))}><${Icon} n="check" size=${14} /></button>
         <span class=${cls('grow', g.done && 'strike')}><b>${g.text}</b><span class="muted small"> · ${g.area || 'Obecné'} · od ${fmtShort(g.date)}${g.doneAt ? ' · splněno ' + fmtShort(g.doneAt) : ''}</span></span>
         <${Btn} small icon="x" title="Smazat cíl" onClick=${() => setGoals(goals.filter((x) => x.id !== g.id))} />
-      </div>`)}${!goals.length && html`<p class="muted">Zatím bez cílů. Formulujte je konkrétně a pozorovatelně.</p>`}</div>
+      </div>`)}${!goals.length && html`<p class="muted">Zatím bez cílů. Formuluj je konkrétně a pozorovatelně.</p>`}</div>
       <div class="row gap-s wrap"><input class="inp grow" placeholder="Např. Přihrávka do běhu na první dotek pod tlakem" value=${t} onInput=${(e) => setT(e.target.value)} aria-label="Nový cíl" />
         <${Btn} kind="primary" onClick=${() => { if (!t.trim()) return; setGoals([...goals, { id: uid(), text: t.trim(), area: 'Florbal', date: today() }]); setT(''); }} disabled=${!t.trim()}>Přidat cíl<//></div>
     <//>

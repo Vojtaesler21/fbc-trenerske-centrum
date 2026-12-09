@@ -68,7 +68,7 @@ function Materials() {
   const [busy, setBusy] = useState(false);
   const list = Object.entries(S.d.materials).map(([id, m]) => ({ ...m, id })).filter((m) => (!folder || m.folder === folder) && (!m.cat || inScope(m.cat)) && (!q || `${m.title} ${m.notes} ${m.folder}`.toLowerCase().includes(q.toLowerCase()))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   const upload = async (file) => {
-    if (!ASSETS) { toast('Nahrávání souborů tu není dostupné. Vložte odkaz.', 'warn'); return; }
+    if (!ASSETS) { toast('Nahrávání souborů tu není dostupné. Vlož odkaz.', 'warn'); return; }
     setBusy(true);
     try { const r = await ASSETS.upload(file); setForm((f) => ({ ...f, assetId: r.id, url: '', fileName: file.name, title: f.title || file.name.replace(/\.[^.]+$/, '') })); toast('Soubor nahrán'); }
     catch (e) { toast('Soubor se nepodařilo nahrát (max. 20 MB, PDF/obrázek/video).', 'bad'); }
@@ -83,7 +83,7 @@ function Materials() {
       ${m.notes && html`<p class="muted small">${m.notes}</p>`}
       <div class="row gap-s wrap">${href && html`<a class="btn btn-ghost btn-sm" href=${href} target="_blank" rel="noopener"><${Icon} n=${m.assetId ? 'download' : 'link'} size=${14} /><span>${m.assetId ? 'Otevřít soubor' : 'Otevřít odkaz'}</span></a>`}<${Btn} small icon="edit" onClick=${() => setForm(clone(m))}>Upravit<//></div>
     </article>`; })}</div>
-    ${!list.length && html`<${Empty} icon="folder" title="Klubová knihovna je prázdná">Přidejte metodiku, manuály, odkazy na videa a rozbory.<//>`}
+    ${!list.length && html`<${Empty} icon="folder" title="Klubová knihovna je prázdná">Přidej metodiku, manuály, odkazy na videa a rozbory.<//>`}
     ${form && html`<${Modal} title=${form.id ? 'Upravit materiál' : 'Nový materiál'} onClose=${() => setForm(null)} footer=${html`
       ${form.id && html`<${ConfirmBtn} onConfirm=${() => { del('materials', form.id); setForm(null); }}>Smazat<//>`}<span class="grow"></span>
       <${Btn} onClick=${() => setForm(null)}>Zrušit<//><${Btn} kind="primary" disabled=${!form.title || busy} onClick=${() => { const { id, ...data } = form; put('materials', id || uid(), { ...data, createdAt: data.createdAt || Date.now(), createdBy: data.createdBy || S.me.id }); setForm(null); toast('Uloženo'); }}>Uložit<//>`}>

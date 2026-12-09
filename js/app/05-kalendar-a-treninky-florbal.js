@@ -113,7 +113,7 @@ function CalendarView() {
       <${TypeTag} type=${s.type} small />
       <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).name}${s.focus ? ' · ' + s.focus : ''}</span></span>
       <${Pill} tone=${s.status === 'done' ? 'ok' : s.status === 'draft' ? 'mute' : 'accent'}>${SESSION_STATUS[s.status || 'planned']}<//>
-    </button>`)}${!up.length && html`<${Empty} icon="cal" title="Žádné tréninky v dohledu">Vytvořte první jednotku tlačítkem Nový trénink.<//>`}</div>`;
+    </button>`)}${!up.length && html`<${Empty} icon="cal" title="Žádné tréninky v dohledu">Vytvoř první jednotku tlačítkem Nový trénink.<//>`}</div>`;
   }
   const segOpts = [['week', 'Týden'], ['month', 'Měsíc'], ['list', 'Seznam'], ['obdobi', 'Období a rozvoj']];
   if (mode === 'obdobi') return html`<div class="page">
@@ -266,7 +266,7 @@ function ItemsEditor({ s, id }) {
         </div>
       </article>`;
     })}
-    ${!items.length && html`<${Empty} icon="board" title="Prostor pro dobrý trénink">Přidejte cvičení ze zásobníku nebo vlastní blok.<//>`}
+    ${!items.length && html`<${Empty} icon="board" title="Prostor pro dobrý trénink">Přidej cvičení ze zásobníku nebo vlastní blok.<//>`}
     <div class="row gap-s wrap">
       <${Btn} kind="primary" icon="book" onClick=${() => setPick(true)}>Ze zásobníku<//>
       <${Btn} icon="plus" onClick=${() => setItems([...items, { id: uid(), title: '', mode: 'game', minutes: 10, focus: '', description: '' }])}>Vlastní blok<//>
@@ -312,7 +312,7 @@ function BlocksEditor({ blocks = [], onChange, players = [], gym = null }) {
     <${Btn} icon="plus" onClick=${() => setBlocks([...blocks, { id: uid(), title: '', notes: '', exercises: [] }])}>Přidat blok<//>
     ${libFor && html`<${Modal} title="Zásobník cviků" onClose=${() => setLibFor(null)}>
       ${lib.length ? html`<${LibPick} lib=${lib} onPick=${(g) => { addEx(libFor, { ...g, sets: g.defaultSets }); setLibFor(null); }} />` : null}
-      ${!lib.length && html`<${Empty} icon="dumbbell" title="Zásobník cviků je prázdný">Načti zásobník (Kondice → Cviky a gymy) nebo ulož cvik „Do zásobníku“.<//>`}
+      ${!lib.length && html`<${Empty} icon="dumbbell" title="Zásobník cviků je prázdný">Načti zásobník (Knihovna cviků) nebo ulož cvik „Do zásobníku“.<//>`}
 
     <//>`}
   </div>`;
@@ -515,7 +515,7 @@ function GymResults({ s, id }) {
   const rows = players.map((p) => ({ p, r: S.d.results[`${id}_${p.id}`] }));
   const done = rows.filter((x) => x.r && x.r.status === 'done').length;
   return html`<div class="stack">
-    <div class="row between wrap"><span class="muted"><b>${done}</b> z ${players.length} hráčů odevzdalo · hráči zapisují váhy ve své aplikaci${s.published ? '' : html` — <b class="tone-warn">trénink zatím nevidí, zapněte „Zpřístupnit hráčům“</b>`}</span></div>
+    <div class="row between wrap"><span class="muted"><b>${done}</b> z ${players.length} hráčů odevzdalo · hráči zapisují váhy ve své aplikaci${s.published ? '' : html` — <b class="tone-warn">trénink zatím nevidí, zapni „Zpřístupnit hráčům“</b>`}</span></div>
     <div class="tbl-w"><table class="tbl"><thead><tr><th>Hráč</th><th>Stav</th>${exs.map((e) => html`<th>${e.name || '—'}</th>`)}<th>RPE</th></tr></thead><tbody>
       ${rows.map(({ p, r }) => html`<tr><td><b>${p.name}</b></td><td>${r ? html`<${Pill} tone=${r.status === 'done' ? 'ok' : 'warn'}>${r.status === 'done' ? 'Odevzdáno' : 'Rozepsáno'}<//>` : html`<span class="muted">—</span>`}</td>
         ${exs.map((e) => { const ef = effectiveEx(e, p.id); if (!ef) return html`<td class="muted small">vynechává</td>`; const log = (r && r.log && r.log[e.id]) || []; return html`<td class="tnum small">${ef.modded ? html`<span class="pill pill-info" title=${modSummary(exMod(e, p.id))}>U</span> ` : ''}${log.length ? `${log.filter((x) => x.done).length}/${(ef.sets || []).length}${logSummary(log) ? ' · ' + logSummary(log) : ''}` : '—'}${log.some((x) => x && x.flag === 'hard') ? html` <span class="pill pill-bad" title="Hráč zapsal sérii výrazně těžší než plán">přetížení</span>` : ''}</td>`; })}
@@ -539,7 +539,7 @@ function AttendancePanel({ s, id }) {
         <span class="att-n"><${AvailDot} pid=${p.id} />${p.name}${p.number && html`<span class="muted small"> #${p.number}</span>`}</span>
         <div class="att-b">${Object.entries(ATTENDANCE).map(([k, a]) => html`<button type="button" class=${cls('att-o', 'att-' + a.tone, att[p.id] === k && 'on')} title=${a.label} aria-label=${`${p.name}: ${a.label}`} aria-pressed=${att[p.id] === k} onClick=${() => setAtt(p.id, att[p.id] === k ? null : k)}>${a.short}</button>`)}</div>
       </div>`)}</div>
-      ${!players.length && html`<${Empty} icon="users" title="Žádní hráči">Přidejte hráče do soupisky kategorie.<//>`}
+      ${!players.length && html`<${Empty} icon="users" title="Žádní hráči">Přidej hráče do soupisky kategorie.<//>`}
       <div class="legend-row">${Object.values(ATTENDANCE).map((a) => html`<span class="muted small"><b>${a.short}</b> ${a.label}</span>`)}</div>
     <//>
   </div>`;

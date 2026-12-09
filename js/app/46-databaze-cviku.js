@@ -3,7 +3,7 @@
    46 · DATABÁZE CVIKŮ — 876 cviků z free-exercise-db (github.com/yuhonas/free-exercise-db, licence Unlicense = volné dílo)
    Převzaté jsou jen názvy, partie, vybavení, úroveň a typ. Každý cvik má nastavené zaměření (síla, hypertrofie, plyometrie…),
    co se u něj zapisuje, výchozí série a část těla (Upper / Lower body) – podle toho se počítá i do rekordů.
-   Do klubového zásobníku se nahraje tlačítkem „Načíst do zásobníku“ (Kondice → Cviky a gymy).
+   Do klubového zásobníku se nahraje tlačítkem „Načíst do zásobníku“ (Knihovna cviků).
    ============================================================ */
 const DB_MUS = ["Biceps", "Hamstringy", "Hrudník", "Hýždě", "Krk", "Kvadricepsy", "Lýtka", "Předloktí", "Ramena", "Spodní záda", "Trapézy", "Triceps", "Trup", "Třísla a abduktory", "Záda"];
 /* [název, partie, část těla (u/l/c/x), typ (h hypertrofie, m max síla, o olympijské, s strongman, p plyometrie, t strečink, c kondice), vybavení, úroveň, vícekloubový] */

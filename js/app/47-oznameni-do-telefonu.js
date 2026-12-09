@@ -154,7 +154,7 @@ function PushCard({ compact }) {
   if (compact && st.on) return null;
   if (!st.on) {
     return html`<${Card} title="Oznámení do telefonu" eyebrow=${compact ? 'Ať ti nic neuteče' : 'Na tomto zařízení vypnuto'}>
-      <p class="small">${player ? 'Dostaneš oznámení, když ti napíše trenér nebo tým, když dostaneš nový trénink a ráno připomínku wellness, pokud ho ještě nemáš.' : 'Dostanete oznámení o nové zprávě od hráče, v týmovém chatu vašich týmů a v chatu trenérů (kanál „všichni“, váš tým nebo @zmínka).'}${player ? ' Jen to, co se tě týká.' : ' Jen to, co se vás týká.'}</p>
+      <p class="small">${player ? 'Dostaneš oznámení, když ti napíše trenér nebo tým, když dostaneš nový trénink a ráno připomínku wellness, pokud ho ještě nemáš.' : 'Dostaneš oznámení o nové zprávě od hráče, v týmovém chatu tvých týmů a v chatu trenérů (kanál „všichni“, váš tým nebo @zmínka).'}${player ? ' Jen to, co se tě týká.' : ' Jen to, co se tě týká.'}</p>
       ${st.perm === 'denied' ? html`<div class="alert alert-warn"><${Icon} n="alert" /><div>Oznámení jsou zakázaná. Povol je v nastavení telefonu a klepni znovu.</div></div>` : ''}
       <div class="row gap-s wrap"><${Btn} kind="primary" icon="bell" disabled=${busy} onClick=${() => run(() => pushEnable(), 'Oznámení zapnuta')}>Zapnout oznámení<//></div>
     <//>`;

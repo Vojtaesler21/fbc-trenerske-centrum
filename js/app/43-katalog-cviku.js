@@ -5,7 +5,7 @@
      Max Effort      → váha + opakování (a aplikace tlačí překonat rekord)
      Dynamic Effort  → série × opakování + rychlost (m/s) + guma
      Doplňky         → váha + opakování + RIR
-   Do klubového zásobníku se nahraje tlačítkem „Načíst do zásobníku“ (Kondice → Cviky).
+   Do klubového zásobníku se nahraje tlačítkem „Načíst do zásobníku“ (Knihovna cviků).
    ============================================================ */
 const KAT_FIELDS = {
   me: { focus: 'me', fields: ['kg', 'reps'], track: ['kg', 'reps'], effort: 'rpe', restSeconds: 180 },

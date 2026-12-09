@@ -29,7 +29,7 @@ function ChatView() {
       ${first && html`<div class="cmsg-h">${!mine && html`<b>${staffName(m.uid)}</b>`}<span class="muted small">${fmtTs(m.at)}</span></div>`}
       <div class="cmsg-b">${m.text}${(m.pids || []).length > 0 && html`<div class="row gap-s wrap">${m.pids.map((pid) => html`<button type="button" class="chip" onClick=${() => go('h-' + pid)}>${playerName(pid)}</button>`)}</div>`}</div>
       ${mine && html`<button type="button" class="link small muted" onClick=${() => del('chat', m.id)}>smazat</button>`}</div>`; })}
-      ${!msgs.length && html`<${Empty} icon="chat" title="Zatím ticho">Napište první zprávu kolegům.<//>`}<div ref=${endRef}></div></div>
+      ${!msgs.length && html`<${Empty} icon="chat" title="Zatím ticho">Napiš první zprávu kolegům.<//>`}<div ref=${endRef}></div></div>
     <div class="compose"><textarea class="inp" rows="2" value=${text} placeholder="Zpráva… (Enter odešle, Shift+Enter nový řádek)" aria-label="Zpráva" onInput=${(e) => setText(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}></textarea><${Btn} kind="primary" icon="up" title="Odeslat" onClick=${send} disabled=${!text.trim()}>Odeslat<//></div>`}
   </div>`;
 }

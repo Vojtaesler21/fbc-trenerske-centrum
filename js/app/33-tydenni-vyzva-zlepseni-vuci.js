@@ -141,9 +141,9 @@ function ApproveModal({ req, onClose }) {
       toast('Trenér schválen');
     } else {
       let id = pid;
-      if (!cat) { toast('Vyberte skupinu hráče', 'warn'); return; }
+      if (!cat) { toast('Vyber skupinu hráče', 'warn'); return; }
       const extra = { birth: prof.birth || '', year: prof.birth ? prof.birth.slice(0, 4) : '', number: prof.number || '', position: POSITIONS.includes(prof.position) ? prof.position : prof.position === 'Útočník' ? 'Křídlo' : '', hand: prof.hand || '' };
-      if (id === '__new') { if (!name.trim()) { toast('Vyplňte jméno hráče', 'warn'); return; } id = addPlayer(cat, name); patch('players', id, Object.fromEntries(Object.entries(extra).filter(([, v]) => v))); }
+      if (id === '__new') { if (!name.trim()) { toast('Vyplň jméno hráče', 'warn'); return; } id = addPlayer(cat, name); patch('players', id, Object.fromEntries(Object.entries(extra).filter(([, v]) => v))); }
       else { const cur = S.d.players[id] || {}; const fill = Object.fromEntries(Object.entries(extra).filter(([k, v]) => v && !cur[k])); if (cur.cat !== cat) fill.cat = cat; if (Object.keys(fill).length) patch('players', id, fill); }
       patch('px', req.id, { ok: true, pid: id, cat, code: null, card: buildCard(id) });
       toast('Hráč schválen — od teď vidí svou kartu a tréninky');
@@ -176,13 +176,13 @@ function RolesEditor() {
   const used = (k) => Object.values(S.d.staff).some((st) => hasStaffRole(st, k));
   const add = () => { const l = nl.trim(); if (!l) return; save('r' + uid().replace(/-/g, '').slice(0, 8), { label: l.slice(0, 40), med: false, manage: false }); setNl(''); toast('Role přidána'); };
   if (!canManage()) return null;
-  return html`<${Card} title="Role" eyebrow="Přejmenujte role, nastavte oprávnění nebo přidejte vlastní">
+  return html`<${Card} title="Role" eyebrow="Přejmenuj role, nastav oprávnění nebo přidej vlastní">
     <div>${Object.entries(all).filter(([k]) => k !== 'pending').map(([k, r]) => html`<div class="role-r">
       <input class="inp grow" value=${r.label} aria-label=${'Název role ' + r.label} onChange=${(e) => e.target.value.trim() && save(k, { label: e.target.value.trim().slice(0, 40) })} />
       <label class="switch" title="Vidí zdravotní detail hráčů"><input type="checkbox" checked=${!!r.med} disabled=${k === 'head'} onChange=${(e) => save(k, { med: e.target.checked })} /><span class="switch-t"></span><span class="small">Zdraví</span></label>
       <label class="switch" title="Může spravovat přístupy, role a nastavení"><input type="checkbox" checked=${!!r.manage} disabled=${k === 'head'} onChange=${(e) => save(k, { manage: e.target.checked })} /><span class="switch-t"></span><span class="small">Správa</span></label>
       <span class="muted small role-n">${plural(Object.values(S.d.staff).filter((st) => hasStaffRole(st, k)).length, 'člověk', 'lidé', 'lidí')}</span>
-      ${r.builtin ? html`<span class="pill pill-mute">výchozí</span>` : used(k) ? html`<span class="pill pill-mute" title="Nejdřív roli nikomu nepřidělujte">používá se</span>` : html`<${ConfirmBtn} small confirm="Smazat roli?" onConfirm=${() => save(k, { deleted: true })}>${''}<//>`}
+      ${r.builtin ? html`<span class="pill pill-mute">výchozí</span>` : used(k) ? html`<span class="pill pill-mute" title="Nejdřív roli nikomu nepřiděluj">používá se</span>` : html`<${ConfirmBtn} small confirm="Smazat roli?" onConfirm=${() => save(k, { deleted: true })}>${''}<//>`}
     </div>`)}</div>
     <div class="compose" style="margin-top:12px"><input class="inp" value=${nl} placeholder="Nová role, např. Brankářský trenér" onInput=${(e) => setNl(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add()} aria-label="Název nové role" /><${Btn} kind="primary" icon="plus" disabled=${!nl.trim()} onClick=${add}>Přidat roli<//></div>
   <//>`;

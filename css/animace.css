@@ -794,3 +794,21 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .exs { animation: fadeUpS .3s ease-out both; }
 @keyframes fadeUpS { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .pc-total b, .exs { animation: none; } }
+/* týdenní souhrn */
+.wr { display: flex; flex-direction: column; gap: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface)); animation: fadeUpS .35s ease-out both; }
+.wr-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; }
+.wr-t .small { font-size: 11px; line-height: 1.2; }
+.wr-t { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--surface2); text-align: center; }
+.wr-t b { font-size: 18px; font-variant-numeric: tabular-nums; } .wr-ic { font-size: 18px; }
+.wr-t:nth-child(n) { animation: fadeUpS .3s ease-out both; } .wr-t:nth-child(2) { animation-delay: .05s; } .wr-t:nth-child(3) { animation-delay: .1s; } .wr-t:nth-child(4) { animation-delay: .15s; } .wr-t:nth-child(5) { animation-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .wr, .wr-t { animation: none; } }
+.wr .icon-btn { border: 0; background: transparent; color: var(--muted); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; } .wr .icon-btn:active { background: var(--surface2); }
+/* kotouče přijedou od osy, konec pauzy pulzuje, rekord v souhrnu se zahoupe */
+.pc-side:not(.pc-l) .pc-p { animation-name: pcInR; } .pc-l .pc-p { animation-name: pcInL; }
+@keyframes pcInR { from { transform: translateX(-14px) scaleY(.7); opacity: 0; } }
+@keyframes pcInL { from { transform: translateX(14px) scaleY(.7); opacity: 0; } }
+.lf-rest.end { animation: restEnd .5s ease-in-out infinite alternate; }
+@keyframes restEnd { to { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); } }
+.wr-hot .wr-ic { display: inline-block; animation: wrSwing 1.2s ease-in-out .4s 2; transform-origin: 50% 0; }
+@keyframes wrSwing { 25% { transform: rotate(14deg); } 75% { transform: rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) { .lf-rest.end, .wr-hot .wr-ic { animation: none; } .pc-side .pc-p { animation: none; } }

@@ -241,6 +241,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const [rest, setRest] = useState(null); // {until, total}
   const [adding, setAdding] = useState(false);
   const [prs, setPrs] = useState({});
+  useEffect(() => liveJoin(), []);
   const [plates, setPlates] = useState(null); // {eid, k, init} – kotoučová kalkulačka pro sérii
   const [note, setNote] = useState(existing.note || '');
   /* trénink ve dvou */
@@ -260,7 +261,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     toast(ne.length === 1 ? `${ne[0].by || 'Kamarád'} přidal cvik: ${ne[0].name}` : `Přibylo ${ne.length} cviků od kamaráda`, 'ok');
   };
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
-  useEffect(() => { if (rest && now >= rest.until) { setRest(null); buzz && buzz([60, 40, 60]); toast('Pauza skončila · další série', 'ok'); } }, [now]);
+  useEffect(() => { if (rest && now >= rest.until) { setRest(null); buzz && buzz([250, 120, 250]); typeof restBeep === 'function' && restBeep(); toast('Pauza skončila · další série', 'ok'); } }, [now]);
   const timer = useRef(null);
   const save = (next, f = {}, status = 'started') => {
     clearTimeout(timer.current);
@@ -274,9 +275,9 @@ function KioskGym({ pid, s, sid, onFinish }) {
     const st = next[eid][k]; const ex = exs.find((x) => x.id === eid);
     if (f.done === false && log[eid][k].pr) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: null } : y)) }; setLog(next); save(next); }
     if (f.done && st.done) {
-      const prl = prOf(bests[eid], st);
+      const prl = prNow(bests[eid], next[eid].filter((y, i) => i !== k && y.done), st);
       if (!prl && ex && focusOf(libEx(ex.name) || ex) === 'me' && num(st.kg)) { const b = bests[eid] || {}; const goal = roundPlate(Math.max(num(st.kg), b.kg || 0) + 2.5); const ni = next[eid].findIndex((y, i) => i > k && !y.done); if (ni >= 0) { next = { ...next, [eid]: next[eid].map((y, i) => (i === ni ? { ...y, kg: String(goal), reps: y.reps || '1' } : y)) }; setLog(next); save(next); toast(b.kg ? `Rekord ${fmtNum(b.kg, 1)} kg zatím nepadl — další série ${fmtNum(goal, 1)} kg. Jdi na to! 💪` : `Další série ${fmtNum(goal, 1)} kg — stupňuj k maximu 💪`, b.kg ? 'warn' : 'ok'); } else if (b.kg) toast(`Rekord ${fmtNum(b.kg, 1)} kg zatím stojí. Přidej sérii a zkus ${fmtNum(goal, 1)} kg.`, 'warn'); }
-      if (prl) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: prl } : y)) }; setLog(next); save(next); setPrs({ ...prs, [eid + '_' + k]: prl }); buzz && buzz([30, 30, 80]); toast('🏅 ' + prl + ' · ' + (ex ? ex.name : '') + ' ' + fmtNum(num(st.kg), 1) + ' kg × ' + st.reps, 'ok'); logEvent({ topic: 'tests', pid, cat: (S.d.players[pid] || {}).cat, title: `${prl} · ${playerName(pid)}`, text: `${ex ? ex.name : ''}: ${fmtNum(num(st.kg), 1)} kg × ${st.reps}`, link: 'h-' + pid }); }
+      if (prl) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: prl } : y)) }; setLog(next); save(next); setPrs({ ...prs, [eid + '_' + k]: prl }); buzz && buzz([30, 30, 80]); toast('🏅 ' + prl + ' · ' + (ex ? ex.name : '') + ' ' + fmtNum(num(st.kg), 1) + ' kg × ' + st.reps, 'ok'); livePR(pid, ex ? ex.name : '', st, prl); logEvent({ topic: 'tests', pid, cat: (S.d.players[pid] || {}).cat, title: `${prl} · ${playerName(pid)}`, text: `${ex ? ex.name : ''}: ${fmtNum(num(st.kg), 1)} kg × ${st.reps}`, link: 'h-' + pid }); }
       const rs = num(ex && ex.restSeconds) || num(pref.get('rest-default', 90)); const left = (next[eid] || []).some((y) => !y.done) || exs.some((x) => (next[x.id] || []).some((y) => !y.done)); if (rs && left) setRest({ until: Date.now() + rs * 1000, total: rs });
       if (next[eid].every((x) => x.done)) { const i = exs.findIndex((x) => x.id === eid); const nx = exs.slice(i + 1).find((x) => (next[x.id] || []).some((y) => !y.done)); if (nx) setTimeout(() => setOpen(nx.id), 350); }
     }
@@ -340,7 +341,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
       </section>`; })}
     <button type="button" class="lf-big lf-big-w" onClick=${() => setAdding(true)}>Přidat cvik</button>
     <button type="button" class="lf-big" onClick=${() => setMenu('more')}>Další</button>
-    ${rest && html`<div class="lf-rest" role="status"><span>Pauza</span><b>${fmtDur(restLeft * 1000)}</b><i style=${`width:${(restLeft / rest.total) * 100}%`}></i><button type="button" onClick=${() => setRest({ ...rest, until: rest.until + 15000, total: rest.total + 15 })}>+15 s</button><button type="button" onClick=${() => setRest(null)}>Přeskočit</button></div>`}
+    ${rest && html`<div class=${cls('lf-rest', restLeft <= 3 && 'end')} role="status"><span>Pauza</span><b>${fmtDur(restLeft * 1000)}</b><i style=${`width:${(restLeft / rest.total) * 100}%`}></i><button type="button" onClick=${() => setRest({ ...rest, until: rest.until + 15000, total: rest.total + 15 })}>+15 s</button><button type="button" onClick=${() => setRest(null)}>Přeskočit</button></div>`}
     ${plates && html`<${PlateCalc} init=${plates.init} onClose=${() => setPlates(null)} onUse=${(kg) => { upd(plates.eid, plates.k, { kg: String(kg) }); setPlates(null); }} />`}
     ${menu && html`<div class="lf-sheet-bg" onClick=${() => setMenu(null)}><div class="lf-sheet" onClick=${(ev) => ev.stopPropagation()}>${menu === 'more' ? html`
         <label class="lf-sh-note"><span>Poznámka k tréninku</span><textarea class="inp" rows="3" value=${note} placeholder="Jak ses cítil, co bolelo, co bylo těžké…" onInput=${(ev) => { setNote(ev.target.value.slice(0, 1000)); save(log, { note: ev.target.value.slice(0, 1000) }); }}></textarea></label>

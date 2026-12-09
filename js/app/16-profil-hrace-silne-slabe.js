@@ -74,7 +74,7 @@ function StrengthsCard({ pid, compact }) {
     <div class="sw-h"><span class="sw-ic">${tone === 'ok' ? '+' : '−'}</span><b>${title}</b></div>
     <ul class="sw-l">${list.map((x) => html`<li><span class="grow">${x.text}</span><button type="button" class="sw-x" aria-label="Odebrat" onClick=${() => rm(key, x.id)}>×</button></li>`)}
       ${autos.map((x) => html`<li class="sw-auto"><span class="grow">${x}</span><span class="sw-tag">z dat</span></li>`)}
-      ${!list.length && !autos.length && html`<li class="muted">Zatím nic. Doplňte vlastní postřeh.</li>`}</ul>
+      ${!list.length && !autos.length && html`<li class="muted">Zatím nic. Doplň vlastní postřeh.</li>`}</ul>
     ${!compact && html`<div class="compose"><input class="inp" value=${val} placeholder=${tone === 'ok' ? 'Např. čtení hry, první krok' : 'Např. hra slabší rukou, stabilita trupu'} aria-label=${title} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add(key, val, setVal)} /><${Btn} small disabled=${!val.trim()} onClick=${() => add(key, val, setVal)}>Přidat<//></div>`}
   </div>`;
   return html`<${Card} title="Silné a slabé stránky" eyebrow="Trenérský postřeh + automaticky z testů, karty a vyšetření">
@@ -261,7 +261,7 @@ function createLimitationProgram(pid) {
   put('programs', id, { title: 'Omezení · ' + p.name, cat: p.cat, weeks: 4, start: weekStart(addDays(today(), 7)), goal: plan.issues.length ? 'Odstranit omezení: ' + plan.issues.map((x) => x.j.label).join(', ') : 'Funkce kloubů a reaktivní síla', playerIds: [pid],
     days: [{ id: uid(), name: 'Den A · omezení', weekday: 2, start: '', blocks: plan.blocks }, { id: uid(), name: 'Den B · omezení', weekday: 4, start: '', blocks: b2 }],
     progression: [{ week: 1, pct: 0, note: 'Nízká intenzita PAILs 20–50 %' }, { week: 2, pct: 0, note: 'PAILs 50–80 %' }, { week: 3, pct: 0, note: 'Přidat zátěž do lift-offs' }, { week: 4, pct: 0, note: 'Kontrolní vyšetření' }], createdBy: S.me.id, createdAt: Date.now() });
-  go('kondice-programy'); toast('Program vytvořen — upravte ho a nasaďte do kalendáře');
+  go('kondice-programy'); toast('Program vytvořen — uprav ho a nasaď do kalendáře');
 }
 
 /* ---------- FYZIO: diagnostika ---------- */
@@ -290,19 +290,19 @@ function DiagnosticsView() {
         <div class="row between"><div><b>${l}</b><span class="muted small"> · ${en}</span></div><${Pill} tone=${goalTone(v)} dot>${!v ? 'Nezhodnoceno' : goalOptimal(v) ? 'Optimální' : 'Není optimální'}<//></div>
         <div class="seg seg-sm">${GOAL_STATUS_VALUES.map((x, i) => html`<button type="button" class=${cls('seg-b', v === x && 'on', 'gs-' + i)} onClick=${() => setGoal(cur.p.id, k, v === x ? '' : x)}>${x}</button>`)}</div>
       </div>`; })}</div>
-      <${Card} title="Stav kloubů" eyebrow="Z pohybového vyšetření · klepněte pro detail v kartě" pad=${false}>
+      <${Card} title="Stav kloubů" eyebrow="Z pohybového vyšetření · klepni pro detail v kartě" pad=${false}>
         <div class="jmap">${cur.js.map((x) => html`<div class=${'jrow jrow-' + JSTATUS[x.status][0]}>
           <span class="jrow-n">${x.j.label}</span><${Pill} tone=${JSTATUS[x.status][0]} dot>${JSTATUS[x.status][1]}<//>
           <span class="jrow-d">${[...x.pain.map((k) => html`<span class="mv-s mv-pain">${moveLabel(k).replace(x.j.label + ' ', '')} · ${(cur.c.movement[k] || {}).range || 'bolest'}</span>`), ...x.limited.filter((k) => !x.pain.includes(k)).map((k) => html`<span class="mv-s">${moveLabel(k).replace(x.j.label + ' ', '')} · ${(cur.c.movement[k] || {}).range || (cur.c.movement[k].sensations || []).join(', ')}</span>`)]}
             ${x.status === 'ok' && html`<span class="muted small">${x.recorded} pohybů v pořádku</span>`}</span>
         </div>`)}</div>
       <//>
-      <${HealthLinks} pid=${cur.p.id} onCase=${(area) => { newCaseFrom(cur.p.id, area); toast('Fyzio případ založen — doplňte ho v Zranění a návrat do hry'); }} />
+      <${HealthLinks} pid=${cur.p.id} onCase=${(area) => { newCaseFrom(cur.p.id, area); toast('Fyzio případ založen — doplň ho v Zranění a návrat do hry'); }} />
       <${Reassessment} pid=${cur.p.id} />
       <${StrengthsCard} pid=${cur.p.id} compact />
       ${(() => { const plan = limitationPlan(cur.p.id); return html`<${Card} title="Návrh tréninku na omezení" eyebrow="Vytvoří se jedním klikem · pak jde upravit">
         <div class="plan">${plan.blocks.filter((b) => b.exercises.length).map((b) => html`<div class="plan-b"><b>${b.title}</b><span class="muted small">${b.notes}</span><ul class="bul">${b.exercises.map((e) => html`<li>${e.name}<span class="muted small"> · ${(e.sets || []).map((s) => s.reps).filter(Boolean).slice(0, 2).join(', ')}</span></li>`)}</ul></div>`)}</div>
-        ${!Object.keys(S.d.gymex).some((k) => S.d.gymex[k].kind) && html`<p class="muted small">Tip: načti zásobník v Kondice → Zásobník cviků, návrhy pak použijí tvoje cviky a videa.</p>`}
+        ${!Object.keys(S.d.gymex).some((k) => S.d.gymex[k].kind) && html`<p class="muted small">Tip: načti zásobník v Knihovně cviků, návrhy pak použijí tvoje cviky a videa.</p>`}
       <//>`; })()}
       ${sessions.length > 0 && html`<${Card} title="Tréninky na omezení"><div class="slist slist-flat">${sessions.map((s) => html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}><span class="srow-d"><b>${s.date ? relDay(s.date) : '—'}</b></span><span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${s.focus || ''}</span></span><${Pill} tone=${s.status === 'done' ? 'ok' : 'mute'}>${SESSION_STATUS[s.status || 'planned']}<//></button>`)}</div><//>`}
     </div>`}
