@@ -161,17 +161,31 @@ async function sharePR(exName, x, pid) {
 
 /* Apple Zdraví / WHOOP (supabase/16): zkratka v iPhonu ráno pošle spánek, HRV a klidový tep; WHOOP zapisuje do Apple Zdraví sám */
 function HealthCard() {
-  const [key, setKey] = useState(null), [busy, setBusy] = useState(false);
+  const [key, setKey] = useState(null), [busy, setBusy] = useState(false), [wh, setWh] = useState(null);
+  useEffect(() => { if (S.mode === 'portal' && window.fbcSupabase && window.fbcSupabase.functions) window.fbcSupabase.rpc('whoop_status').then(({ data }) => setWh(data || { on: false })); }, []);
   if (S.mode !== 'portal' || !window.fbcSupabase || !(window.FBC_CONFIG || {}).supabaseUrl) return null;
+  // WHOOP přímo (supabase/functions/whoop): start → přihlášení u WHOOP, sync = načíst teď, disconnect = odpojit
+  const wf = async (a) => {
+    setBusy(true);
+    const { data, error } = await window.fbcSupabase.functions.invoke('whoop/' + a, { body: a === 'start' ? { ret: location.origin + location.pathname } : {} });
+    setBusy(false);
+    if (error || !data) return toast(error && error.context && error.context.status === 503 ? 'WHOOP zatím není v klubu nastavený' : 'WHOOP teď neodpovídá', 'bad');
+    if (data.url) { location.href = data.url; return; }
+    toast(data.msg === 'načteno' ? 'Načteno z WHOOP' : data.msg, 'ok');
+    if (a === 'disconnect') setWh({ on: false }); else window.fbcSupabase.rpc('whoop_status').then(({ data: d }) => d && setWh(d));
+  };
   const hk = ((myPx() || {}).in || {}).hk || {}, last = Object.keys(hk).sort().pop(), L = last && hk[last];
   const cfgS = window.FBC_CONFIG || {}, url = cfgS.supabaseUrl + '/rest/v1/rpc/health_push';
   const get = async (p_new) => { setBusy(true); const { data, error } = await window.fbcSupabase.rpc('health_token', { p_new }); setBusy(false); if (error) return toast('Klíč se nepovedlo získat', 'bad'); setKey(data); if (p_new) toast('Nový klíč – ve zkratce ho vyměň', 'ok'); };
   const cp = (t, what) => navigator.clipboard.writeText(t).then(() => toast(what + ' zkopírováno', 'ok'), () => toast('Kopírování nejde – označ text ručně', 'warn'));
   const Row = ({ l, v }) => html`<div class="hk-r"><span class="muted small">${l}</span><code>${v.length > 48 ? v.slice(0, 22) + '…' + v.slice(-10) : v}</code><${Btn} small onClick=${() => cp(v, l)}>Kopírovat<//></div>`;
   return html`<${Card} title="Apple Zdraví / WHOOP" eyebrow="Spánek se ti ráno předvyplní sám">
-    ${L ? html`<p class="small">Poslední data ${fmtShort(last)}: ${[L.sleepH && fmtNum(L.sleepH, 1) + ' h spánku', L.hrv && 'HRV ' + L.hrv, L.rhr && 'tep ' + L.rhr].filter(Boolean).join(' · ')}</p>`
-      : html`<p class="small muted">Zkratka v iPhonu každé ráno pošle spánek, HRV a klidový tep. WHOOP, Garmin i hodinky zapisují do Apple Zdraví, takže stačí tohle.</p>`}
-    ${!key ? html`<${Btn} kind="primary" disabled=${busy} onClick=${() => get(false)}>Nastavit zkratku<//>` : html`<div class="stack">
+    ${L ? html`<p class="small">Poslední data ${fmtShort(last)}: ${[L.sleepH && fmtNum(L.sleepH, 1) + ' h spánku', L.hrv && 'HRV ' + L.hrv, L.rhr && 'tep ' + L.rhr, L.rec != null && 'recovery ' + L.rec + ' %'].filter(Boolean).join(' · ')}</p>`
+      : html`<p class="small muted">WHOOP připojíš přímo. Ostatní hodinky (Garmin, Apple Watch…) přes zkratku v iPhonu, která ráno pošle spánek, HRV a klidový tep z Apple Zdraví.</p>`}
+    <div class="hk-wh"><b>WHOOP</b>${wh && wh.on
+      ? html`<span class="small muted grow">připojeno${wh.synced ? ' · načteno ' + fmtShort(String(wh.synced).slice(0, 10)) : ''}</span><${Btn} small disabled=${busy} onClick=${() => wf('sync')}>Načíst teď<//><${Btn} small disabled=${busy} onClick=${() => wf('disconnect')}>Odpojit<//>`
+      : html`<span class="grow"></span><${Btn} small kind="primary" disabled=${busy || !wh} onClick=${() => wf('start')}>Připojit WHOOP<//>`}</div>
+    ${!key ? html`<${Btn} disabled=${busy} onClick=${() => get(false)}>Apple Zdraví: nastavit zkratku<//>` : html`<div class="stack">
       <${Row} l="Adresa" v=${url} /><${Row} l="apikey" v=${cfgS.supabaseAnonKey || ''} /><${Row} l="p_token (tvůj klíč)" v=${key} />
       <ol class="hk-steps small">
         <li>Zkratky → Automatizace → Nová → <b>Denní čas</b> (např. 7:30) → Spustit okamžitě.</li>
@@ -183,3 +197,10 @@ function HealthCard() {
       <${Btn} small disabled=${busy} onClick=${() => get(true)}>Vytvořit nový klíč<//></div>`}
   <//>`;
 }
+
+/* návrat z přihlášení u WHOOP (?whoop=ok|zruseno|chyba) */
+if (/[?&]whoop=/.test(location.search)) setTimeout(() => {
+  const m = new URLSearchParams(location.search).get('whoop');
+  history.replaceState(null, '', location.pathname + location.hash);
+  toast(m === 'ok' ? 'WHOOP připojen – spánek a recovery se budou načítat samy' : m === 'zruseno' ? 'Připojení WHOOP zrušeno' : 'WHOOP se nepovedlo připojit', m === 'ok' ? 'ok' : 'warn');
+}, 1500);

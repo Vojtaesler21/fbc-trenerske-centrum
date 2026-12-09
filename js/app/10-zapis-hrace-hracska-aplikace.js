@@ -10,7 +10,7 @@ function KioskWellness({ pid, onSaved, onSubmit, init }) {
   const ready = WELLNESS_Q.every((q) => v[q.id] != null);
   const save = () => {
     const docId = `${today()}_${p.cat}`;
-    const entry = { ...(hk.hrv ? { hrv: hk.hrv } : {}), ...(hk.rhr ? { rhr: hk.rhr } : {}), ...v, sleepH: num(v.sleepH), at: Date.now() };
+    const entry = { ...(hk.hrv ? { hrv: hk.hrv } : {}), ...(hk.rhr ? { rhr: hk.rhr } : {}), ...(hk.rec != null ? { rec: hk.rec } : {}),...v, sleepH: num(v.sleepH), at: Date.now() };
     if (onSubmit) { onSubmit(entry); toast('Uloženo.'); onSaved && onSaved(); return; } // trenér: soukromě
     if (S.d.wellness[docId]) patch('wellness', docId, { entries: { [pid]: entry } });
     else put('wellness', docId, { date: today(), cat: p.cat, entries: { [pid]: entry } });

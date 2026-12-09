@@ -854,3 +854,4 @@ button.lf-prb { border: 0; background: none; padding: 0 2px; cursor: pointer; fo
 .hk-r .muted { grid-column: 1 / -1; }
 .hk-r code { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .hk-steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.hk-wh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
