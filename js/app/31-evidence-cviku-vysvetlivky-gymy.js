@@ -98,6 +98,9 @@ function planTxt(e, plan) {
   const r = String(plan.reps || '');
   return [plan.label, r ? (r.includes('-') ? r.replace('-', '–') + ' op.' : r + '×') : plan.seconds ? plan.seconds + ' s' : '', plan.pct ? (isEffort(e) ? plan.pct + ' % úsilí' : '@' + plan.pct + ' %') : '', plan.bwx ? plan.bwx + '× BW' : ''].filter(Boolean).join(' ');
 }
+/* m/s: víc opakování v jedné sérii („0,82 0,79 0,75“) → ms = průměr (počítá s ním zbytek aplikace), msr = jednotlivé hodnoty */
+const msIn = (t) => { const v = String(t).trim().split(/[\s;/]+/).map(num).filter((n) => n > 0); return v.length > 1 ? { msr: String(t).slice(0, 80), ms: String(Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100) } : { msr: '', ms: String(t).replace(',', '.') }; };
+const msVal = (x) => x.msr || (x.ms ?? '');
 function SetLog({ e, x, plan, k, onChange, rm, prev, tgt }) {
   const tr = trackOf(e);
   const r = String((plan && plan.reps) || '');
@@ -108,7 +111,7 @@ function SetLog({ e, x, plan, k, onChange, rm, prev, tgt }) {
   return html`<div class=${cls('k-set2', x.done && 'done')}>
     <span class="k-set-n">${k + 1}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x); }}>🏅</button>` : ''}</span>
     <span class="sl-plan muted small">${planTxt(e, plan)}${r.includes('-') && html` <${Info} k="range" />`}${pctOf ? html` · ≈${pctOf} % max` : ''}</span>
-    <div class="sl-in">${tr.map((key) => { const t = TRACK[key]; const tone = key === 'ms' && vms && vt ? (vms >= vt ? 'tone-ok' : vms >= vt - 0.1 ? 'tone-warn' : 'tone-bad') : ''; return html`<label class=${cls('sl-f', tone)}><input class="inp k-inp" inputMode=${t.im} value=${x[key] ?? ''} placeholder=${ph[key] || ''} aria-label=${t.l} onInput=${(ev) => onChange({ [key]: ev.target.value.replace(',', '.') })} /><span>${key === 'pct' && isEffort(e) ? '% úsilí' : t.u}<${Info} k=${key === 'pct' && isEffort(e) ? 'effort' : t.g} /></span></label>`; })}</div>
+    <div class="sl-in">${tr.map((key) => { const t = TRACK[key]; const tone = key === 'ms' && vms && vt ? (vms >= vt ? 'tone-ok' : vms >= vt - 0.1 ? 'tone-warn' : 'tone-bad') : ''; return html`<label class=${cls('sl-f', tone)}><input class="inp k-inp" inputMode=${key === 'ms' ? 'text' : t.im} value=${key === 'ms' ? msVal(x) : x[key] ?? ''} placeholder=${key === 'ms' ? (ph.ms + ' 0,80…') : ph[key] || ''} aria-label=${t.l} onInput=${(ev) => onChange(key === 'ms' ? msIn(ev.target.value) : { [key]: ev.target.value.replace(',', '.') })} /><span>${key === 'pct' && isEffort(e) ? '% úsilí' : t.u}<${Info} k=${key === 'pct' && isEffort(e) ? 'effort' : t.g} /></span></label>`; })}</div>
     <button type="button" class=${cls('k-done', x.done && 'on')} aria-label="Série hotová" aria-pressed=${!!x.done} onClick=${() => onChange({ done: !x.done })}><${Icon} n="check" size=${22} /></button>
     ${(cmp || fb || (prev && !x.done)) && html`<div class="sl-msg">
       ${prev && !x.done && html`<span class="muted">minule ${num(prev.kg) != null ? fmtNum(num(prev.kg), 1) + ' kg × ' : ''}${prev.reps ?? ''}${num(prev.sec) != null ? prev.sec + ' s' : ''}</span>`}

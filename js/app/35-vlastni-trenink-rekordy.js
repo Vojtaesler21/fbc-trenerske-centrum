@@ -302,6 +302,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     const pvx = ((prev[e.id] || [])[kidx]) || null;
     const ph = phOf(e, x, k, kidx);
     if (k === 'band') return html`<input class="lf-in lf-band" value=${x.band ?? ''} placeholder=${(pvx && pvx.band) || 'guma'} aria-label="Guma" list="lf-bands" onInput=${(ev) => upd(e.id, kidx, { band: ev.target.value.slice(0, 20) })} />`;
+    if (k === 'ms') return html`<input class="lf-in" inputMode="text" value=${msVal(x)} placeholder=${String(ph) || '0,80 0,78…'} aria-label="Rychlost m/s – víc opakování odděl mezerou" onInput=${(ev) => upd(e.id, kidx, msIn(ev.target.value))} />`;
     return html`<input class="lf-in" inputMode=${k === 'reps' || k === 'hr' || k === 'w' || k === 'rest' || k === 'pain' || k === 'tut' ? 'numeric' : 'decimal'} value=${x[key] ?? ''} placeholder=${String(ph)} aria-label=${(c && c.l) || LF_HEAD[k] || k} onInput=${(ev) => upd(e.id, kidx, { [key]: ev.target.value.replace(',', '.') })} />`;
   };
   const restLeft = rest ? Math.max(0, Math.ceil((rest.until - now) / 1000)) : 0;
