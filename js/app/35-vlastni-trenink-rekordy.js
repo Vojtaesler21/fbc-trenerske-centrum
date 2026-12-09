@@ -16,7 +16,7 @@ function focusFieldsOf(e) {
   return FOCUS_FIELDS[fo] || null;
 }
 function fieldsOf(e) {
-  if (e && Array.isArray(e.fields) && e.fields.length) return new Set(e.fields);
+  if (e && Array.isArray(e.fields) && e.fields.length) { const f = new Set(e.fields); if (methodOf(e) === 'de') f.add('ms'); return f; } // DE vždy s m/s (i rozběhnuté tréninky)
   const ff = focusFieldsOf(e); if (ff) return new Set(ff);
   const tr = trackOf(e); const arr = Array.isArray(tr) ? tr : ['kg', 'reps']; const f = new Set(); // FBC: track = seznam polí (kg, reps, rpe, rir, pct, ms, sec)
   for (const k of arr) { if (k === 'rpe' || k === 'rir') f.add('eff'); else if (['kg', 'reps', 'pct', 'ms', 'sec'].includes(k)) f.add(k); } if (e && e.vbt) f.add('ms'); if (e && e.tut) f.add('tut'); if (!f.size) { f.add('kg'); f.add('reps'); } if (!f.has('eff') && (f.has('kg') || f.has('reps'))) f.add('eff');
@@ -302,7 +302,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     const pvx = ((prev[e.id] || [])[kidx]) || null;
     const ph = phOf(e, x, k, kidx);
     if (k === 'band') return html`<input class="lf-in lf-band" value=${x.band ?? ''} placeholder=${(pvx && pvx.band) || 'guma'} aria-label="Guma" list="lf-bands" onInput=${(ev) => upd(e.id, kidx, { band: ev.target.value.slice(0, 20) })} />`;
-    if (k === 'ms') return html`<input class="lf-in" inputMode="text" value=${msVal(x)} placeholder=${String(ph) || '0,80 0,78…'} aria-label="Rychlost m/s – víc opakování odděl mezerou" onInput=${(ev) => upd(e.id, kidx, msIn(ev.target.value))} />`;
+    if (k === 'ms') return html`<input class="lf-in" inputMode="decimal" value=${x.ms ?? ''} placeholder=${String(ph)} aria-label="Rychlost m/s" onInput=${(ev) => upd(e.id, kidx, { ms: ev.target.value.replace(',', '.'), msr: '' })} />`;
     return html`<input class="lf-in" inputMode=${k === 'reps' || k === 'hr' || k === 'w' || k === 'rest' || k === 'pain' || k === 'tut' ? 'numeric' : 'decimal'} value=${x[key] ?? ''} placeholder=${String(ph)} aria-label=${(c && c.l) || LF_HEAD[k] || k} onInput=${(ev) => upd(e.id, kidx, { [key]: ev.target.value.replace(',', '.') })} />`;
   };
   const restLeft = rest ? Math.max(0, Math.ceil((rest.until - now) / 1000)) : 0;
@@ -337,6 +337,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
               <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
               <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
+              ${F.cols.includes('ms') && html`<${MsReps} x=${x} reps=${x.reps || plan.reps} onChange=${(v) => upd(e.id, k, v)} />`}
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}
           </div>

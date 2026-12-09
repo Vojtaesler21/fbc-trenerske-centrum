@@ -875,3 +875,12 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .gst-wait { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .gst-wait .runbar-dot { background: var(--warn); }
 .gslot.gs-wait { border-color: var(--warn); box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 40%, transparent), 0 0 18px -6px var(--warn); }
+
+/* m/s po opakováních (DE): pod sérií, přes celou šířku */
+.msr { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px; }
+.msr-l { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
+.msr-f { display: inline-flex; align-items: center; gap: 3px; }
+.msr-f i { font-style: normal; font-size: 11px; color: var(--muted); }
+.msr-f .lf-in { width: 54px; min-width: 0; padding: 6px 4px; text-align: center; font-size: 15px; }
+.msr-avg { font-size: 13px; color: var(--accent); margin-left: 4px; }
+.k-set2 .msr { padding-left: 4px; }
