@@ -481,9 +481,9 @@ p, li { line-height: 1.45; }
 /* telefon: dlaždice se souhrnem bez osiřelé poslední dlaždice (3 vedle sebe, lichá poslední přes celou šířku) */
 @media (max-width: 900px) {
   .stats:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .stats:has(> :nth-child(3):last-child) .stat { padding: 10px; }
-  .stats:has(> :nth-child(3):last-child) .stat-v { font-size: 22px; }
-  .stats:not(:has(> :nth-child(3):last-child)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stats > :first-child:nth-last-child(3), .stats > :first-child:nth-last-child(3) ~ * { padding: 10px; } /* právě 3 dlaždice – bez :has (ten zdražoval každou změnu stránky) */
+  .stats > :first-child:nth-last-child(3) .stat-v, .stats > :first-child:nth-last-child(3) ~ * .stat-v { font-size: 22px; }
+  .stats > :last-child:nth-child(odd):not(:nth-child(3)) { grid-column: 1 / -1; }
 }
 /* telefon: menu „⋯ Více“ v detailu tréninku se otevírá doprava, ne mimo obrazovku */
 @media (max-width: 600px) { .sess-foot .more-b { left: 0; right: auto; } }
@@ -812,3 +812,6 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .wr-hot .wr-ic { display: inline-block; animation: wrSwing 1.2s ease-in-out .4s 2; transform-origin: 50% 0; }
 @keyframes wrSwing { 25% { transform: rotate(14deg); } 75% { transform: rotate(-10deg); } }
 @media (prefers-reduced-motion: reduce) { .lf-rest.end, .wr-hot .wr-ic { animation: none; } .pc-side .pc-p { animation: none; } }
+/* ozdobné smyčky jen 3× – nekonečné animace drží telefon pořád v kreslení (baterie, plynulost) */
+.hero::before, .empty-ic, .wb-badge, .wb-r.first .wb-m, .pp-medal, .lf-prb, .own-cta-i, .lf-prog i::after, .rec-r.first .rec-bar i { animation-iteration-count: 3 !important; }
+.hero::before { will-change: auto; }
