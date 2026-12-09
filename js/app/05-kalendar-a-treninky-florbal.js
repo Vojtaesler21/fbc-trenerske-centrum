@@ -330,7 +330,9 @@ function parseQuick(str) {
 const MOD_MODES = { '': 'Podle plánu', skip: 'Vynechat', swap: 'Náhradní cvik', custom: 'Vlastní dávkování', pct: 'Zátěž ± %' };
 const exMod = (e, pid) => (e && e.mods && e.mods[pid] && e.mods[pid].mode ? e.mods[pid] : null);
 /* ME/DE: hráč, který podle Bodu B metodu nepotřebuje (síla / rychlost splněna), dostane variantu e.alt = { method, quick } */
-const needsMethod = (pid, m) => { if (typeof bodB !== 'function') return true; const b = bodB(pid); return (m === 'me' ? b.str : b.speed).st !== 'yes'; };
+// pojistka: Bod B počítá sílu z historie, která sama čte effectiveEx → bez ní nekonečný kruh
+let NM_BUSY = false;
+const needsMethod = (pid, m) => { if (typeof bodB !== 'function' || NM_BUSY) return true; NM_BUSY = true; try { const b = bodB(pid); return (m === 'me' ? b.str : b.speed).st !== 'yes'; } finally { NM_BUSY = false; } };
 function altEx(e, pid) {
   const m = methodOf(e); const a = e.alt;
   if (!a || !a.method || !['me', 'de'].includes(m) || needsMethod(pid, m)) return e;
