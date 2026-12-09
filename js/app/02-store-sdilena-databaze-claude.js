@@ -191,9 +191,10 @@ const CACHE_KEY = () => 'fbc-cache-v1-' + (S.me.id || 'anon');
 let cacheTimer = null;
 function saveCache() {
   if (S.mode !== 'cloud' && S.mode !== 'portal') return; // hráč i trenér: poslední data i bez signálu
-  clearTimeout(cacheTimer);
-  cacheTimer = setTimeout(() => { try { localStorage.setItem(CACHE_KEY(), JSON.stringify({ at: Date.now(), d: Object.fromEntries(CACHE_COLS.map((c) => [c, S.d[c]])) })); } catch {} }, 4000);
+  if (!cacheTimer) cacheTimer = setTimeout(writeCache, 15000); // nejvýš 1× za 15 s: zápis celé databáze (MB) při živých změnách sekal telefon
 }
+function writeCache() { clearTimeout(cacheTimer); cacheTimer = null; try { localStorage.setItem(CACHE_KEY(), JSON.stringify({ at: Date.now(), d: Object.fromEntries(CACHE_COLS.map((c) => [c, S.d[c]])) })); } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.hidden && cacheTimer) writeCache(); }); // odchod z aplikace: ulož hned
 function loadCache() {
   try { const c = JSON.parse(localStorage.getItem(CACHE_KEY()) || 'null'); if (c && c.d) { CACHE_COLS.forEach((k) => { if (c.d[k]) S.d[k] = c.d[k]; }); S.cacheAt = c.at; } } catch {}
 }
