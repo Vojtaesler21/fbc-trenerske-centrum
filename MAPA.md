@@ -26,9 +26,9 @@ CACHE:4 SHELL:5 cacheable:12
 01 · CORE — konstanty, číselníky, utility
 LOGO_SRC:7 Logo:8 uid:9 clone:10 num:11 round:12 fmtNum:13 clamp:14 byKey:15 CZ_COLL:16 czSort:17 initials:18 cls:19 plural:20 safeUrl:21 pad:24 toISO:25 fromISO:26 today:27 addDays:28 diffDays:29 weekStart:30 isoWeek:31 DAYS:32 DAYS_LONG:33 MONTHS:34 MONTHS_GEN:35 wdIdx:36 fmtDate:37 fmtShort:44 relDay:45 fmtTs:51 DEFAULT_CATEGORIES:54 SESSION_TYPES:63 SESSION_STATUS:73 ITEM_MODES:75 ROLES:79 roles:89 roleDef:96 staffRoles:98 hasStaffRole:99 rolesLabel:100 rolesPatch:101 POSITIONS:103 AVAIL:105 ATTENDANCE:111 WELLNESS_Q:120 BODY_AREAS:127 RPE_SCALE:130 RTP_STAGES:136 INJURY_TYPES:144 MOVE_RANGE:147 MOVE_SENS:148 MOVE_LABEL:149 JOINTS:156 moveKeys:167 ALL_MOVE_KEYS:168 GOAL_STATUS_VALUES:170 POINT_B:172 DEFAULT_TESTS:187 STRENGTH_LIFTS:197 REL_BANDS:198 relBand:199 EQUIPMENT:202 DRAW_TOOLS:213 acwrTone:224 readinessTone:225 e1rm:226 roundPlate:227
 
-## `js/app/02-store-sdilena-databaze-claude.js` (658 ř.)
+## `js/app/02-store-sdilena-databaze-claude.js` (673 ř.)
 02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
-COLS:5 LOCAL_KEY:6 S:8 DB:23 listeners:24 notifyQueued:25 notify:26 memoGen:33 memoCheck:34 memo:39 resultsOf:41 resultsIdx:42 useStore:43 pref:50 isObj:56 deepMerge:57 stableStr:65 jsonClean:66 pending:69 OUTBOX_KEY:70 NET_CODES:71 isNetErr:72 mergeOps:73 outboxTimer:78 outboxPaths:79 saveOutbox:80 restoreOutbox:89 retryTimer:105 scheduleRetry:106 flushQueue:110 enqueue:113 runQueue:120 execOp:146 handleWriteError:169 CACHE_COLS:181 CACHE_KEY:182 cacheTimer:183 saveCache:184 loadCache:189 put:194 patch:204 del:215 putMine:223 delMine:229 bulkPut:235 pubTimers:246 afterWrite:247 syncPub:261 pubName:271 syncRoster:275 pubView:284 boot:318 staleTimer:354 subscribeAll:355 startPortal:388 startLocal:397 localTimer:407 saveLocal:408 cfg:414 categories:415 catById:416 UNMEASURED_TESTS:418 testDefs:419 myStaff:420 myRole:421 myRoles:427 canManage:433 canMed:434 MED_CATS:437 medOnly:438 myCats:439 painRecent:446 medExtra:450 scopeCats:451 inScope:452 playersList:454 playersInScope:458 playerName:459 sessionPlayers:460 sessionsList:464 staffName:466 profTimer:473 resolveProfiles:474 loadEntries:488 loadSummary:498 dailyLoads:507 wellnessFor:513 wellBaseline:522 readinessFlag:530 zTxt:539 wellScore:540 latestWellness:541 wellnessHistory:545 attendanceStats:550 best1RM:559 activeInjuries:580 availability:583 itemBoard:587 seedDemo:590 demoBoard:639 hasStrength:649 defaultCat:650 YOUNG_CATS:652 isYoung:653 YOUNG_TYPES:654 typesFor:655 olderInScope:656
+COLS:5 LOCAL_KEY:6 S:8 DB:23 listeners:24 notifyQueued:25 notify:26 memoGen:33 memoCheck:34 memo:39 resultsOf:41 resultsIdx:42 pxIdx:43 memoPid:45 useStore:51 pref:58 isObj:64 deepMerge:65 stableStr:73 jsonClean:74 pending:77 OUTBOX_KEY:78 NET_CODES:79 isNetErr:80 mergeOps:81 outboxTimer:86 outboxPaths:87 saveOutbox:88 restoreOutbox:97 retryTimer:113 scheduleRetry:114 flushQueue:118 enqueue:121 runQueue:128 execOp:154 handleWriteError:177 CACHE_COLS:189 CACHE_KEY:190 cacheTimer:191 saveCache:192 loadCache:197 put:202 patch:212 del:223 putMine:231 delMine:237 bulkPut:243 pubTimers:254 afterWrite:255 syncPub:269 pubName:279 syncRoster:283 pubView:292 boot:326 staleTimer:362 subscribeAll:363 startPortal:396 startLocal:405 localTimer:415 saveLocal:416 cfg:422 categories:423 catById:424 UNMEASURED_TESTS:426 testDefs:427 myStaff:428 myRole:429 myRoles:435 canManage:441 canMed:442 MED_CATS:445 medOnly:446 myCats:447 painRecent:454 medExtra:458 scopeCats:459 inScope:460 playersList:462 playersInScope:466 playerName:467 sessionPlayers:468 sessionsList:472 staffName:474 profTimer:481 resolveProfiles:482 loadEntries:496 loadSummary:506 dailyLoads:515 wellnessFor:521 wellBaseline:530 readinessFlag:538 zTxt:547 wellScore:548 latestWellness:549 wellnessHistory:553 attIdxS:559 attIdx:560 attendanceStats:566 best1RM:574 activeInjuries:595 availability:598 itemBoard:602 seedDemo:605 demoBoard:654 hasStrength:664 defaultCat:665 YOUNG_CATS:667 isYoung:668 YOUNG_TYPES:669 typesFor:670 olderInScope:671
 
 ## `js/app/03-ui-sdilene-komponenty.js` (264 ř.)
 03 · UI — sdílené komponenty
@@ -134,7 +134,7 @@ AREA_JOINT:5 JOINT_AREA:6 casesForJoint:7 painHistory:8 newCaseFrom:11 CaseJoint
 28 · HISTORIE CVIKŮ HRÁČE — vše, co kdy odcvičil (gym + testy)
 exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:48
 
-## `js/app/29-cast-tela-upper-lower.js` (89 ř.)
+## `js/app/29-cast-tela-upper-lower.js` (98 ř.)
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 gymexByName:10 exBody:11 BodyChips:31 BodyTag:34 sx:40 ACCOM:41 METHODS:42 guessMethod:53 methodOf:62 MethodPicker:63 methodLabel:79 METHOD_SHORT:82 MethodTag:83
 
@@ -198,11 +198,11 @@ KAT_FIELDS:10 KAT_SETS:15 KAT_NOTES:20 katEx:25 KATALOG:27 katAdd:28
 44 · TRÉNINK VE DVOU (a víc) — pozvánka přímo v aplikaci, společné cviky,
 PAIR_TTL:11 pairOk:12 hhmm:13 pairSetTxt:14 pairPlanEx:15 pairRegister:19 pairStart:26 pairAddEx:31 pairInvite:36 pairEvent:40 PairInvites:46 PairInviteSheet:79 PairPanel:102 PairMateSets:133
 
-## `js/app/45-rekordy-hlavni-cviky.js` (125 ř.)
+## `js/app/45-rekordy-hlavni-cviky.js` (126 ř.)
 45 · REKORDY — Lower body a Upper body
 REC_SKIP:9 REC_LIFTS:10 recLiftOf:15 recBests:18 recTables:40 recRank:51 REC_TIMER:59 scheduleRecSync:60 syncRec:61 recFromPub:70 LiftRecords:76 RecordsTab:116 DashRecords:121
 
-## `js/app/46-databaze-cviku.js` (921 ř.)
+## `js/app/46-databaze-cviku.js` (933 ř.)
 46 · DATABÁZE CVIKŮ — 876 cviků z free-exercise-db (github.com/yuhonas/free-exercise-db, licence Unlicense = volné dílo)
 DB_MUS:8 DB_EX:10
 

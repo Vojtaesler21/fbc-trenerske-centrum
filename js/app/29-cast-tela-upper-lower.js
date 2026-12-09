@@ -86,3 +86,12 @@ function MethodTag({ e, onChange }) {
   return html`<select class=${cls('inp sel body-sel meth-sel', m && 'on')} value=${m} aria-label="Typ cviku" title=${METHODS[m] ? METHODS[m].label : 'Typ cviku'} onChange=${(ev) => set(ev.target.value)}>
     <option value="">Typ…</option>${Object.entries(METHODS).map(([k, x]) => html`<option value=${k} title=${x.label}>${METHOD_SHORT[k] || x.label}</option>`)}</select>`;
 }
+/* guessMethod je čistě podle textu – výsledek se pamatuje (volá se pro každou sérii) */
+{
+  const f = guessMethod, m = new Map();
+  guessMethod = function (e) {
+    const k = (e.kind || '') + '|' + (e.name || '') + '|' + (e.category || '');
+    let v = m.get(k); if (v === undefined) { if (m.size > 5000) m.clear(); v = f(e); m.set(k, v); }
+    return v;
+  };
+}

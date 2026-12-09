@@ -1,7 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
-  { d: '2026-12-09', t: 'Vyhledávání cviků je 20–35× rychlejší (dřív půl sekundy na každé písmeno).', kde: 'Přidat cvik · Knihovna cviků', p: 1 },
+  { d: '2026-12-09', t: 'Vyhledávání cviků je 20–35× rychlejší (dřív půl sekundy na každé písmeno). Přehled se po zápisu hráče přepočítá 4× rychleji – jen ten hráč, ne celý tým.', kde: 'Přidat cvik · Knihovna cviků · Přehled', p: 1 },
   { d: '2026-12-09', t: 'Typ cviku (ME, DE, HE, RE, GPP, CARs…) změníš přímo v řádku cviku v tréninku – mění se i co hráč zapisuje (DE = m/s), série zůstanou.', kde: 'Kalendář → gym trénink → cvik → Typ'  },
   { d: '2026-12-09', t: 'Trénink pro jednoho hráče jedním klikem – tlačítko + Trénink na kartě hráče (bez programu).', kde: 'Hráči → hráč → + Trénink' },
   { d: '2026-12-09', t: 'Psaní je plynulejší: aplikace po každé změně už nekopíruje celou databázi a na telefonu nepočítá rozmazání pozadí.', kde: 'Všude, hlavně psaní v tréninku', p: 1 },

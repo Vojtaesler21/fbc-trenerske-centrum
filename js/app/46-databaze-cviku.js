@@ -918,3 +918,15 @@ const DB_EX = [
     return prev(e);
   };
 }
+
+/* exBody se volá pro každou sérii (desítky tisíc ×): výsledek podle jména/části/kloubu se pamatuje, dokud se nezmění data (memoCheck) */
+{
+  const f = exBody; let g = -1, m = new Map();
+  exBody = function (e) {
+    if (!e) return f(e);
+    const cg = memoCheck(); if (cg !== g) { g = cg; m = new Map(); }
+    const k = (e.body || '') + '|' + (e.joint || '') + '|' + (e.name || '');
+    let v = m.get(k); if (v === undefined) { v = f(e); m.set(k, v); }
+    return v;
+  };
+}

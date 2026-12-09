@@ -306,4 +306,4 @@ function PdfCondition({ pid, audience }) {
 }
 
 if (typeof notify === 'function') notify();
-meEvents = memo(meEvents); deEvents = memo(deEvents); curMax = memo(curMax);
+meEvents = memoPid(meEvents); deEvents = memoPid(deEvents); curMax = memo(curMax);

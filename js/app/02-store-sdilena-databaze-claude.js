@@ -40,6 +40,14 @@ const memo = (f) => { let g = -1, m = new Map(); return function (...a) { const 
 /* výsledky jednoho hráče bez procházení všech výsledků klubu */
 const resultsOf = (pid) => resultsIdx()[pid] || [];
 const resultsIdx = memo(() => { const o = {}; for (const r of Object.values(S.d.results || {})) if (r && r.pid) (o[r.pid] = o[r.pid] || []).push(r); return o; });
+const pxIdx = memo(() => { const o = {}; for (const x of Object.values(S.d.px || {})) if (x && x.pid) (o[x.pid] = o[x.pid] || []).push(x); return o; });
+/* mezipaměť pro výpočet jednoho hráče: přepočítá se, jen když se změní JEHO výsledky / testy / px / karta (nebo tréninky, zásobník, nastavení) – ne když zapíše někdo jiný */
+const memoPid = (f) => { const c = new Map(); return function (pid, ...rest) {
+  const d = [today(), S.mode, S.pxRm, S.d.sessions, S.d.gymex, S.d.pub, S.d.cfg, S.d.cards, S.d.players[pid], S.d.tests[pid], ...resultsOf(pid), ...(pxIdx()[pid] || [])];
+  const k = pid + "|" + rest.join("|"), h = c.get(k);
+  if (h && h.d.length === d.length && h.d.every((x, i) => x === d[i])) return h.v;
+  const v = f.call(this, pid, ...rest); c.set(k, { d, v }); return v;
+}; };
 function useStore() {
   const [, force] = useState(0);
   useEffect(() => { const l = () => force((x) => x + 1); listeners.add(l); l(); return () => listeners.delete(l); }, []);
@@ -547,11 +555,18 @@ function wellnessHistory(pid, days = 28) {
   for (let i = days - 1; i >= 0; i--) { const d = addDays(today(), -i); const w = wellnessFor(pid, d); out.push({ date: d, score: wellScore(w), w }); }
   return out;
 }
+/* docházka podle hráče: index se staví jen když se změní tréninky (ne při zápisu výsledků) */
+let attIdxS = null, attIdxV = null;
+function attIdx() {
+  if (attIdxS === S.d.sessions) return attIdxV;
+  const o = {};
+  for (const [id, s] of Object.entries(S.d.sessions)) { if (!s || s.src === 'self' || !s.date || !s.attendance) continue; for (const [pid, a] of Object.entries(s.attendance)) if (a) (o[pid] = o[pid] || []).push([s.date, a]); }
+  attIdxS = S.d.sessions; return (attIdxV = o);
+}
 function attendanceStats(pid, from = addDays(today(), -60)) {
-  let present = 0, total = 0;
-  for (const s of sessionsList()) {
-    if (!s.date || s.date < from || s.date > today() || !s.attendance) continue;
-    const a = s.attendance[pid]; if (!a) continue;
+  let present = 0, total = 0; const t = today();
+  for (const [date, a] of attIdx()[pid] || []) {
+    if (date < from || date > t) continue;
     total++; if (a === 'present' || a === 'late') present++;
   }
   return { present, total, pct: total ? present / total : null };
