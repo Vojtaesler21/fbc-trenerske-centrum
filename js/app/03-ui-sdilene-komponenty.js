@@ -225,6 +225,11 @@ function PlayerPicker({ cat, value = [], onChange, allLabel = 'Celá kategorie' 
     ${ps.map((p) => html`<button type="button" aria-pressed=${!all && value.includes(p.id)} class=${cls('chip', !all && value.includes(p.id) && 'on', availability(p.id) !== 'ok' && 'chip-' + AVAIL[availability(p.id)].tone)} onClick=${() => toggle(p.id)}>${p.name}</button>`)}
     ${!ps.length && html`<span class="muted">V kategorii zatím nejsou hráči.</span>`}
     ${ps.length > 0 && html`<span class="muted small ppick-n">${all ? `Vybraná celá kategorie · ${ps.length} hráčů` : `Vybráno ${ps.filter((p) => value.includes(p.id)).length} z ${ps.length} hráčů`}</span>`}
+    ${value.filter((id) => !ps.some((p) => p.id === id)).map((id) => html`<button type="button" class="chip on" aria-pressed=${true} title="Odebrat" onClick=${() => toggle(id)}>${playerName(id)}${S.d.players[id] ? ' · ' + catById(S.d.players[id].cat).short : ''} ×</button>`)}
+    ${cat && html`<select class="inp" style="width:auto" value="" onChange=${(e) => { const id = e.target.value; e.target.value = ''; if (id) onChange([...(all ? ps.map((p) => p.id) : value), id]); }}>
+      <option value="">+ hráč z jiné kategorie</option>
+      ${playersList().filter((p) => p.cat !== cat && !value.includes(p.id)).map((p) => html`<option value=${p.id}>${p.name} · ${catById(p.cat).short}</option>`)}
+    </select>`}
   </div>`;
 }
 function AvailDot({ pid }) {
