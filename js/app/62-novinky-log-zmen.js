@@ -1,6 +1,8 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-09', t: 'Rozsah opakování (např. 8–12) zadáš jedním polem pro celý cvik. Hráč ho vidí u cviku pořád (🎯 8–12 opak.); odškrtnutí bez psaní zapíše spodní hranici.', kde: 'Trénink → cvik → Rozsah opakování', p: 1 },
+  { d: '2026-12-09', t: 'Po hotové sérii se rozsvítí další, rozbalení cviku je plynulé. Soupiska po zápisu hráče přepočítá zátěž jen jemu.', kde: 'Můj trénink, Hráči', p: 1 },
   { d: '2026-12-09', t: 'Každá změna na obrazovce (psaní, odškrtnutí, stopky) je až 7× levnější – jedno CSS pravidlo zdržovalo celou stránku. Ozdobné animace se po 3 opakováních zastaví (méně baterie).', kde: 'Všude', p: 1 },
   { d: '2026-12-09', t: 'Rekord hlídá i vlastní trénink a druhá série se stejnou váhou už se nepočítá jako nový rekord. Kdo zrovna cvičí, uvidí tvůj rekord hned (když nejsi skrytý ze žebříčku).', kde: 'Můj trénink', p: 1 },
   { d: '2026-12-09', t: 'Konec pauzy teď pípne i na iPhonu (vibrace umí jen Android), poslední 3 s lišta pulzuje.', kde: 'Můj trénink → pauza', p: 1 },

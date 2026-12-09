@@ -43,7 +43,7 @@ const resultsIdx = memo(() => { const o = {}; for (const r of Object.values(S.d.
 const pxIdx = memo(() => { const o = {}; for (const x of Object.values(S.d.px || {})) if (x && x.pid) (o[x.pid] = o[x.pid] || []).push(x); return o; });
 /* mezipaměť pro výpočet jednoho hráče: přepočítá se, jen když se změní JEHO výsledky / testy / px / karta (nebo tréninky, zásobník, nastavení) – ne když zapíše někdo jiný */
 const memoPid = (f) => { const c = new Map(); return function (pid, ...rest) {
-  const d = [today(), S.mode, S.pxRm, S.d.sessions, S.d.gymex, S.d.pub, S.d.cfg, S.d.cards, S.d.players[pid], S.d.tests[pid], ...resultsOf(pid), ...(pxIdx()[pid] || [])];
+  const d = [today(), S.mode, S.pxRm, S.d.sessions, S.d.loads, S.d.gymex, S.d.pub, S.d.cfg, S.d.cards, S.d.players[pid], S.d.tests[pid], ...resultsOf(pid), ...(pxIdx()[pid] || [])];
   const k = pid + "|" + rest.join("|"), h = c.get(k);
   if (h && h.d.length === d.length && h.d.every((x, i) => x === d[i])) return h.v;
   const v = f.call(this, pid, ...rest); c.set(k, { d, v }); return v;
@@ -670,4 +670,4 @@ const isYoung = (cat) => !!cat && (YOUNG_CATS.includes(cat) || !!(categories().f
 const YOUNG_TYPES = ['florbal', 'pohyb', 'zapas', 'regen', 'jine'];
 const typesFor = (cat) => Object.entries(SESSION_TYPES).filter(([k]) => !isYoung(cat) || YOUNG_TYPES.includes(k));
 const olderInScope = () => playersInScope().filter((p) => !isYoung(p.cat));
-loadEntries = memo(loadEntries); loadSummary = memo(loadSummary); readinessFlag = memo(readinessFlag); attendanceStats = memo(attendanceStats); wellBaseline = memo(wellBaseline); best1RM = memo(best1RM);
+loadEntries = memoPid(loadEntries); loadSummary = memoPid(loadSummary); readinessFlag = memo(readinessFlag); attendanceStats = memo(attendanceStats); wellBaseline = memo(wellBaseline); best1RM = memo(best1RM);

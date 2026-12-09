@@ -65,6 +65,10 @@ function setsTxt(sets) {
 
 /* ---------- cíl na dnešek: dvojitá progrese (opakování → váha) ---------- */
 function repRange(e) { const r = String((((e && e.sets) || [])[0] || {}).reps || ''); const m = r.match(/(\d+)\s*[-–]\s*(\d+)/); if (m) return [num(m[1]), num(m[2])]; const n = num(r); return n ? [n, n] : null; }
+/* rozsah opakování „8–12“: stejný u všech sérií → ukáže se v poli u cviku i hráči */
+const normRange = (v) => String(v || '').trim().replace(/\s*[-–]\s*/, '–');
+const repRangeTxt = (sets) => { const r = (sets || []).map((x) => String((x && x.reps) || '')); return r.length && r.every((x) => x === r[0]) && /\d\s*[-–]\s*\d/.test(r[0]) ? normRange(r[0]) : ''; };
+const repRangeOf = (e) => { const m = String((((e && e.sets) || [])[0] || {}).reps || '').match(/(\d+)\s*[-–]\s*(\d+)/); return m ? [num(m[1]), num(m[2])] : null; };
 function rirTarget(e) { const m = String((e && e.targetRir) ?? '').match(/\d+(?:[.,]\d+)?/g); if (m) { const a = m.map((x) => num(x)); return [Math.min(...a), Math.max(...a)]; } if (e && num(e.targetRpe)) { const r = 10 - num(e.targetRpe); return [r, r]; } return null; }
 const actualRir = (x) => (num(x.rir) != null ? num(x.rir) : num(x.rpe) != null ? 10 - num(x.rpe) : null);
 const kgStep = (kg) => (kg >= 40 ? 2.5 : kg >= 12 ? 2 : 1);

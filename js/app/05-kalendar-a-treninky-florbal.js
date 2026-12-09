@@ -492,6 +492,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
       <div class="item-grid">
         <${Field} label="Cílové RPE" info="rpe"><input class="inp" inputMode="decimal" value=${e.targetRpe ?? ''} placeholder="8" onChange=${(ev) => onChange({ targetRpe: num(ev.target.value) })} /><//>
         <${Field} label="Cílové RIR" info="rir"><input class="inp" inputMode="numeric" value=${e.targetRir ?? ''} placeholder="2" onChange=${(ev) => onChange({ targetRir: ev.target.value === '' ? null : ev.target.value.slice(0, 5) })} /><//>
+        <${Field} label="Rozsah opakování" info="range"><input class="inp" value=${repRangeTxt(sets)} placeholder="8–12" aria-label="Rozsah opakování pro všechny série" onChange=${(ev) => { const v = normRange(ev.target.value); if (v) setSets(sets.map((s) => ({ ...s, reps: v }))); }} /><//>
         <${Field} label="Tempo" info="tempo"><input class="inp" value=${e.tempo || ''} placeholder="31X1" onChange=${(ev) => onChange({ tempo: ev.target.value })} /><//>
         <${Field} label="Pauza · s" info="rest"><input class="inp" inputMode="numeric" value=${e.restSeconds ?? ''} onChange=${(ev) => onChange({ restSeconds: num(ev.target.value) })} /><//>
         ${trackOf(e).includes('ms') && html`<${Field} label="Cílová rychlost · m/s" info="vbt" hint="Např. 0,75–1,0 rychlostní síla"><input class="inp" inputMode="decimal" value=${e.targetVel ?? ''} onChange=${(ev) => onChange({ targetVel: num(ev.target.value) })} /><//>`}

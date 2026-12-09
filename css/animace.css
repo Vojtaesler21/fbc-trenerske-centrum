@@ -815,3 +815,14 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 /* ozdobné smyčky jen 3× – nekonečné animace drží telefon pořád v kreslení (baterie, plynulost) */
 .hero::before, .empty-ic, .wb-badge, .wb-r.first .wb-m, .pp-medal, .lf-prb, .own-cta-i, .lf-prog i::after, .rec-r.first .rec-bar i { animation-iteration-count: 3 !important; }
 .hero::before { will-change: auto; }
+/* rozsah opakování u cviku – vidět pořád */
+.lf-rr { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-weight: 800; color: var(--ink); background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); animation: fadeUpS .3s ease-out both; }
+/* trénink: kam dál – další série po hotové se 2× rozsvítí; plynulé rozbalení cviku; živé pole při psaní */
+.lf-row.done + .lf-row:not(.done) .lf-in { animation: nextGlow 1.1s ease-out .15s 2; }
+@keyframes nextGlow { 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); } }
+.lf-ex.open > :not(.lf-eh) { animation: fadeUpS .25s ease-out both; }
+.lf-in { transition: box-shadow .15s, transform .15s, border-color .15s; }
+.lf-in:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); transform: scale(1.04); }
+.mchip { animation: chipIn .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes chipIn { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lf-row.done + .lf-row:not(.done) .lf-in, .lf-ex.open > :not(.lf-eh), .mchip { animation: none; } .lf-in:focus { transform: none; } }
