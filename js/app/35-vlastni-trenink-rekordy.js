@@ -91,7 +91,7 @@ function OwnWorkout({ startFlow, onCreate, open }) {
 function TrainingLog({ pid, onOpen }) {
   const t = today();
   const list = sessionsList(true).filter((s) => (s.playerIds || []).includes(pid) && s.date && s.date <= t && OFF_ICE.includes(s.type)).sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).slice(0, 60);
-  const vol = (r) => Object.values((r && r.log) || {}).flat().reduce((a, x) => a + (x && x.done ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0);
+  const vol = (r) => Object.values((r && r.log) || {}).flat().reduce((a, x) => a + (x && x.done && !x.wu ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0);
   const own = list.filter((s) => (s.src === 'client' || s.src === 'self' || s.own) && (s.blocks || []).length).length;
   return html`<${Card} title="Odcvičené tréninky" eyebrow=${`${list.length} za poslední dobu · ${own} vlastních`}>
     ${list.length ? html`<div class="tlog">${list.map((s) => { const r = S.d.results[`${s.id}_${pid}`] || {}; const rp = (s.rpe && s.rpe[pid]) || {}; const v = vol(r); const mine = (s.src === 'client' || s.src === 'self' || s.own) && (s.blocks || []).length;
@@ -233,7 +233,10 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const adj = useMemo(() => Object.fromEntries(base.map((e) => [e.id, gymAdj(pid, s, e)])), [pid]);
   const prev = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, prevSetsFor(pid, e.name, sid)])), [pid, extra.length]);
   const bests = useMemo(() => Object.fromEntries(exs.map((e) => [e.id, exBests(pid, e.name, sid)])), [pid, extra.length]);
-  const mkSets = (e) => (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: '', reps: '', pkg: adjKg(setTargetKg(pid, maxRefOf(e), x), (adj[e.id] || {}).f || 1) ?? '', preps: fieldsOf(e).has('reps') ? normRange(x.reps) : '', sec: x.seconds || '', m: x.distanceM || '', done: false }));
+  const mkSets0 = (e) => (e.sets && e.sets.length ? e.sets : [{}]).map((x) => ({ kg: '', reps: '', pkg: adjKg(setTargetKg(pid, maxRefOf(e), x), (adj[e.id] || {}).f || 1) ?? '', preps: fieldsOf(e).has('reps') ? normRange(x.reps) : '', sec: x.seconds || '', m: x.distanceM || '', done: false }));
+  /* zahřívací série (W) před pracovními: Heavy Effort 2, Repetition Method 1 */
+  const WU = { he: [0.5, 0.7], rm: [0.6] };
+  const mkSets = (e) => { const a = mkSets0(e); const p = num(a[0] && a[0].pkg); return [...(WU[methodOf(e)] || []).map((q) => ({ kg: '', reps: '', pkg: p ? roundPlate(p * q) : '', preps: '5', sec: '', m: '', done: false, wu: true })), ...a]; };
   const [log, setLog] = useState(() => { const b0 = Object.fromEntries(exs.map((e) => [e.id, mkSets(e)])); return existing.log ? { ...b0, ...clone(existing.log) } : b0; });
   const [startedAt] = useState(() => existing.startedAt || Date.now());
   const [now, setNow] = useState(Date.now());
@@ -275,7 +278,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
     setLog(next); save(next);
     const st = next[eid][k]; const ex = exs.find((x) => x.id === eid);
     if (f.done === false && log[eid][k].pr) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: null } : y)) }; setLog(next); save(next); }
-    if (f.done && st.done) {
+    if (f.done && st.done && !st.wu) { // zahřívací série nehledá rekord ani nespouští pauzu
       const prl = prNow(bests[eid], next[eid].filter((y, i) => i !== k && y.done), st);
       if (!prl && ex && focusOf(libEx(ex.name) || ex) === 'me' && num(st.kg)) { const b = bests[eid] || {}; const goal = roundPlate(Math.max(num(st.kg), b.kg || 0) + 2.5); const ni = next[eid].findIndex((y, i) => i > k && !y.done); if (ni >= 0) { next = { ...next, [eid]: next[eid].map((y, i) => (i === ni ? { ...y, kg: String(goal), reps: y.reps || '1' } : y)) }; setLog(next); save(next); toast(b.kg ? `Rekord ${fmtNum(b.kg, 1)} kg zatím nepadl — další série ${fmtNum(goal, 1)} kg. Jdi na to! 💪` : `Další série ${fmtNum(goal, 1)} kg — stupňuj k maximu 💪`, b.kg ? 'warn' : 'ok'); } else if (b.kg) toast(`Rekord ${fmtNum(b.kg, 1)} kg zatím stojí. Přidej sérii a zkus ${fmtNum(goal, 1)} kg.`, 'warn'); }
       if (prl) { next = { ...next, [eid]: next[eid].map((y, i) => (i === k ? { ...y, pr: prl } : y)) }; setLog(next); save(next); setPrs({ ...prs, [eid + '_' + k]: prl }); buzz && buzz([30, 30, 80]); toast('🏅 ' + prl + ' · ' + (ex ? ex.name : '') + ' ' + fmtNum(num(st.kg), 1) + ' kg × ' + st.reps, 'ok'); livePR(pid, ex ? ex.name : '', st, prl); logEvent({ topic: 'tests', pid, cat: (S.d.players[pid] || {}).cat, title: `${prl} · ${playerName(pid)}`, text: `${ex ? ex.name : ''}: ${fmtNum(num(st.kg), 1)} kg × ${st.reps}`, link: 'h-' + pid }); }
@@ -287,9 +290,9 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const fieldsFor = (e) => { const f = fieldsOf(e); const extraF = (xf[e.id] || []); return { cols: [...LF_ORDER.filter((k) => f.has(k) || extraF.some((c) => c.k === k)), ...extraF.filter((c) => c.k.startsWith('c_')).map((c) => c.k)], note: f.has('note') || extraF.some((c) => c.k === 'note') }; };
   const custom = (e) => Object.fromEntries((xf[e.id] || []).filter((c) => c.k.startsWith('c_')).map((c) => [c.k, c]));
   const addField = (eid, c) => { const cur = xf[eid] || []; if (cur.some((x) => x.k === c.k)) return; const n = { ...xf, [eid]: [...cur, c] }; setXf(n); save(log, { xf: n }); toast('Přidáno: ' + (c.l || LF_HEAD[c.k] || c.k), 'ok'); };
-  const vol = exs.reduce((a, e) => a + (log[e.id] || []).reduce((b, x) => b + (x.done ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0), 0);
+  const vol = exs.reduce((a, e) => a + (log[e.id] || []).reduce((b, x) => b + (x.done && !x.wu ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0), 0);
   const total = exs.reduce((a, e) => a + (log[e.id] || []).length, 0);
-  const done = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => x.done).length, 0);
+  const done = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => x.done && !x.wu).length, 0);
   const finish = () => { clearTimeout(timer.current); const data = { log, extra, xf, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
   /* šedá nápověda v poli (jako Lyfta): kolik bylo minule, jinak plán trenéra; při psaní zmizí, při odškrtnutí se doplní */
   const phOf = (e, x, k, kidx) => { const pvx = ((prev[e.id] || [])[kidx]) || null; const pd = pvx && pvx.done ? pvx : null;
@@ -332,8 +335,8 @@ function KioskGym({ pid, s, sid, onFinish }) {
           ${grp && html`<${PairMateSets} mates=${mates} eid=${e.id} />`}
           <div class="lf-tbl" style=${`--cols:${F.cols.length}`}>
             <div class="lf-row lf-head"><span>SÉRIE</span><span>MINULE</span>${F.cols.map((k) => html`<span>${cus[k] ? cus[k].l.toUpperCase() : k === 'eff' && e.effort === 'rir' ? 'RIR' : LF_HEAD[k]}</span>`)}<span></span></div>
-            ${sets.map((x, k) => { const plan = (e.sets || [])[k] || {}; return html`<div class=${cls('lf-row', x.done && 'done', x.done && x.pr && 'pr')}>
-              <span class="lf-n">${plan.label ? plan.label.slice(0, 2) : k + 1}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x, pid); }}>🏅</button>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
+            ${sets.map((x, k) => { const wb = sets.slice(0, k).filter((y) => y.wu).length; const plan = x.wu ? {} : (e.sets || [])[k - wb] || {}; return html`<div class=${cls('lf-row', x.done && 'done', x.done && x.pr && 'pr')}>
+              <span class=${cls('lf-n', x.wu && 'is-wu')} role="button" tabindex="0" title="Klepni: zahřívací série ↔ pracovní" aria-label=${x.wu ? 'Zahřívací série, klepni pro pracovní' : 'Série ' + (k + 1 - wb) + ', klepni pro zahřívací'} onClick=${() => upd(e.id, k, { wu: !x.wu })}>${x.wu ? 'W' : plan.label ? plan.label.slice(0, 2) : k + 1 - wb}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x, pid); }}>🏅</button>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
               <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
               <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>

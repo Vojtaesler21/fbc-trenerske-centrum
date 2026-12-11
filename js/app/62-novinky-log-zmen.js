@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-11', t: 'Zahřívací série: klepni na číslo série a změní se na W (a zpět). Heavy Effort má rovnou 2 zahřívací, Repetition Method 1, s navrženou vahou. Do objemu ani rekordů se nepočítají.', kde: 'Trénink → číslo série', p: 1 },
   { d: '2026-12-11', t: 'Rychlejší aplikace: Hráči a Rekordy se poprvé otevřou hned (dřív se aplikace na ~4 s zasekla). Zrychlí se i vše, co hledá cviky v katalogu.', kde: 'celá aplikace', p: 1 },
   { d: '2026-12-11', t: 'Série v procentech ukazuje rovnou kilogramy: např. „102 % = 142,5 kg podle tvého maxima“ (zaokrouhleno na kotouče).', kde: 'Trénink → pod sérií', p: 1 },
   { d: '2026-12-11', t: 'Rozběhnutý trénink od trenéra se pamatuje: po zavření a otevření aplikace pokračuješ, kde jsi skončil. Po „Zpět“ je dole lišta Trénink běží.', kde: 'Dnes → trénink', p: 1 },

@@ -894,3 +894,8 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 /* série v % maxima: kolik je to kg */
 .lf-pctl { grid-column: 1 / -1; font-size: 13px; color: var(--ink2); padding: 2px 0 0 4px; }
 .lf-pctl b { color: var(--ink); }
+
+/* zahřívací série: klepnutím na číslo → W */
+.lf-n { cursor: pointer; user-select: none; }
+.lf-n.is-wu { color: var(--warn); font-weight: 800; }
+.lf-row:has(.lf-n.is-wu) { opacity: .85; }
