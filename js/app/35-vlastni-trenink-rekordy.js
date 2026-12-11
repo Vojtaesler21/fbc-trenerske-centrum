@@ -337,6 +337,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
               <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
               <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
+              ${num(plan.pct) && (() => { const t = adjKg(setTargetKg(pid, maxRefOf(e), plan), (adj[e.id] || {}).f || 1); return html`<div class="lf-pctl"><b>${plan.pct} %</b>${num(t) ? html` = <b>${fmtNum(num(t), 1)} kg</b> podle tvého maxima` : html` <span class="muted">– zatím neznáme tvoje maximum</span>`}</div>`; })()}
               ${F.cols.includes('ms') && html`<${MsReps} x=${x} reps=${x.reps || plan.reps} onChange=${(v) => upd(e.id, k, v)} />`}
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}

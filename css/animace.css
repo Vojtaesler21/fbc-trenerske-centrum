@@ -890,3 +890,7 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .pday-h { margin: 0 0 6px; font-size: 14px; font-weight: 800; text-transform: capitalize; }
 .pday.is-today .pday-h { color: var(--accent); }
 .pday .ogym { width: 100%; text-align: left; }
+
+/* série v % maxima: kolik je to kg */
+.lf-pctl { grid-column: 1 / -1; font-size: 13px; color: var(--ink2); padding: 2px 0 0 4px; }
+.lf-pctl b { color: var(--ink); }
