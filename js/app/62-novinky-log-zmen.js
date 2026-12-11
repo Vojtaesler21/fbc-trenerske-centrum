@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-11', t: 'Rychlejší aplikace: Hráči a Rekordy se poprvé otevřou hned (dřív se aplikace na ~4 s zasekla). Zrychlí se i vše, co hledá cviky v katalogu.', kde: 'celá aplikace', p: 1 },
   { d: '2026-12-11', t: 'Série v procentech ukazuje rovnou kilogramy: např. „102 % = 142,5 kg podle tvého maxima“ (zaokrouhleno na kotouče).', kde: 'Trénink → pod sérií', p: 1 },
   { d: '2026-12-11', t: 'Rozběhnutý trénink od trenéra se pamatuje: po zavření a otevření aplikace pokračuješ, kde jsi skončil. Po „Zpět“ je dole lišta Trénink běží.', kde: 'Dnes → trénink', p: 1 },
   { d: '2026-12-09', t: 'WHOOP přímo: hráč ťukne na Připojit WHOOP a spánek, HRV, klidový tep a recovery se načítají samy (předvyplní se ve wellness). Funguje, až správce zadá klíče WHOOP v Supabase.', kde: 'Profil → Údaje → Apple Zdraví / WHOOP' },

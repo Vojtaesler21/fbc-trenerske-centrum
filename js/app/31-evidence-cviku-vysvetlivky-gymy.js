@@ -145,7 +145,13 @@ const logSummary = (sets) => {
 };
 
 /* ---------- zásobník: vyhledání cviku, video ---------- */
-const libEx = (name) => { const n = normName(name); if (!n) return null; for (const [id, g] of Object.entries(S.d.gymex)) if (g && normName(g.name) === n) return { ...g, id }; return null; };
+/* index jméno → cvik; přestaví se jen při změně katalogu (dřív 2 ms na každé hledání → první otevření Hráčů/Rekordů 4 s) */
+let LIB_IX = null, LIB_SRC = null;
+const libEx = (name) => {
+  const n = normName(name); if (!n) return null;
+  if (LIB_SRC !== S.d.gymex) { LIB_SRC = S.d.gymex; LIB_IX = new Map(); for (const [id, g] of Object.entries(S.d.gymex || {})) { const k = g && normName(g.name); if (k && !LIB_IX.has(k)) LIB_IX.set(k, [id, g]); } }
+  const hit = LIB_IX.get(n); return hit ? { ...hit[1], id: hit[0] } : null;
+};
 function videoFor(e) {
   if (!e) return null;
   const own = safeUrl(e.videoUrl || e.video); if (own) return own;
