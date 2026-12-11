@@ -239,7 +239,8 @@ function PlayerApp() {
   const px = myPx(); const pid = px.pid; const c = px.card || {}; const pr = selfProfile(px);
   const [tab, setTab0] = useState('dnes');
   const setTab = (t) => { setTab0(t); pref.set('pa-tab', t); window.scrollTo(0, 0); };
-  const [flow, setFlow] = useState(null);
+  const [flow, setFlow0] = useState(() => { const f = pref.get('pa-flow', null); return f && S.d.sessions[f.sid] ? f : null; }); // rozběhnutý trénink přežije zavření aplikace
+  const setFlow = (f) => { setFlow0(f); if (f) pref.set('pa-flow', f); };
   const [well, setWell] = useState(false);
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
   const t = today();
@@ -260,7 +261,7 @@ function PlayerApp() {
     : self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
     : fs ? html`<div class="stack">${back(() => setFlow(null))}<h2 class="pa-h">${sessionTitle(fs)}</h2>
         ${flow.step === 'gym' && hasStrength(fs) ? html`<${KioskGym} pid=${pid} s=${fs} sid=${flow.sid} onFinish=${() => setFlow({ ...flow, step: 'rpe' })} />`
-          : html`${hasStrength(fs) && html`<${SessionSummary} pid=${pid} s=${fs} sid=${flow.sid} />`}<${MuscleMap} pid=${pid} s=${fs} sid=${flow.sid} /><${KioskRpe} pid=${pid} s=${fs} sid=${flow.sid} onSaved=${() => { patch('sessions', flow.sid, { attendance: { [pid]: 'present' } }); setFlow(null); }} />`}</div>`
+          : html`${hasStrength(fs) && html`<${SessionSummary} pid=${pid} s=${fs} sid=${flow.sid} />`}<${MuscleMap} pid=${pid} s=${fs} sid=${flow.sid} /><${KioskRpe} pid=${pid} s=${fs} sid=${flow.sid} onSaved=${() => { patch('sessions', flow.sid, { attendance: { [pid]: 'present' } }); pref.set('pa-flow', null); setFlow(null); }} />`}</div>`
     : well ? html`<div class="stack">${back(() => setWell(false))}<h2 class="pa-h">Ranní wellness</h2><${KioskWellness} pid=${pid} onSaved=${() => setWell(false)} /></div>`
     : tab === 'dnes' ? html`<div class="stack">
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
@@ -287,6 +288,7 @@ function PlayerApp() {
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${TodayBar} /><${SyncBadge} /></header>
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
+    ${!fs && !self && !pref.get('pself-sid', null) && (pref.get('pa-flow', null) || {}).sid && S.d.sessions[pref.get('pa-flow', null).sid] && html`<${RunBar} title=${sessionTitle(S.d.sessions[pref.get('pa-flow', null).sid])} onOpen=${() => setFlow(pref.get('pa-flow', null))} />`}
     ${!fs && !self && pref.get('pself-sid', null) && html`<${RunBar} title=${(pref.get('pself-s', null) || { s: {} }).s.title} onOpen=${() => setSelf({ own: true })} />`}
     ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
     ${!fs && !well && !self && (hasW || !pid) && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Kalendář', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
