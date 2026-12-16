@@ -937,3 +937,10 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   html[data-land] .modal-full .modal-f { flex-wrap: nowrap !important; overflow-x: auto; padding: 4px 10px !important; gap: 6px; }
   html[data-land] .modal-full .modal-f .btn { flex: none !important; min-height: 34px !important; font-size: 13px !important; padding: 4px 10px; }
 }
+
+/* na šířku (celá obrazovka): okno nesmí mít transform/will-change, jinak se hřiště "fixed" uvnitř ořízne a zmizí */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  html[data-land] .modal, html[data-land] .modal-full, html[data-land] .modal-bg { transform: none !important; will-change: auto !important; animation: none !important; filter: none !important; backdrop-filter: none !important; contain: none !important; }
+  html[data-land] .modal-full:has(.beditor.bfs) .modal-h, html[data-land] .modal-full:has(.beditor.bfs) .modal-f { display: none !important; }
+  html[data-land] .modal-full:has(.beditor.bfs) .modal-b { padding: 0 !important; overflow: visible !important; }
+}
