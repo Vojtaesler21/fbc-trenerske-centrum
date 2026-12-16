@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-16', t: 'Trenér: u tréninku nová záložka Živý pohled. Trénink vypadá jako u hráče a úpravy (vyměnit cvik, přidat/odebrat sérii, změnit metodu, rozsah opakování, přidat/odebrat cvik) se ukládají rovnou do plánu pro všechny hráče. Sérii jde smazat i potáhnutím doleva (i přes políčka).', kde: 'Trénink → Živý pohled', p: 1 },
   { d: '2026-12-16', t: 'Oprava: při plánování tréninku už nemizí rozepsané texty a čísla (ukládají se hned při psaní), nemusí se psát znovu. Rozepsaný trénink bez zápisu 3 hodiny se sám ukončí.', kde: 'Trénink → plánování; Můj trénink', p: 1 },
   { d: '2026-12-16', t: 'Trénink: v menu ••• u cviku jde změnit metodu (Max Effort ↔ Heavy Effort, Repeated, DE, GPP) a nastavit rozsah opakování (např. 8-10). Při tréninku ve dvou kamarád vidí tvoje zahřívací série (W) i plán opakování. Trenér vidí v kartě cviku živě série všech hráčů.', kde: 'Trénink → ••• u cviku; Trenér → karta cviku', p: 1 },
   { d: '2026-12-11', t: 'V menu ••• u cviku: Vyměnit cvik za jiný (z celého katalogu, série zůstanou) a Odebrat cvik z tréninku.', kde: 'Trénink → ••• u cviku', p: 1 },

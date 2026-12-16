@@ -221,7 +221,7 @@ function ClubPrs({ limit = 12 }) {
   <//>`;
 }
 
-function KioskGym({ pid, s, sid, onFinish }) {
+function KioskGym({ pid, s, sid, onFinish, coach }) {
   const rid = `${sid}_${pid}`;
   const existing = S.d.results[rid] || {};
   const [extra, setExtra] = useState(() => clone(existing.extra || []));
@@ -240,6 +240,22 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const WU = { he: [0.5, 0.7], rm: [0.6] };
   const mkSets = (e) => { const a = mkSets0(e); const p = num(a[0] && a[0].pkg); return [...(WU[methodOf(e)] || []).map((q) => ({ kg: '', reps: '', pkg: p ? roundPlate(p * q) : '', preps: '5', sec: '', m: '', done: false, wu: true })), ...a]; };
   const [log, setLog] = useState(() => { const b0 = Object.fromEntries(exs.map((e) => [e.id, mkSets(e)])); return existing.log ? { ...b0, ...clone(existing.log) } : b0; });
+  /* režim trenéra: úpravy jdou rovnou do plánu tréninku (hráči je uvidí hned), ne do osobních úprav hráče */
+  const planEdit = (e, fn) => {
+    const raw = (s.blocks || []).flatMap((b) => b.exercises || []).find((x) => x.id === e.id); if (!raw) return;
+    const ne = fn(raw);
+    patch('sessions', sid, { blocks: (s.blocks || []).map((b) => ({ ...b, exercises: (b.exercises || []).flatMap((x) => (x.id !== e.id ? [x] : ne ? [ne] : [])) })) });
+    setLog((l) => { const n = { ...l }; delete n[e.id]; if (ne) n[ne.id] = mkSets(ne); return n; });
+    if (ne) setOpen(ne.id);
+  };
+  const planAddSet = (e) => planEdit(e, (r) => ({ ...r, sets: [...(r.sets || []), { ...((r.sets || [])[(r.sets || []).length - 1] || {}), id: uid() }] }));
+  const rmSet = (e, k) => { const L = log[e.id] || []; const x = L[k]; if (!x) return; if (coach && !x.wu) { const wb = L.slice(0, k).filter((y) => y.wu).length; planEdit(e, (r) => ({ ...r, sets: (r.sets || []).filter((_, i) => i !== k - wb) })); } else setSets(e.id, L.filter((_, i) => i !== k)); };
+  const coachPick = (p) => {
+    const mk = (r) => ({ id: 'x' + uid(), name: p.name, fields: p.fields, effort: p.effort, maxRef: p.maxRef || '', videoUrl: p.videoUrl || '', notes: '', restSeconds: null, track: p.track, method: r && r.method, sets: ((r && r.sets && r.sets.length ? r.sets : p.sets) || [{}]).map((x) => ({ ...x, id: x.id || uid() })) });
+    if (adding === true) { const bl = s.blocks || []; if (!bl.length) return setAdding(false); const ne = mk(null); patch('sessions', sid, { blocks: bl.map((b, i) => (i === bl.length - 1 ? { ...b, exercises: [...(b.exercises || []), ne] } : b)) }); setLog((l) => ({ ...l, [ne.id]: mkSets(ne) })); setOpen(ne.id); }
+    else { const o = exs.find((x) => x.id === adding); if (o) planEdit(o, (r) => mk(r)); }
+    setAdding(false);
+  };
   const [startedAt] = useState(() => existing.startedAt || Date.now());
   const [now, setNow] = useState(Date.now());
   const [open, setOpen] = useState(() => { const f = exs.find((e) => (log[e.id] || []).some((x) => !x.done)); return f ? f.id : null; });
@@ -270,6 +286,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   useEffect(() => { if (rest && now >= rest.until) { setRest(null); buzz && buzz([250, 120, 250]); typeof restBeep === 'function' && restBeep(); toast('Pauza skončila · další série', 'ok'); } }, [now]);
   const timer = useRef(null);
   const save = (next, f = {}, status = 'started') => {
+    if (coach) return; // trenér si v živém pohledu hraje, nic se neukládá
     clearTimeout(timer.current);
     timer.current = setTimeout(() => { const st = (S.d.results[rid] || {}).status === 'done' ? 'done' : status; const data = { log: next, lastAt: Date.now(), extra: f.extra || extra, xf: f.xf || xf, hid: f.hid || hid, em: f.em || em, note: f.note ?? note, startedAt, status: st }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); }, 700);
   };
@@ -295,7 +312,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const vol = exs.reduce((a, e) => a + (log[e.id] || []).reduce((b, x) => b + (x.done && !x.wu ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0), 0);
   const total = exs.reduce((a, e) => a + (log[e.id] || []).length, 0);
   const done = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => x.done && !x.wu).length, 0);
-  const finish = () => { clearTimeout(timer.current); const data = { log, extra, xf, hid, em, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
+  const finish = () => { if (coach) return; clearTimeout(timer.current); const data = { log, extra, xf, hid, em, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
   /* šedá nápověda v poli (jako Lyfta): kolik bylo minule, jinak plán trenéra; při psaní zmizí, při odškrtnutí se doplní */
   const phOf = (e, x, k, kidx) => { const pvx = ((prev[e.id] || [])[kidx]) || null; const pd = pvx && pvx.done ? pvx : null;
     return k === 'eff' ? (e.effort === 'rir' ? e.targetRir ?? '' : e.targetRpe ?? '') : k === 'tut' ? e.tutTarget ?? '' : k === 'kg' ? (pd && num(pd.kg) ? pd.kg : x.pkg ?? '') : k === 'reps' ? (pd && num(pd.reps) ? pd.reps : x.preps ?? '') : ''; };
@@ -341,13 +358,13 @@ function KioskGym({ pid, s, sid, onFinish }) {
               <span class=${cls('lf-n', x.wu && 'is-wu')} role="button" tabindex="0" title="Klepni: zahřívací série ↔ pracovní" aria-label=${x.wu ? 'Zahřívací série, klepni pro pracovní' : 'Série ' + (k + 1 - wb) + ', klepni pro zahřívací'} onClick=${() => upd(e.id, k, { wu: !x.wu })}>${x.wu ? 'W' : plan.label ? plan.label.slice(0, 2) : k + 1 - wb}${x.done && x.pr ? html`<button type="button" class="lf-prb" title=${x.pr + ' · sdílet'} aria-label="Sdílet rekord jako obrázek" onClick=${(ev) => { ev.stopPropagation(); sharePR(e.name, x, pid); }}>🏅</button>` : ''}</span><span class="lf-prev">${prevTxt(pv[k])}</span>
               ${F.cols.map((c) => cell(e, x, c, cus[c], k))}
               <button type="button" class=${cls('lf-chk', x.done && 'on')} aria-pressed=${!!x.done} aria-label="Série hotová" onClick=${() => upd(e.id, k, x.done ? { done: false } : { ...fillPh(e, x, k), done: true })}><${Icon} n="check" size=${20} /></button>
-              <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { setSets(e.id, sets.filter((_, i) => i !== k)); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
+              <button type="button" class="lf-del" aria-label="Smazat sérii" onClick=${() => { rmSet(e, k); toast('Série smazána'); }}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>
               ${num(plan.pct) && (() => { const t = adjKg(setTargetKg(pid, maxRefOf(e), plan), (adj[e.id] || {}).f || 1); return html`<div class="lf-pctl"><b>${plan.pct} %</b>${num(t) ? html` = <b>${fmtNum(num(t), 1)} kg</b> podle tvého maxima` : html` <span class="muted">– zatím neznáme tvoje maximum</span>`}</div>`; })()}
               ${F.cols.includes('ms') && html`<${MsReps} x=${x} reps=${x.reps || plan.reps} onChange=${(v) => upd(e.id, k, v)} />`}
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}
           </div>
-          <button type="button" class="lf-add" onClick=${() => setSets(e.id, [...sets, { ...(sets[sets.length - 1] || {}), done: false, adjApplied: false, note: '' }])}>+ Přidat sérii</button>
+          <button type="button" class="lf-add" onClick=${() => (coach ? planAddSet(e) : setSets(e.id, [...sets, { ...(sets[sets.length - 1] || {}), done: false, adjApplied: false, note: '' }]))}>+ Přidat sérii</button>
         </div>`}
       </section>`; })}
     <button type="button" class="lf-big lf-big-w" onClick=${() => setAdding(true)}>Přidat cvik</button>
@@ -357,21 +374,21 @@ function KioskGym({ pid, s, sid, onFinish }) {
     ${menu && html`<div class="lf-sheet-bg" onClick=${() => setMenu(null)}><div class="lf-sheet" onClick=${(ev) => ev.stopPropagation()}>${menu === 'more' ? html`
         <label class="lf-sh-note"><span>Poznámka k tréninku</span><textarea class="inp" rows="3" value=${note} placeholder="Jak ses cítil, co bolelo, co bylo těžké…" onInput=${(ev) => { setNote(ev.target.value.slice(0, 1000)); save(log, { note: ev.target.value.slice(0, 1000) }); }}></textarea></label>
         <button type="button" class="lf-sh-i" onClick=${() => { setMenu(null); setAdding(true); }}><span class="lf-sh-ic"><${Icon} n="plus" size=${20} /></span>Přidat cvik</button>
-        <button type="button" class="lf-sh-i" onClick=${() => { setMenu(null); finish(); }}><span class="lf-sh-ic"><${Icon} n="check" size=${20} /></span>Dokončit trénink</button>`
+        ${!coach && html`<button type="button" class="lf-sh-i" onClick=${() => { setMenu(null); finish(); }}><span class="lf-sh-ic"><${Icon} n="check" size=${20} /></span>Dokončit trénink</button>`}`
       : (() => { const e = exs.find((x) => x.id === menu); if (!e) return null; const have = new Set(fieldsFor(e).cols.concat(fieldsFor(e).note ? ['note'] : []));
         return html`<div class="lf-sh-t">${e.name}</div><div class="lf-sh-l">Přidat hodnotu k zápisu</div>
           <div class="lf-chips">${LOGF.filter(([k]) => !have.has(k) && k !== 'pct' || (k === 'pct' && !have.has('pct'))).filter(([k]) => !have.has(k)).map(([k, l]) => html`<button type="button" class="fchip" onClick=${() => addField(e.id, { k })}><${Icon} n="plus" size=${12} />${l}</button>`)}</div>
           <form class="lf-own" onSubmit=${(ev) => { ev.preventDefault(); const l = ev.target.elements.l.value.trim().slice(0, 24); const u = ev.target.elements.u.value.trim().slice(0, 8); if (!l) return; addField(e.id, { k: 'c_' + normTxt(l).replace(/[^a-z0-9]+/g, '').slice(0, 16) + (Object.keys(xf).length + 1), l, u }); ev.target.reset(); }}><input name="l" class="inp" placeholder="Vlastní hodnota (např. Úhel, Výška boxu)" /><input name="u" class="inp lf-u" placeholder="jedn." /><button class="btn btn-primary btn-sm">Přidat</button></form>
           ${e.block !== 'Navíc' && (() => { const alt = altFor(e); return alt.length > 0 && html`<div class="lf-sh-l">Stroj obsazený? Náhrada</div><div class="lf-chips">${alt.map((a) => html`<button type="button" class="fchip alt-chip" onClick=${() => { addEx({ ...a, id: 'x' + uid(), sets: e.sets || a.sets }); setMenu(null); toast('Místo ' + e.name + ' cvičíš ' + a.name, 'ok'); }}>⇄ ${a.name}</button>`)}</div>`; })()}
-          <button type="button" class="lf-sh-i" onClick=${() => { setSets(e.id, [...(log[e.id] || []), { done: false }]); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="plus" size=${20} /></span>Přidat sérii</button>
-          ${(log[e.id] || []).length > 1 && html`<button type="button" class="lf-sh-i" onClick=${() => { setSets(e.id, (log[e.id] || []).slice(0, -1)); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="x" size=${20} /></span>Odebrat poslední sérii</button>`}
-          <div class="lf-sh-l">Metoda cviku</div><div class="lf-chips">${['me', 'he', 'rm', 'de', 'gpp'].map((m) => html`<button type="button" aria-pressed=${methodOf(e) === m} class=${cls('fchip', methodOf(e) === m && 'on')} onClick=${() => { const n = { ...em, [e.id]: m }; setEm(n); save(log, { em: n }); toast(e.name + ': ' + METHODS[m].label, 'ok'); }}>${METHODS[m].label}</button>`)}</div>
-          <div class="lf-sh-l">Rozsah opakování (nedokončené série)</div><input class="inp" inputmode="text" placeholder="např. 8-10" aria-label="Rozsah opakování" defaultValue=${((log[e.id] || []).find((x) => !x.done && !x.wu) || {}).preps || ''} onChange=${(ev) => { const v = ev.target.value.trim().slice(0, 10); setSets(e.id, (log[e.id] || []).map((x) => (x.done ? x : { ...x, preps: v }))); }} />
+          <button type="button" class="lf-sh-i" onClick=${() => { if (coach) planAddSet(e); else setSets(e.id, [...(log[e.id] || []), { done: false }]); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="plus" size=${20} /></span>Přidat sérii</button>
+          ${(log[e.id] || []).length > 1 && html`<button type="button" class="lf-sh-i" onClick=${() => { rmSet(e, (log[e.id] || []).length - 1); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="x" size=${20} /></span>Odebrat poslední sérii</button>`}
+          <div class="lf-sh-l">Metoda cviku</div><div class="lf-chips">${['me', 'he', 'rm', 'de', 'gpp'].map((m) => html`<button type="button" aria-pressed=${methodOf(e) === m} class=${cls('fchip', methodOf(e) === m && 'on')} onClick=${() => { if (coach) planEdit(e, (r) => ({ ...r, method: m })); else { const n = { ...em, [e.id]: m }; setEm(n); save(log, { em: n }); } toast(e.name + ': ' + METHODS[m].label, 'ok'); }}>${METHODS[m].label}</button>`)}</div>
+          <div class="lf-sh-l">Rozsah opakování (nedokončené série)</div><input class="inp" inputmode="text" placeholder="např. 8-10" aria-label="Rozsah opakování" defaultValue=${((log[e.id] || []).find((x) => !x.done && !x.wu) || {}).preps || ''} onChange=${(ev) => { const v = ev.target.value.trim().slice(0, 10); if (coach) planEdit(e, (r) => ({ ...r, sets: (r.sets || []).map((x) => ({ ...x, reps: v })) })); else setSets(e.id, (log[e.id] || []).map((x) => (x.done ? x : { ...x, preps: v }))); }} />
           <button type="button" class="lf-sh-i" onClick=${() => { setMenu(null); setAdding(e.id); }}><span class="lf-sh-ic"><${Icon} n="edit" size=${20} /></span>Vyměnit cvik za jiný</button>
-          ${e.block !== 'Navíc' && html`<button type="button" class="lf-sh-i lf-del" onClick=${() => { if (!confirm('Odebrat ' + e.name + ' z tréninku?')) return; const h = [...hid, e.id]; setHid(h); const nl = { ...log }; delete nl[e.id]; setLog(nl); save(nl, { hid: h }); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="trash" size=${20} /></span>Odebrat cvik</button>`}
+          ${e.block !== 'Navíc' && html`<button type="button" class="lf-sh-i lf-del" onClick=${() => { if (!confirm('Odebrat ' + e.name + ' z tréninku' + (coach ? ' pro všechny hráče' : '') + '?')) return; if (coach) { planEdit(e, () => null); setMenu(null); return; } const h = [...hid, e.id]; setHid(h); const nl = { ...log }; delete nl[e.id]; setLog(nl); save(nl, { hid: h }); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="trash" size=${20} /></span>Odebrat cvik</button>`}
           ${e.block === 'Navíc' && html`<button type="button" class="lf-sh-i lf-del" onClick=${() => { const n = extra.filter((x) => x.id !== e.id); setExtra(n); const nl = { ...log }; delete nl[e.id]; setLog(nl); save(nl, { extra: n }); setMenu(null); }}><span class="lf-sh-ic"><${Icon} n="trash" size=${20} /></span>Odebrat cvik</button>`}`; })()}
       <button type="button" class="lf-sh-close" onClick=${() => setMenu(null)}>Zavřít</button></div></div>`}
-    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${(p) => { if (adding === true) return addEx(p); const o = exs.find((x) => x.id === adding); if (o && o.block === 'Navíc') { const n = extra.filter((x) => x.id !== o.id); setExtra(n); return addEx({ ...p, id: 'x' + uid(), sets: o.sets || p.sets }); } const h = [...hid, adding]; setHid(h); addEx({ ...p, id: 'x' + uid(), sets: (o && o.sets) || p.sets }, h); }} />`}
+    ${adding && html`<${ExPickSheet} onClose=${() => setAdding(false)} onPick=${(p) => { if (coach) return coachPick(p); if (adding === true) return addEx(p); const o = exs.find((x) => x.id === adding); if (o && o.block === 'Navíc') { const n = extra.filter((x) => x.id !== o.id); setExtra(n); return addEx({ ...p, id: 'x' + uid(), sets: o.sets || p.sets }); } const h = [...hid, adding]; setHid(h); addEx({ ...p, id: 'x' + uid(), sets: (o && o.sets) || p.sets }, h); }} />`}
   </div>`;
 }
 

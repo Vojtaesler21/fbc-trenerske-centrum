@@ -126,7 +126,7 @@
   let sw = null;
   document.addEventListener('pointerdown', (e) => {
     const row = e.target.closest('.lf-row:not(.lf-head)');
-    if (!row || e.target.closest('input, button, select, textarea')) return;
+    if (!row || e.target.closest('button, select, textarea')) return;
     sw = { row, x0: e.clientX, y0: e.clientY, dx: 0, lock: null };
   }, { passive: true });
   document.addEventListener('pointermove', (e) => {

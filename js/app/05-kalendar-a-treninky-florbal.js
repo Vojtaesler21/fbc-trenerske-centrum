@@ -176,8 +176,9 @@ function SessionView({ id }) {
     ${per && html`<div class="period-ref"><${Icon} n="target" size=${16} /><div><b>${per.title}</b><span class="muted"> · období ${fmtShort(per.start)}–${fmtShort(per.end)}</span>${per.principles && html`<div class="period-ref-p">${per.principles.split('\n').filter((l) => l.trim()).slice(0, 3).join(' · ')}</div>`}</div></div>`}
 
     <${RiskWarnings} s=${{ ...s, id }} />
-    <${Tabs} value=${tab} onChange=${setTab} tabs=${[
+    <${Tabs} value=${tab} onChange=${(t) => { if (t === 'live') ensureSelf(); setTab(t); }} tabs=${[
       ['plan', isGym ? 'Program' : 'Obsah'],
+      isGym && ['live', 'Živý pohled'],
       ['people', 'Hráči a docházka', attCount ? `${attCount}/${players.length}` : null],
       ['rpe', 'Zátěž (RPE)', rpeCount ? `${rpeCount}/${players.length}` : null],
       isGym && ['results', 'Výsledky z gymu'],
@@ -186,6 +187,7 @@ function SessionView({ id }) {
       ['notes', 'Poznámky', (s.feedback || []).length || null],
     ]} />
 
+    ${tab === 'live' && isGym && html`<div class="stack"><p class="muted small">Tak trénink uvidí hráči. Úpravy (výměna cviku, série, metoda, rozsah) se ukládají rovnou do plánu pro všechny. Zapsané váhy se neukládají.</p><${KioskGym} pid=${selfPidOf()} s=${s} sid=${id} coach key=${id} onFinish=${() => setTab('plan')} /></div>`}
     ${tab === 'plan' && (isGym ? html`<${QualityPie} s=${s} /><${GymProgram} s=${s} id=${id} />` : hasItems ? html`<${ContentPie} s=${s} /><${ItemsEditor} s=${s} id=${id} />` : html`<${Card} title="Plán"><${TF} multiline rows=${6} value=${s.notes} placeholder=${s.type === 'zapas' ? 'Soupeř, sraz, herní plán…' : 'Popis jednotky'} onCommit=${P('notes')} /><//>${s.type === 'zapas' ? html`<${MatchLineup} s=${s} id=${id} />` : ''}`)}
     ${tab === 'people' && html`<${AttendancePanel} s=${s} id=${id} />`}
     ${tab === 'rpe' && html`<${RpePanel} s=${s} id=${id} />`}
