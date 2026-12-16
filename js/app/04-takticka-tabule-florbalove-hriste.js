@@ -33,6 +33,8 @@ const r1 = (v) => Math.round(v * 10) / 10;
 /* Telefon na výšku: hřiště se otočí podélně (svisle), aby bylo velké a dalo se s ním pohodlně pracovat prstem.
    Data zůstávají ve stejných souřadnicích 1000 × 500 — otáčí se jen zobrazení. */
 const FS_MQ = '(orientation: landscape) and (max-height: 520px) and (pointer: coarse)';
+// podle skutečného natočení telefonu (klávesnice zmenšuje okno, ale orientaci nemění)
+const isLand = () => matchMedia(FS_MQ).matches && (screen.orientation && screen.orientation.type ? screen.orientation.type.startsWith('landscape') : screen.width > screen.height);
 const VERT_MQ = '(max-width: 600px) and (orientation: portrait)';
 function useVertBoard() {
   const mq = useMemo(() => window.matchMedia ? matchMedia(VERT_MQ) : null, []);
@@ -215,10 +217,11 @@ function BoardEditor({ board: initial, onChange }) {
   const [tool, setTool] = useState('select');
   const [sel, setSel] = useState(null);
   const [pOpen, setPOpen] = useState(true);
-  const [land, setLand] = useState(() => matchMedia(FS_MQ).matches);
+  const [land, setLand] = useState(isLand);
   const [fsOff, setFsOff] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  useEffect(() => { const m = matchMedia(FS_MQ); const f = () => { setLand(m.matches); setFsOff(false); setDrawer(false); }; m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  useEffect(() => { const m = matchMedia(FS_MQ); const f = () => { const l = isLand(); setLand((o) => { if (o !== l) { setFsOff(false); setDrawer(false); } return l; }); }; m.addEventListener('change', f); if (screen.orientation) screen.orientation.addEventListener('change', f); return () => { m.removeEventListener('change', f); if (screen.orientation) screen.orientation.removeEventListener('change', f); }; }, []);
+  useEffect(() => { document.documentElement.toggleAttribute('data-land', land); return () => document.documentElement.removeAttribute('data-land'); }, [land]);
   const fsMode = land && !fsOff;
   const [eqType, setEqType] = useState('coneSmall');
   const [draft, setDraft] = useState(null);
