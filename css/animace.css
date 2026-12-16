@@ -915,16 +915,12 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   .dstrip-d.sel:not(.today) { background: var(--surface2); box-shadow: inset 0 0 0 2px var(--accent); }
 }
 
-/* telefon na šířku: editor hřiště přes celou obrazovku (nástroje vlevo, hřiště co největší, kroky a vlastnosti vpravo) */
+/* telefon na šířku: hřiště co největší (výška obrazovky), nástroje vlevo, zbytek pod ním — stránka se posouvá normálně nahoru/dolů */
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
-  .beditor { position: fixed; inset: 0; z-index: 400; background: var(--bg); display: grid !important; grid-template-columns: 52px minmax(0, 1fr) 190px; grid-template-rows: minmax(0, 1fr) auto; gap: 6px !important; padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); overflow: hidden; }
-  .beditor > .btool { grid-column: 1; grid-row: 1 / 3; flex-direction: column !important; flex-wrap: nowrap !important; overflow-y: auto; overflow-x: hidden; position: static !important; }
+  .beditor { display: grid !important; grid-template-columns: 52px minmax(0, 1fr); gap: 8px !important; align-items: start; }
+  .beditor > .btool { grid-column: 1; grid-row: 1 / span 8; flex-direction: column !important; flex-wrap: nowrap !important; position: sticky !important; top: 6px; max-height: calc(100dvh - 12px); overflow-y: auto; overflow-x: hidden; }
   .beditor > .btool .btool-b { width: 40px; height: 40px; flex: none; }
-  .beditor > .board, .beditor > .board-wrap { grid-column: 2; grid-row: 1; order: 0; display: flex; align-items: center; justify-content: center; min-height: 0; }
-  .beditor .board-svg { height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 2 / 1; margin: 0 auto; }
-  .beditor .board-svg.board-half { aspect-ratio: 1 / 1 !important; }
-  .beditor > .animbar { grid-column: 2; grid-row: 2; order: 0; }
-  .beditor > .bstep-edit { grid-column: 3; grid-row: 1; overflow-y: auto; order: 0; }
-  .beditor > .bprops { grid-column: 3; grid-row: 2; max-height: 40dvh; overflow-y: auto; order: 0; }
-  .beditor > .animhint { display: none; }
+  .beditor > :not(.btool) { grid-column: 2; order: 0 !important; }
+  .beditor .board-svg { width: min(100%, calc((100dvh - 12px) * 2)) !important; height: auto !important; aspect-ratio: 2 / 1; margin: 0 auto; }
+  .beditor .board-svg.board-half { aspect-ratio: 1 / 1 !important; width: min(100%, calc(100dvh - 12px)) !important; }
 }

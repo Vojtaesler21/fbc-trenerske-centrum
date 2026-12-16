@@ -1,7 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
-  { d: '2026-12-16', t: 'Telefon na šířku: při tvorbě cvičení je hřiště s nástroji přes celou obrazovku (nástroje vlevo, kroky dole, vlastnosti vpravo). Kalendář na telefonu: nahoře zůstávají dny, dole je jen vybraný den (ve výchozím stavu dnešek) — klepnutí na pátek ukáže jen pátek.', kde: 'Cvičení → hřiště; Kalendář' },
+  { d: '2026-12-16', t: 'Telefon na šířku: při tvorbě cvičení je hřiště co největší, nástroje vlevo a zbytek pod hřištěm; stránka se posouvá normálně nahoru/dolů, bez bočního panelu. Kalendář na telefonu: nahoře zůstávají dny, dole je jen vybraný den (ve výchozím stavu dnešek) — klepnutí na pátek ukáže jen pátek.', kde: 'Cvičení → hřiště; Kalendář' },
   { d: '2026-12-16', t: 'U každého cviku je tlačítko ▶ YouTube (hledání techniky) a trenér může přidat vlastní odkazy („+ odkaz“) — uvidí je všichni hráči u cviku.', kde: 'Trénink → u cviku; Knihovna', p: 1 },
   { d: '2026-12-16', t: 'Jednotné názvy cviků: hlavní cvik + variace v závorce (např. Bench Press (Close Grip), Bench Press (Chains)), jednoručky jako „DB …“. Pin press, floor press apod. zůstávají samostatné. Starý katalog sjednotí tlačítko „Sjednotit názvy cviků“ (nejdřív stáhne zálohu).', kde: 'Knihovna → Cviky' },
   { d: '2026-12-16', t: 'Kalendář: trénink, který se právě cvičí, má červené „● běží“. V tréninku zapni „Každou středu 2×“ a nejbližší středu se sám zkopíruje na 17:00–18:30 a 18:30–20:00 (dvě skupiny). V Živém pohledu trenér u každého cviku vidí série hráčů živě a může cvičit s nimi.', kde: 'Kalendář; Trénink → Živý pohled' },
