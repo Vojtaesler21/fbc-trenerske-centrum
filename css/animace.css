@@ -904,8 +904,6 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .live-res > b { display: block; margin-bottom: 2px; }
 
 .schip-live { color: #ff5a5a; font-weight: 800; font-size: .85em; animation: lfPulse 1.4s ease-in-out infinite; }
-@keyframes lfPulse { 50
-.schip-live { color: #ff5a5a; font-weight: 800; font-size: .85em; animation: lfPulse 1.4s ease-in-out infinite; }
 @keyframes lfPulse { 50% { opacity: .45; } }
 
 .exlinks { display: inline-flex; flex-wrap: wrap; gap: 6px; }
