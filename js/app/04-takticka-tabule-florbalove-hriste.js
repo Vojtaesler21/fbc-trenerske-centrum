@@ -32,6 +32,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
 
 /* Telefon na výšku: hřiště se otočí podélně (svisle), aby bylo velké a dalo se s ním pohodlně pracovat prstem.
    Data zůstávají ve stejných souřadnicích 1000 × 500 — otáčí se jen zobrazení. */
+const FS_MQ = '(orientation: landscape) and (max-height: 520px) and (pointer: coarse)';
 const VERT_MQ = '(max-width: 600px) and (orientation: portrait)';
 function useVertBoard() {
   const mq = useMemo(() => window.matchMedia ? matchMedia(VERT_MQ) : null, []);
@@ -213,7 +214,12 @@ function BoardEditor({ board: initial, onChange }) {
   const [si, setSi] = useState(0);
   const [tool, setTool] = useState('select');
   const [sel, setSel] = useState(null);
-  const [pOpen, setPOpen] = useState(() => !matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)').matches);
+  const [pOpen, setPOpen] = useState(true);
+  const [land, setLand] = useState(() => matchMedia(FS_MQ).matches);
+  const [fsOff, setFsOff] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  useEffect(() => { const m = matchMedia(FS_MQ); const f = () => { setLand(m.matches); setFsOff(false); setDrawer(false); }; m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  const fsMode = land && !fsOff;
   const [eqType, setEqType] = useState('coneSmall');
   const [draft, setDraft] = useState(null);
   const [preview, setPreview] = useState(false);
@@ -341,7 +347,9 @@ function BoardEditor({ board: initial, onChange }) {
     ['arrow', 'Vedení míčku', 'M3 12h.01M7 12h.01M11 12h.01M15 12h.01M17 8l4 4-4 4'], ['shot', 'Střela', 'M3 10h14M3 14h14M15 6l6 6-6 6'],
     ['line', 'Čára', 'M4 20L20 4'], ['area', 'Zóna', 'M4 6h16v12H4z'], ['text', 'Text', 'M5 6h14M12 6v13'],
   ];
-  return html`<div class="beditor">
+  return html`<div class=${cls('beditor', fsMode && 'bfs', fsMode && drawer && 'bfs-open')}>
+    ${fsMode && html`<button type="button" class="bfs-fab" aria-label=${drawer ? 'Zavřít lištu' : 'Otevřít lištu'} onClick=${() => setDrawer(!drawer)}>${drawer ? '✕' : '⚙'}</button>`}
+    ${fsMode && drawer && html`<button type="button" class="bfs-exit" onClick=${() => { setFsOff(true); setDrawer(false); }}>Ukončit celou obrazovku</button>`}
     <div class="btool" role="toolbar" aria-label="Nástroje tabule">
       ${TOOLS.map(([id, label, path, txt]) => html`<button type="button" class=${cls('btool-b', tool === id && 'on', txt && 'btool-txt', id === 'add-a' && 'tb-a', id === 'add-b' && 'tb-b')} title=${label} aria-label=${label} aria-pressed=${tool === id} onClick=${() => { setTool(id); if (id !== 'select') setSel(null); }}>
         ${path ? html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=${path} /></svg>` : html`<b>${txt}</b>`}
