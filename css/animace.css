@@ -924,3 +924,4 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   .beditor .board-svg { width: min(100%, calc((100dvh - 12px) * 2)) !important; height: auto !important; aspect-ratio: 2 / 1; margin: 0 auto; }
   .beditor .board-svg.board-half { aspect-ratio: 1 / 1 !important; width: min(100%, calc(100dvh - 12px)) !important; }
 }
+.btool-del { color: var(--danger, #ff5a5a); }
