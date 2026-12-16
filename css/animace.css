@@ -927,3 +927,13 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   .beditor .board-svg.board-half { aspect-ratio: 1 / 1 !important; width: min(100%, calc(100dvh - 12px)) !important; }
 }
 .btool-del { color: var(--danger, #ff5a5a); }
+
+/* telefon na šířku: okno s editorem co nejvíc místa pro hřiště (kompaktní hlavička a patička) */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .modal-full { height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+  .modal-full .modal-h { padding: 2px 8px 2px 14px !important; min-height: 0; }
+  .modal-full .modal-h h2 { font-size: 16px; }
+  .modal-full .modal-f { flex-wrap: nowrap !important; overflow-x: auto; padding: 4px 10px !important; gap: 6px; }
+  .modal-full .modal-f .btn { flex: none !important; min-height: 34px !important; font-size: 13px !important; padding: 4px 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) { .beditor > .animhint { display: none; } }
