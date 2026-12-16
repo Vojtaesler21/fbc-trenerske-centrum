@@ -94,6 +94,7 @@ function CalendarView() {
   const [mode, setMode] = useState(pref.get('calmode', 'week'));
   const [anchor, setAnchor] = useState(today());
   const [types, setTypes] = useState([]);
+  const [selDay, setSelDay] = useState(null); // vybraný den týdne (telefon: dole jen on)
   const setM = (m) => { setMode(m); pref.set('calmode', m); };
   const list = sessionsList().filter((s) => inScope(s.cat) && (!types.length || types.includes(s.type)));
   const byDate = {}; list.forEach((s) => { (byDate[s.date || ''] = byDate[s.date || ''] || []).push(s); });
@@ -107,11 +108,13 @@ function CalendarView() {
 
   let body;
   if (mode === 'week') {
-    const jump = (d) => { const el = document.getElementById('wd-' + d); if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } };
-    body = html`<div class="dstrip" role="tablist" aria-label="Dny v týdnu">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const n = indivGroup(byDate[d] || []).length; return html`<button type="button" class=${cls('dstrip-d', d === today() && 'today')} onClick=${() => jump(d)}><span>${DAYS[i]}</span><b>${fromISO(d).getDate()}</b><i>${Array.from({ length: Math.min(n, 3) }, () => html`<em></em>`)}</i></button>`; })}</div>
+    const inWeek = (d) => d && d >= ws && d <= addDays(ws, 6);
+    const sel = inWeek(selDay) ? selDay : inWeek(today()) ? today() : ws;
+    const jump = (d) => setSelDay(d);
+    body = html`<div class="dstrip" role="tablist" aria-label="Dny v týdnu">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const n = indivGroup(byDate[d] || []).length; return html`<button type="button" class=${cls('dstrip-d', d === sel && 'sel', d === today() && 'today')} onClick=${() => jump(d)}><span>${DAYS[i]}</span><b>${fromISO(d).getDate()}</b><i>${Array.from({ length: Math.min(n, 3) }, () => html`<em></em>`)}</i></button>`; })}</div>
     <div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = addDays(ws, i); const items = byDate[d] || [];
-      return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty')}>
+      return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty', d !== sel && 'wday-off')}>
         <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => newSession(pref.get('lasttype', 'florbal'), d)}><${Icon} n="plus" size=${14} /></button></div>
         <div class="wday-b">${indivGroup(items).map((s) => html`<${CalChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
       </div>`;
