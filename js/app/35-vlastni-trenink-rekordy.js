@@ -248,6 +248,8 @@ function KioskGym({ pid, s, sid, onFinish, coach }) {
     setLog((l) => { const n = { ...l }; delete n[e.id]; if (ne) n[ne.id] = mkSets(ne); return n; });
     if (ne) setOpen(ne.id);
   };
+  /* trenér: série hráčů u cviku živě (z jejich výsledků) */
+  const liveOf = (e) => { const rows = sessionPlayers(s).map((p) => ({ p, log: ((S.d.results[`${sid}_${p.id}`] || {}).log || {})[e.id] || [] })).filter((x) => x.log.some((y) => y.done)); return rows.length > 0 && html`<div class="live-res small"><b>Hráči živě</b>${rows.map(({ p, log }) => html`<div><b>${p.name}</b> ${log.filter((y) => y.done).map(pairSetTxt).join(' · ')}</div>`)}</div>`; };
   const planAddSet = (e) => planEdit(e, (r) => ({ ...r, sets: [...(r.sets || []), { ...((r.sets || [])[(r.sets || []).length - 1] || {}), id: uid() }] }));
   const rmSet = (e, k) => { const L = log[e.id] || []; const x = L[k]; if (!x) return; if (coach && !x.wu) { const wb = L.slice(0, k).filter((y) => y.wu).length; planEdit(e, (r) => ({ ...r, sets: (r.sets || []).filter((_, i) => i !== k - wb) })); } else setSets(e.id, L.filter((_, i) => i !== k)); };
   const coachPick = (p) => {
@@ -364,6 +366,7 @@ function KioskGym({ pid, s, sid, onFinish, coach }) {
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}
           </div>
+          ${coach && liveOf(e)}
           <button type="button" class="lf-add" onClick=${() => (coach ? planAddSet(e) : setSets(e.id, [...sets, { ...(sets[sets.length - 1] || {}), done: false, adjApplied: false, note: '' }]))}>+ Přidat sérii</button>
         </div>`}
       </section>`; })}

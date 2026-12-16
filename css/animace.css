@@ -899,3 +899,11 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .lf-n { cursor: pointer; user-select: none; }
 .lf-n.is-wu { color: var(--warn); font-weight: 800; }
 .lf-row:has(.lf-n.is-wu) { opacity: .85; }
+
+.live-res { padding: 8px 10px; margin: 6px 0; border-left: 3px solid var(--accent, #2f81f7); background: rgba(47,129,247,.08); border-radius: 8px; }
+.live-res > b { display: block; margin-bottom: 2px; }
+
+.schip-live { color: #ff5a5a; font-weight: 800; font-size: .85em; animation: lfPulse 1.4s ease-in-out infinite; }
+@keyframes lfPulse { 50
+.schip-live { color: #ff5a5a; font-weight: 800; font-size: .85em; animation: lfPulse 1.4s ease-in-out infinite; }
+@keyframes lfPulse { 50% { opacity: .45; } }

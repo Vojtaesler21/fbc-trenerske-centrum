@@ -42,6 +42,23 @@ function duplicateSession(id, date) {
   toast('Trénink zkopírován na ' + fmtDate(s.date));
   go('t-' + nid);
 }
+/* trénink s volbou „Každou středu 2×“: nejbližší středu se sám zkopíruje na 17:00–18:30 a 18:30–20:00 (dvě skupiny) */
+const WED_SLOTS = [['17:00', 'skupina 1'], ['18:30', 'skupina 2']];
+function repeatWednesday() {
+  if (S.mode === 'portal') return;
+  const d = new Date(); d.setDate(d.getDate() + ((3 - d.getDay() + 7) % 7)); const wed = toISO(d);
+  for (const [id, src] of Object.entries(S.d.sessions || {})) {
+    if (!src || src.rep !== 'wed2' || (src.date || '') >= wed || (src.repDates || []).includes(wed)) continue;
+    WED_SLOTS.forEach(([start, tag], i) => {
+      const nid = `r_${id}_${wed}_${i + 1}`; if (S.d.sessions[nid]) return;
+      const c = clone(src); for (const k of ['attendance', 'rpe', 'feedback', 'updatedAt', 'updatedBy', 'rep', 'repDates', 'tpl', 'grp']) delete c[k];
+      (c.items || []).forEach((x) => { x.id = uid(); delete x.actualMinutes; }); (c.blocks || []).forEach((b) => { b.id = uid(); (b.exercises || []).forEach((e) => { e.id = uid(); }); });
+      put('sessions', nid, { ...c, date: wed, start, duration: 90, status: 'planned', title: `${sessionTitle(src)} · ${tag}`, repFrom: id, createdBy: S.me.id, createdAt: Date.now() });
+    });
+    patch('sessions', id, { repDates: [...(src.repDates || []), wed].slice(-20) });
+  }
+}
+setInterval(repeatWednesday, 10 * 60 * 1000); setTimeout(repeatWednesday, 9000);
 const sessionTitle = (s) => s.title || (SESSION_TYPES[s.type] || SESSION_TYPES.jine).label;
 /* kalendář do telefonu: .ics soubor s tréninky od minulého týdne dál (jednorázový import, ne živé předplatné) */
 function icsText(list, name) {
@@ -62,11 +79,14 @@ function icsDownload(list, name) {
 const sessionMinutes = (s) => (s.items || []).reduce((a, i) => a + (num(i.minutes) || 0), 0);
 
 
+/* tréninky, které právě někdo cvičí (rozepsaný výsledek, poslední zápis do 3 h) */
+let RUN_SRC = null, RUN_SET = new Set();
+const runningSids = () => { if (RUN_SRC !== S.d.results) { RUN_SRC = S.d.results; RUN_SET = new Set(); const lim = Date.now() - 3 * 3600 * 1000; for (const r of Object.values(S.d.results || {})) if (r && r.status === 'started' && r.sessionId && (r.lastAt || r.updatedAt || r.startedAt || 0) > lim) RUN_SET.add(r.sessionId); } return RUN_SET; };
 function SessionChip({ s, showCat = true, onClick }) {
   const t = SESSION_TYPES[s.type] || SESSION_TYPES.jine;
   return html`<button type="button" class=${cls('schip', s.status === 'done' && 'schip-done', s.status === 'draft' && 'schip-draft')} style=${`--tc:${t.color}`} onClick=${onClick || (() => go('t-' + s.id))}>
     <span class="schip-top"><span class="schip-type">${t.short}</span>${s.start && html`<span class="schip-time">${s.start}</span>`}${showCat && s.cat && html`<span class="schip-cat">${catById(s.cat).short}</span>`}${s.published && html`<${Icon} n="eye" size=${12} />`}</span>
-    <span class="schip-t">${sessionTitle(s)}</span>
+    <span class="schip-t">${runningSids().has(s.id) && html`<span class="schip-live" title="Právě se cvičí">● běží </span>`}${sessionTitle(s)}</span>
   </button>`;
 }
 
@@ -168,6 +188,7 @@ function SessionView({ id }) {
       <div class="sess-actions">
         <${Seg} value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
         <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${!!s.published} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům</span></label>
+        <label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t">Každou středu 2× (17:00 a 18:30)</span></label>
         ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div>
       </div>
     </header>
