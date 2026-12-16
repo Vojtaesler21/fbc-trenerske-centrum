@@ -11,7 +11,7 @@
 const PAIR_TTL = 12 * 3600 * 1000;
 const pairOk = () => typeof socialOk === 'function' && socialOk();
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-const pairSetTxt = (x) => [num(x.kg) ? fmtNum(num(x.kg), 1) + ' kg' : '', x.reps ? '× ' + x.reps : '', num(x.sec) ? x.sec + ' s' : '', num(x.ms) ? fmtNum(num(x.ms), 2) + ' m/s' : '', x.band ? 'guma ' + x.band : ''].filter(Boolean).join(' ') || '✓';
+const pairSetTxt = (x) => [x.wu ? 'W' : '', num(x.kg) ? fmtNum(num(x.kg), 1) + ' kg' : '', x.reps ? '× ' + x.reps : '', num(x.sec) ? x.sec + ' s' : '', num(x.ms) ? fmtNum(num(x.ms), 2) + ' m/s' : '', x.band ? 'guma ' + x.band : ''].filter(Boolean).join(' ') || '✓';
 const pairPlanEx = (e) => ({ id: String(e.id), name: String(e.name || 'Cvik').slice(0, 80), fields: [...fieldsOf(e)], effort: e.effort || 'rpe', maxRef: e.maxRef || '', videoUrl: safeUrl(e.videoUrl) || '', notes: String(e.notes || '').slice(0, 300),
   sets: (e.sets || []).slice(0, 12).map((x) => ({ reps: String(x.reps || ''), pct: String(x.pct || ''), seconds: String(x.seconds || x.sec || '') })), by: myDisplayName() });
 
@@ -117,9 +117,9 @@ function PairPanel({ code, title, exs, log, onPlan, onMates }) {
   }, [code]);
   /* můj průběh — jen moje série */
   const mine = useMemo(() => {
-    const ex = {}; let done = 0, total = 0, cur = '';
-    for (const e of exs) { const sets = log[e.id] || []; total += sets.length; const d = sets.filter((x) => x.done); done += d.length; if (d.length) { ex[e.id] = d.map(pairSetTxt); cur = e.name; } }
-    return { name: myDisplayName(), done, total, ex, cur };
+    const ex = {}, pl = {}; let done = 0, total = 0, cur = '';
+    for (const e of exs) { const sets = log[e.id] || []; total += sets.length; pl[e.id] = sets.map((x) => (x.wu ? 'W ' : '') + (x.preps || '·')); const d = sets.filter((x) => x.done && !x.wu); done += d.length; if (sets.some((x) => x.done)) { ex[e.id] = sets.filter((x) => x.done).map(pairSetTxt); cur = e.name; } }
+    return { name: myDisplayName(), done, total, ex, pl, cur };
   }, [JSON.stringify(log), exs.length]);
   useEffect(() => { if (!pairOk()) return; const t = setTimeout(() => { dbSet(`grp_${code}/${S.me.id}`, { ...mine, at: Date.now() }).catch(() => {}); }, 700); return () => clearTimeout(t); }, [JSON.stringify(mine)]);
   const others = rows.filter((r) => r.id !== S.me.id && Date.now() - (r.at || 0) < PAIR_TTL);
@@ -136,9 +136,9 @@ function PairPanel({ code, title, exs, log, onPlan, onMates }) {
 }
 /* série kamaráda u konkrétního cviku */
 function PairMateSets({ mates, eid }) {
-  const list = (mates || []).filter((m) => m.ex && m.ex[eid] && m.ex[eid].length);
+  const list = (mates || []).filter((m) => (m.ex && m.ex[eid] && m.ex[eid].length) || (m.pl && m.pl[eid]));
   if (!list.length) return null;
-  return html`<div class="pair-mate">${list.map((m) => html`<span><b>${String(m.name || 'Kamarád').split(' ')[0]}</b> ${m.ex[eid].join(' · ')}</span>`)}</div>`;
+  return html`<div class="pair-mate">${list.map((m) => html`<span><b>${String(m.name || 'Kamarád').split(' ')[0]}</b> ${((m.ex || {})[eid] || []).join(' · ')}${m.pl && m.pl[eid] ? html` <i class="muted">plán: ${m.pl[eid].join(' · ')}</i>` : ''}</span>`)}</div>`;
 }
 
 /* zapsat do adresáře každého přihlášeného, ať jde pozvat kdokoliv z klubu */
