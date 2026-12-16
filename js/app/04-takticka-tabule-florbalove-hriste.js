@@ -34,7 +34,7 @@ const r1 = (v) => Math.round(v * 10) / 10;
    Data zůstávají ve stejných souřadnicích 1000 × 500 — otáčí se jen zobrazení. */
 const FS_MQ = '(orientation: landscape) and (max-height: 520px) and (pointer: coarse)';
 // podle skutečného natočení telefonu (klávesnice zmenšuje okno, ale orientaci nemění)
-const isLand = () => matchMedia(FS_MQ).matches && (screen.orientation && screen.orientation.type ? screen.orientation.type.startsWith('landscape') : screen.width > screen.height);
+const isLand = () => { try { return matchMedia(FS_MQ).matches && (screen.orientation && screen.orientation.type ? screen.orientation.type.startsWith('landscape') : screen.width > screen.height); } catch (e) { return false; } };
 const VERT_MQ = '(max-width: 600px) and (orientation: portrait)';
 function useVertBoard() {
   const mq = useMemo(() => window.matchMedia ? matchMedia(VERT_MQ) : null, []);
@@ -216,11 +216,10 @@ function BoardEditor({ board: initial, onChange }) {
   const [si, setSi] = useState(0);
   const [tool, setTool] = useState('select');
   const [sel, setSel] = useState(null);
-  const [pOpen, setPOpen] = useState(true);
   const [land, setLand] = useState(isLand);
   const [fsOff, setFsOff] = useState(false);
   const [drawer, setDrawer] = useState(false);
-  useEffect(() => { const m = matchMedia(FS_MQ); const f = () => { const l = isLand(); setLand((o) => { if (o !== l) { setFsOff(false); setDrawer(false); } return l; }); }; m.addEventListener('change', f); if (screen.orientation) screen.orientation.addEventListener('change', f); return () => { m.removeEventListener('change', f); if (screen.orientation) screen.orientation.removeEventListener('change', f); }; }, []);
+  useEffect(() => { const f = () => { const l = isLand(); setLand((o) => { if (o !== l) { setFsOff(false); setDrawer(false); } return l; }); }; const m = matchMedia(FS_MQ); m.addEventListener('change', f); if (screen.orientation) screen.orientation.addEventListener('change', f); return () => { m.removeEventListener('change', f); if (screen.orientation) screen.orientation.removeEventListener('change', f); }; }, []);
   useEffect(() => { document.documentElement.toggleAttribute('data-land', land); return () => document.documentElement.removeAttribute('data-land'); }, [land]);
   const fsMode = land && !fsOff;
   const [eqType, setEqType] = useState('coneSmall');
@@ -358,8 +357,7 @@ function BoardEditor({ board: initial, onChange }) {
         ${path ? html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=${path} /></svg>` : html`<b>${txt}</b>`}
       </button>`)}
       <span class="btool-sp"></span>
-      ${sel && html`<button type="button" class="btool-b btool-del" title="Odebrat vybraný prvek" aria-label="Odebrat vybraný" onClick=${removeSel}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg></button>`}
-      <button type="button" class=${cls('btool-b btool-gear', pOpen && 'on')} title="Panel vlastností a kroků" aria-label="Panel vlastností" aria-pressed=${pOpen} onClick=${() => setPOpen(!pOpen)}>⚙</button>
+      ${fsMode && sel && html`<button type="button" class="btool-b btool-del" title="Odebrat vybraný prvek" aria-label="Odebrat vybraný" onClick=${removeSel}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg></button>`}
       <button type="button" class="btool-b" title="Zpět (Ctrl+Z)" aria-label="Zpět" onClick=${undo}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3" /></svg></button>
       <button type="button" class="btool-b" title="Zrcadlit stranu hřiště" aria-label="Zrcadlit" onClick=${mirror}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7 3 12l5 5M16 7l5 5-5 5" /></svg></button>
       <button type="button" class=${cls('btool-b', board.half && 'on')} title="Polovina hřiště (útočná třetina, přesilovky)" aria-label="Polovina hřiště" aria-pressed=${!!board.half} onClick=${toggleHalf}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M12 5v14" /><rect x="12" y="5" width="9" height="14" fill="currentColor" opacity=".35" /></svg></button>
@@ -379,7 +377,7 @@ function BoardEditor({ board: initial, onChange }) {
         ${draft && html`<${Drawing} d=${draft} idp=${idp} />`}
       <//>
     </div>`}
-    ${!preview && pOpen && html`<div class="bprops">
+    ${!preview && html`<div class="bprops">
       ${selObj ? html`
         ${selKind === 'player' && selObj.team !== 'ball' && html`
           <${Field} label="Hráč ze soupisky"><${Sel} value=${selObj.pid || ''} placeholder="—" onChange=${(v) => { const pl = S.d.players[v]; updAll(sel, (o) => { o.pid = v || null; if (pl) { o.name = (pl.name || '').trim().split(/\s+/).slice(-1)[0]; if (pl.number) o.number = String(pl.number); } }); }} options=${playersInScope().map((pl) => [pl.id, pl.name])} ariaLabel="Hráč ze soupisky" /><//>
@@ -393,7 +391,7 @@ function BoardEditor({ board: initial, onChange }) {
         <${Btn} small kind="danger" icon="trash" onClick=${removeSel}>Odebrat<//>
       ` : html`<span class="muted small">${tool === 'select' ? 'Klepni na prvek a posuň ho. Šipky kresli tahem prstem nebo myší.' : DRAW_TOOLS[tool] ? 'Táhni po hřišti.' : 'Klepni na hřiště pro vložení.'}</span>`}
     </div>`}
-    ${!preview && pOpen && html`<div class="bstep-edit">
+    ${!preview && html`<div class="bstep-edit">
       <${Field} label="Název kroku"><input class="inp" value=${step.name} onChange=${(e) => { const nb = clone(board); nb.steps[si].name = e.target.value; commit(nb); }} /><//>
       <div class="row gap-s">
         <${Btn} small icon="up" title="Krok dříve" onClick=${() => moveStep(-1)} disabled=${si === 0} />

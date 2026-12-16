@@ -927,7 +927,7 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .beditor.bfs .bfs-fab { display: flex; position: fixed; right: 10px; bottom: 10px; width: 46px; height: 46px; border-radius: 50%; align-items: center; justify-content: center; font-size: 22px; background: var(--accent, #ff3b4e); color: #fff; border: 0; box-shadow: 0 4px 14px rgba(0,0,0,.45); z-index: 700; transition: right .22s ease; }
 .beditor.bfs-open .bfs-fab { right: 320px; }
 .beditor.bfs .bfs-exit { display: block; background: var(--surface2); color: var(--ink); border: 1px solid var(--line2, var(--line)); border-radius: 10px; padding: 8px; font-size: 13px; }
-.btool-del { color: var(--danger, #ff5a5a); }
+.beditor.bfs .btool-del { color: var(--danger, #ff5a5a); }
 
 /* telefon na šířku: okno s editorem co nejvíc místa pro hřiště (kompaktní hlavička a patička) */
 @media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
@@ -937,4 +937,3 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   html[data-land] .modal-full .modal-f { flex-wrap: nowrap !important; overflow-x: auto; padding: 4px 10px !important; gap: 6px; }
   html[data-land] .modal-full .modal-f .btn { flex: none !important; min-height: 34px !important; font-size: 13px !important; padding: 4px 10px; }
 }
-.beditor.bfs .btool-gear { display: none; }
