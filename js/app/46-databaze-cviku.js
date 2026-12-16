@@ -5,6 +5,20 @@
    co se u něj zapisuje, výchozí série a část těla (Upper / Lower body) – podle toho se počítá i do rekordů.
    Do klubového zásobníku se nahraje tlačítkem „Načíst do zásobníku“ (Knihovna cviků).
    ============================================================ */
+/* jednotné názvy: „Bench Press (Close Grip)“ = hlavní cvik + variace v závorce (chains/bands/úchop); jednoručky = „DB …“; pin press, floor press… jsou samostatné cviky */
+const EX_MODS = [[/\bwith chains\b|\bchains\b/i, 'Chains'], [/\bwith bands?\b|\bbands?\b/i, 'Bands'], [/close[- ]grip|narrow[- ]grip/i, 'Close Grip'], [/wide[- ]grip/i, 'Wide Grip'], [/medium grip/i, ''], [/neutral grip|hammer grip/i, 'Neutral Grip'], [/reverse[- ]grip/i, 'Reverse Grip'], [/powerlifting/i, '']];
+function canonEx(n) {
+  let s = String(n || '').trim(); if (!s || /[()]/.test(s) || /^DB /.test(s)) return s; // už upravené nebo vlastní zápis
+  const mods = []; let db = false;
+  if (/dumbbell/i.test(s)) { db = true; s = s.replace(/two-dumbbell/ig, 'Two-Arm').replace(/dumbbells?/ig, ''); }
+  const noBar = s.replace(/\bbarbell\b/ig, '').replace(/\s{2,}/g, ' ').trim(); if (noBar.split(' ').length >= 2 || /^(squat|deadlift)$/i.test(noBar)) s = noBar;
+  s = s.replace(/ - (Medium Grip|Powerlifting)$/i, '').replace(/ - With (Bands|Chains)$/i, ' with $1');
+  for (const [re, l] of EX_MODS) if (re.test(s)) { s = s.replace(re, '').replace(/\bwith\s*$/i, ''); if (l && !mods.includes(l)) mods.push(l); }
+  s = s.replace(/\s+-\s*$/, '').replace(/\s{2,}/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '').replace(/\bwith$/i, '').trim();
+  if (!s) return String(n).trim();
+  if (db) s = 'DB ' + s;
+  return (mods.length ? s + ' (' + mods.join(' + ') + ')' : s).replace(/\s{2,}/g, ' ').trim();
+}
 const DB_MUS = ["Biceps", "Hamstringy", "Hrudník", "Hýždě", "Krk", "Kvadricepsy", "Lýtka", "Předloktí", "Ramena", "Spodní záda", "Trapézy", "Triceps", "Trup", "Třísla a abduktory", "Záda"];
 /* [název, partie, část těla (u/l/c/x), typ (h hypertrofie, m max síla, o olympijské, s strongman, p plyometrie, t strečink, c kondice), vybavení, úroveň, vícekloubový] */
 const DB_EX = [
@@ -900,7 +914,8 @@ const DB_EX = [
   const LVL = { b: 'začátečník', i: 'pokročilý', e: 'expert' };
   const BODY = { u: 'upper', l: 'lower', c: 'core', x: 'mob' };
   const seen = new Set(EXERCISE_SEED.map((e) => (e.name || '').trim().toLowerCase()));
-  for (const [name, mi, b, t, eq, lv, comp] of DB_EX) {
+  for (const [name0, mi, b, t, eq, lv, comp] of DB_EX) {
+    const name = canonEx(name0);
     const k = name.trim().toLowerCase(); if (seen.has(k)) continue; seen.add(k);
     const ty = T[t] || T.h;
     EXERCISE_SEED.push({ name, category: ty.lbl + ' · ' + DB_MUS[mi], defaultSets: ty.sets(comp), notes: ty.note + ' Úroveň: ' + LVL[lv] + '.', ...ty.f(), body: BODY[b], ...(eq ? { equip: eq.split(",") } : {}), kat: true, src: 'fedb' });
