@@ -271,7 +271,7 @@ function KioskGym({ pid, s, sid, onFinish }) {
   const timer = useRef(null);
   const save = (next, f = {}, status = 'started') => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { const st = (S.d.results[rid] || {}).status === 'done' ? 'done' : status; const data = { log: next, extra: f.extra || extra, xf: f.xf || xf, hid: f.hid || hid, em: f.em || em, note: f.note ?? note, startedAt, status: st }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); }, 700);
+    timer.current = setTimeout(() => { const st = (S.d.results[rid] || {}).status === 'done' ? 'done' : status; const data = { log: next, lastAt: Date.now(), extra: f.extra || extra, xf: f.xf || xf, hid: f.hid || hid, em: f.em || em, note: f.note ?? note, startedAt, status: st }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); }, 700);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   const upd = (eid, k, f) => {
@@ -489,3 +489,20 @@ function MePrGoal({ b, sets }) {
 }
 liftEvents = memoPid(liftEvents);
 ownLib = memo(ownLib);
+
+/* rozepsaný trénink bez jediného zápisu 3 h se sám ukončí (hráč v portálu / trenér u svého tréninku); čas konce = poslední zápis */
+const IDLE_END_MS = 3 * 3600 * 1000;
+function autoCloseIdle() {
+  const px = typeof myPx === 'function' ? myPx() : null; const mine = S.mode === 'portal' ? px && px.pid : S.mode === 'cloud' ? selfPidOf() : null;
+  if (!mine) return;
+  for (const [id, r] of Object.entries(S.d.results || {})) {
+    if (!r || r.pid !== mine || r.status !== 'started') continue;
+    const last = r.lastAt || num(r.updatedAt) || r.startedAt || 0;
+    if (!last || Date.now() - last < IDLE_END_MS) continue;
+    patch('results', id, { status: 'done', doneAt: last, min: Math.max(1, Math.round((last - (r.startedAt || last)) / 60000)), auto: true });
+    for (const k of ['own-run', 'pself-sid']) if (pref.get(k, null) === r.sessionId) pref.set(k, null);
+    const f = pref.get('pa-flow', null); if (f && f.sid === r.sessionId) pref.set('pa-flow', null);
+    if (typeof toast === 'function') toast('Trénink se po 3 h bez zápisu sám ukončil', 'ok');
+  }
+}
+setInterval(autoCloseIdle, 5 * 60 * 1000); setTimeout(autoCloseIdle, 8000);
