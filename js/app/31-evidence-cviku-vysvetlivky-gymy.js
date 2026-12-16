@@ -159,18 +159,36 @@ function videoFor(e) {
   const pl = S.d.pub._lib && S.d.pub._lib.v; if (pl && pl[n]) return safeUrl(pl[n]);
   const g = libEx(e.name); return g ? safeUrl(g.videoUrl) : null;
 }
+/* odkazy ke cviku: přidané trenérem (e.links / zásobník / pub/_lib.l) */
+function linksFor(e) {
+  if (!e) return []; const n = normName(e.name); const pl = n && S.d.pub._lib && S.d.pub._lib.l && S.d.pub._lib.l[n]; const g = libEx(e.name);
+  const seen = new Set(); return [...(e.links || []), ...(pl || []), ...((g && g.links) || [])].filter((x) => x && safeUrl(x.u) && !seen.has(x.u) && seen.add(x.u));
+}
+const ytSearch = (e) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent((e.name || '') + ' exercise technique');
+function addExLink(e) {
+  const u = safeUrl((prompt('Odkaz (YouTube nebo https://…)') || '').trim()); if (!u) return toast('Odkaz musí začínat https://', 'warn');
+  const t = (prompt('Název odkazu (nepovinné)') || '').trim().slice(0, 40); const l = { u, t };
+  const g = libEx(e.name);
+  if (g) patch('gymex', g.id, { links: [...(g.links || []), l].slice(0, 8) }); else put('gymex', uid(), { name: e.name, category: '', notes: '', videoUrl: '', defaultSets: [{ reps: '8' }], links: [l], createdBy: S.me.id });
+  toast('Odkaz přidán — uvidí ho všichni u cviku ' + e.name, 'ok');
+}
 function VideoBtn({ e, small = true }) {
-  const [o, setO] = useState(false); const u = videoFor(e);
-  if (!u) return null;
-  return html`<button type="button" class=${cls('btn btn-ghost', small && 'btn-sm')} onClick=${(ev) => { ev.preventDefault(); setO(true); }}><${Icon} n="play" size=${14} /><span>Video</span></button>${o && html`<${VideoModal} url=${u} title=${e.name} onClose=${() => setO(false)} />`}`;
+  const [o, setO] = useState(false); const u = videoFor(e); const sz = small ? 'btn btn-ghost btn-sm' : 'btn btn-ghost';
+  const coach = S.mode === 'cloud';
+  return html`<span class="exlinks">${u && html`<button type="button" class=${sz} onClick=${(ev) => { ev.preventDefault(); setO(true); }}><${Icon} n="play" size=${14} /><span>Video</span></button>`}
+    <a class=${sz} href=${ytSearch(e)} target="_blank" rel="noopener" title="Hledat na YouTube"><span>▶ YouTube</span></a>
+    ${linksFor(e).map((x) => html`<a class=${sz} href=${x.u} target="_blank" rel="noopener"><span>🔗 ${x.t || 'Odkaz'}</span></a>`)}
+    ${coach && e.name && html`<button type="button" class=${sz} title="Přidat odkaz ke cviku" onClick=${(ev) => { ev.preventDefault(); addExLink(e); }}><span>+ odkaz</span></button>`}
+  </span>${o && html`<${VideoModal} url=${u} title=${e.name} onClose=${() => setO(false)} />`}`;
 }
 /* hráčům zveřejníme videa a názvy cviků ze zásobníku (pub/_lib) */
 function syncLib() {
   const v = {}; const names = new Set();
   for (const g of Object.values(S.d.gymex)) { if (!g || !g.name) continue; names.add(g.name.trim()); const u = safeUrl(g.videoUrl); if (u) v[normName(g.name)] = u; }
+  const l = {}; for (const g of Object.values(S.d.gymex)) { if (g && g.name && Array.isArray(g.links)) { const a = g.links.filter((x) => x && safeUrl(x.u)).slice(0, 8).map((x) => ({ u: safeUrl(x.u), t: String(x.t || '').slice(0, 40) })); if (a.length) l[normName(g.name)] = a; } }
   const items = {}; for (const [id, g] of Object.entries(S.d.gymex)) { if (!g || !g.name || g.status === 'pending') continue; items[id] = { name: g.name.trim().slice(0, 80), category: (g.category || '').slice(0, 60), track: Array.isArray(g.track) ? g.track : undefined, fields: Array.isArray(g.fields) ? g.fields : undefined, effort: g.effort || undefined, focus: g.focus || undefined, kind: g.kind || undefined, method: g.method || undefined, equip: Array.isArray(g.equip) ? g.equip : undefined, reactive: g.reactive || undefined, defaultSets: (g.defaultSets || []).slice(0, 6) }; }
   const gyms = Object.entries(S.d.gyms || {}).map(([id, g]) => ({ id, name: (g.name || 'Gym').slice(0, 60), types: [...new Set((g.items || []).map((x) => x.type).filter(Boolean))] }));
-  const view = { v, names: [...names].sort(czSort).slice(0, 1500), items: jsonClean(items), gyms }; // items: knihovna pro výběr cviků v hráčské aplikaci
+  const view = { v, l, names: [...names].sort(czSort).slice(0, 1500), items: jsonClean(items), gyms }; // items: knihovna pro výběr cviků v hráčské aplikaci
   const prev = S.d.pub._lib;
   if (prev) { const { updatedAt, updatedBy, ...r } = prev; if (stableStr(r) === stableStr(view)) return; }
   put('pub', '_lib', view);

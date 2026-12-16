@@ -366,6 +366,7 @@ function KioskGym({ pid, s, sid, onFinish, coach }) {
               ${F.note && html`<input class="lf-in lf-note" value=${x.note || ''} placeholder="Poznámka k sérii" onInput=${(ev) => upd(e.id, k, { note: ev.target.value.slice(0, 200) })} />`}
             </div>`; })}
           </div>
+          <div class="lf-vid"><${VideoBtn} e=${e} /></div>
           ${coach && liveOf(e)}
           <button type="button" class="lf-add" onClick=${() => (coach ? planAddSet(e) : setSets(e.id, [...sets, { ...(sets[sets.length - 1] || {}), done: false, adjApplied: false, note: '' }]))}>+ Přidat sérii</button>
         </div>`}

@@ -300,7 +300,7 @@ function pubView(s) {
   if (s.type === 'gym' || (s.blocks && s.blocks.length)) {
     v.blocks = (s.blocks || []).map((b) => ({
       title: b.title || '', notes: b.notes || '',
-      exercises: (b.exercises || []).map((e) => ({ id: e.id, name: e.name, method: methodOf(e) || '', bulg: e.bulg && e.bulg.on ? e.bulg : null, notes: e.notes || '', videoUrl: videoFor(e) || '', track: trackOf(e), targetRir: e.targetRir ?? null, tempo: e.tempo || '', restSeconds: e.restSeconds || null, targetRpe: e.targetRpe || null, targetVel: e.vbt ? e.targetVel || null : null, sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '', distanceM: x.distanceM || '', label: x.label || '' })), method: methodOf(e), accom: e.accom || '' })),
+      exercises: (b.exercises || []).map((e) => ({ id: e.id, name: e.name, method: methodOf(e) || '', bulg: e.bulg && e.bulg.on ? e.bulg : null, notes: e.notes || '', videoUrl: videoFor(e) || '', links: linksFor(e).slice(0, 8), track: trackOf(e), targetRir: e.targetRir ?? null, tempo: e.tempo || '', restSeconds: e.restSeconds || null, targetRpe: e.targetRpe || null, targetVel: e.vbt ? e.targetVel || null : null, sets: (e.sets || []).map((x) => ({ reps: x.reps || '', weightKg: x.weightKg || '', pct: x.pct || '', seconds: x.seconds || '', distanceM: x.distanceM || '', label: x.label || '' })), method: methodOf(e), accom: e.accom || '' })),
     }));
     // individuální zátěž z %1RM
     const loads = {}, mods = {};
