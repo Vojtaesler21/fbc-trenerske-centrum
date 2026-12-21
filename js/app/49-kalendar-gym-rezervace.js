@@ -20,7 +20,6 @@ const isOpenGymDay = (d) => !!OPEN_GYM.days[fromISO(d).getDay()];
 function teamGymBase(date, cat) {
   return { type: 'gym', cat: cat || defaultCat(), date, start: '16:00', duration: 60, title: 'Týmový gym', team: true, mandatory: true, focus: '', location: '', status: 'planned', published: true, playerIds: [], createdBy: S.me.id, createdAt: Date.now(), blocks: GYM_TEMPLATE() };
 }
-function newTeamGym(date, cat) { const id = uid(); put('sessions', id, teamGymBase(date || today(), cat)); go('t-' + id); return id; }
 function seasonEnd() { const m = /(\d{4})\s*\/\s*(\d{2,4})/.exec(cfg().season || ''); const y = m ? (m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2])) : fromISO(today()).getFullYear() + 1; return `${y}-06-30`; }
 function planWednesdays(cat) {
   const c = cat || defaultCat();
