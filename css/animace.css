@@ -942,3 +942,13 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .pa-full-card .btn { width: 100%; min-height: 52px; font-size: 17px; }
 .pa-full-card.done { opacity: .7; }
 .pa-full > .link { align-self: center; padding: 10px; }
+
+/* hlavička tréninku: název, jeden řádek s termínem, stav — vše ostatní pod „upravit“ */
+.sess-h { gap: 10px !important; }
+.sess-edit > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; font-size: 14.5px; color: var(--ink); }
+.sess-edit > summary::after { content: none; }
+.sess-edit[open] > summary { margin-bottom: 10px; }
+.sess-edit > .sess-meta, .sess-edit > .field { margin-bottom: 10px; }
+.sess-actions .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.sess-actions .seg-b { padding: 9px 4px; text-align: center; }
+.sess-actions > .row { width: 100%; justify-content: space-between; }

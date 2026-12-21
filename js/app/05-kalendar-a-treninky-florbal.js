@@ -176,13 +176,14 @@ function SessionView({ id }) {
     <header class="sess-h" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
       <div class="sess-h-top"><${TypeTag} type=${s.type} /><${Pill} tone=${s.status === 'done' ? 'ok' : s.status === 'draft' ? 'mute' : 'accent'}>${SESSION_STATUS[s.status || 'planned']}<//>${s.published && html`<${Pill} tone="info"><${Icon} n="eye" size=${12} /> Vidí hráči<//>`}</div>
       <${TF} cls="sess-title" value=${s.title} placeholder=${`Název (např. ${isGym ? 'Síla · spodní polovina' : 'Herní trénink'})`} onCommit=${P('title')} />
+      <details class="sess-more sess-edit"><summary><span class="sess-sum">${s.date ? fmtDate(s.date) : 'Bez data'}${s.start ? ' · ' + s.start : ''}${s.duration ? ' · ' + s.duration + ' min' : ''}${s.location ? ' · ' + s.location : ''}</span> <span class="link">upravit</span></summary>
       <div class="sess-meta">
         <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
         <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
         <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
         ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
       </div>
-      <details class="sess-more" open=${!!(s.focus || s.notesForPlayers)}><summary>Další nastavení: <b>${catById(s.cat).name} · ${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).label}</b> <span class="link">změnit</span></summary><div class="sess-meta">
+      <div class="sess-meta">
         <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
         <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
       </div>
