@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-21', t: 'Kalendář na telefonu: záhlaví zabírá méně místa (Nový trénink + malé ikony vedle), rychlejší start aplikace.', kde: 'Kalendář' },
   { d: '2026-12-21', t: 'Cviky v bloku jdou posouvat nahoru a dolů a duplikovat (kopie i se sériemi).', kde: 'Trénink → cvik → rozbalit → šipky a Duplikovat' },
   { d: '2026-12-21', t: 'Při psaní názvu cviku se zase ukazuje nabídka cviků ze zásobníku (psaní ji už nezavře). Rozepsaný text se neztrácí ani v dalších polích aplikace.', kde: 'Trénink → název cviku' },
   { d: '2026-12-21', t: 'Individuální tréninky a jednotky programů už nemají pevný čas (dřív 16:00); čas si případně doplníš ručně.', kde: 'Hráč → Trénink, Kondice → Programy' },

@@ -965,3 +965,11 @@ details.nav-g > summary.nav-gl { cursor: pointer; list-style: none; display: fle
 details.nav-g > summary::-webkit-details-marker { display: none; }
 details.nav-g > summary.nav-gl::after { content: '▾'; transition: transform .15s; }
 details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
+/* telefon: kalendář má v záhlaví jedno tlačítko „Nový trénink“ a vedle něj malé ikony (do telefonu, živý kalendář, šablona týdne) – dřív 3 řádky */
+@media (max-width: 760px) {
+  .page:has(> .calbar) .ph-a { flex-wrap: nowrap; align-items: stretch; }
+  .page:has(> .calbar) .ph-a > .btn:not(.btn-primary) { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
+  .page:has(> .calbar) .ph-a > .btn:not(.btn-primary) > span { display: none; }
+  .page:has(> .calbar) .ph-a > .menu-w { flex: 1 1 auto; }
+  .hero::before { animation-iteration-count: 3; } /* šetří baterii: pozadí se nehýbe donekonečna */
+}
