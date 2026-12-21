@@ -411,7 +411,8 @@ function CoachPlans({ pid, onStart }) {
   const [f, setF] = useState(null);
   const me = S.me.id || 'me';
   const coaches = [me, ...Object.entries(S.d.staff || {}).filter(([id, s]) => id !== me && s.role && s.role !== 'pending').map(([id]) => id)];
-  const mine = sessionsList().filter((s) => (s.playerIds || []).includes(pid) && s.src !== 'self' && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done').sort(byKey('date'));
+  const mineAll = sessionsList().filter((s) => (s.playerIds || []).includes(pid) && s.src !== 'self' && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done').sort(byKey('date'));
+  const mine = onePerProgram(mineAll), hid = mineAll.length - mine.length;
   const make = () => {
     const to = f.to, p2 = to === me ? ensureSelf() : ensureSelfFor(to), id = uid(), fy = f.type === 'fyzio';
     put('sessions', id, { type: f.type, cat: 'sen', date: f.date, start: '', duration: 60, title: (fy ? 'Fyzio trénink' : 'Trénink') + (to === me ? '' : ' · ' + staffName(to)), focus: 'Pro trenéra', status: 'planned', published: false, playerIds: [p2],
@@ -419,6 +420,7 @@ function CoachPlans({ pid, onStart }) {
     setF(null); go('t-' + id);
   };
   return html`<${Card} title="Naplánováno pro mě" eyebrow="Trénink nebo fyzio – od sebe nebo od jiného trenéra">
+    ${hid > 0 && html`<p class="muted small">+ ${hid} dalších jednotek programu je v kalendáři</p>`}
     ${mine.length ? html`<div class="list">${mine.map((s) => html`<div class="list-row"><${TypeTag} type=${s.type} /><b class="grow">${sessionTitle(s)}</b><span class="muted small">${s.date ? fmtShort(s.date) : ''}${s.assignedBy && s.assignedBy !== me ? ' · od ' + staffName(s.assignedBy) : ''}</span><${Btn} small icon="play" onClick=${() => onStart(s.id)}>Začít<//></div>`)}</div>` : html`<p class="muted small">Nic naplánovaného.</p>`}
     ${f ? html`<div class="form-grid">
         <${Field} label="Pro koho"><${Sel} value=${f.to} onChange=${(v) => setF({ ...f, to: v })} options=${coaches.map((u) => [u, u === me ? 'Pro mě' : staffName(u) || 'Trenér'])} /><//>

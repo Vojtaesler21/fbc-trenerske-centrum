@@ -25,7 +25,7 @@ function PresetBtn({ onCreated }) {
   const make = (pr) => {
     const id = uid();
     put('programs', id, { title: pr.title, cat: S.ui.cat !== 'all' ? S.ui.cat : (categories().find((c) => playersList(c.id).length) || categories()[0]).id, weeks: pr.weeks, start: weekStart(addDays(today(), 7)), goal: pr.goal, playerIds: [],
-      days: pr.days().map((d) => ({ id: uid(), start: '16:00', ...d })), progression: pr.prog.map((pct, i) => ({ week: i + 1, pct, note: pct < 0 ? 'Odlehčení' : '' })), createdBy: S.me.id, createdAt: Date.now(), preset: pr.id });
+      days: pr.days().map((d) => ({ id: uid(), start: '', ...d })), progression: pr.prog.map((pct, i) => ({ week: i + 1, pct, note: pct < 0 ? 'Odlehčení' : '' })), createdBy: S.me.id, createdAt: Date.now(), preset: pr.id });
     setOpen(false); onCreated(id); toast('Šablona vytvořena — uprav ji podle sebe a nasaď.');
   };
   return html`<${Btn} icon="layers" onClick=${() => setOpen(true)}>Ze šablony<//>

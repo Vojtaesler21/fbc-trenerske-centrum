@@ -64,17 +64,20 @@ function recentPRs(days = 21) {
 }
 
 
+/* dlouhý program (třeba 200 jednotek) ukáže v seznamu jen první (podle pořadí seznamu); zbytek je v kalendáři */
+const onePerProgram = (list) => { const seen = new Set(); return list.filter((s) => !s.programId || (!seen.has(s.programId) && seen.add(s.programId))); };
 function ScSessions() {
   const [when, setWhen] = useState('up');
-  const list = scSessions().filter((s) => (when === 'up' ? !s.date || s.date >= today() : s.date && s.date < today()))
+  const all = scSessions().filter((s) => (when === 'up' ? !s.date || s.date >= today() : s.date && s.date < today()))
     .sort((a, b) => (when === 'up' ? 1 : -1) * ((a.date || '9') + (a.start || '')).localeCompare((b.date || '9') + (b.start || '')));
+  const list = onePerProgram(all), hid = all.length - list.length;
   return html`<div class="stack">
     <div class="row between wrap gap-s"><${Seg} value=${when} onChange=${setWhen} options=${[['up', 'Nadcházející'], ['past', 'Proběhlé']]} /><${NewSessionMenu} /></div>
     <div class="slist">${list.map((s) => { const c = compliance(s); const ex = (s.blocks || []).reduce((a, b) => a + (b.exercises || []).length, 0); return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
       <span class="srow-d"><b>${s.date ? relDay(s.date) : 'Bez data'}</b><span>${s.start || ''}</span></span><${TypeTag} type=${s.type} small />
       <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).short} · ${(s.playerIds || []).length ? (s.playerIds.length === 1 ? 'individuál · ' + playerName(s.playerIds[0]) : s.playerIds.length + ' hráčů') : 'celá kategorie'}${ex ? ' · ' + ex + ' cviků' : ''}</span></span>
       ${s.published && html`<${Icon} n="eye" size=${15} cls="muted" />`}${c && html`<${Pill} tone=${c.done === c.total ? 'ok' : c.done ? 'warn' : 'mute'}>${c.done}/${c.total}<//>`}</button>`; })}
-      ${!list.length && html`<${Empty} icon="dumbbell" title=${when === 'up' ? 'Nic naplánovaného' : 'Zatím žádné proběhlé jednotky'} />`}</div>
+      ${!list.length && html`<${Empty} icon="dumbbell" title=${when === 'up' ? 'Nic naplánovaného' : 'Zatím žádné proběhlé jednotky'} />`}${hid > 0 && html`<p class="muted small">+ ${hid} dalších jednotek z programů je v kalendáři</p>`}</div>
   </div>`;
 }
 
@@ -94,7 +97,7 @@ function ProgramsView() {
   const create = () => {
     const id = uid();
     put('programs', id, { title: '', cat: S.ui.cat !== 'all' ? S.ui.cat : (categories().find((c) => playersList(c.id).length) || categories()[0]).id, weeks: 4, start: weekStart(addDays(today(), 7)), goal: '', playerIds: [],
-      days: [{ id: uid(), name: 'Den A · spodní polovina', weekday: 1, start: '16:00', blocks: GYM_TEMPLATE() }, { id: uid(), name: 'Den B · horní polovina', weekday: 3, start: '16:00', blocks: GYM_TEMPLATE() }],
+      days: [{ id: uid(), name: 'Den A · spodní polovina', weekday: 1, start: '', blocks: GYM_TEMPLATE() }, { id: uid(), name: 'Den B · horní polovina', weekday: 3, start: '', blocks: GYM_TEMPLATE() }],
       progression: [0, 2.5, 5, -10].map((d, i) => ({ week: i + 1, pct: d, note: i === 3 ? 'Odlehčení' : '' })), createdBy: S.me.id, createdAt: Date.now() });
     setOpen(id);
   };
@@ -210,7 +213,7 @@ function MdBlockCard({ p, P }) {
   const [nk, setNk] = useState(null); // nový vlastní typ { label, parts }
   const [tab, setTab] = useState('ml');
   const [wk, setWk] = useState(null); // null = všechny týdny, jinak index týdne (změna jen pro ten týden)
-  const start = (mode) => { if (W % 4) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'], wd: 2, start: '16:00', exBy: {}, wk: {} }); };
+  const start = (mode) => { if (W % 4) P('weeks')(4); P('md')({ mode, seq: MD_SEQ['ME · DE'], wd: 2, start: '', exBy: {}, wk: {} }); };
   if (!md) return html`<${Card} title="Blok ME / DE">
     <div class="row gap-s wrap"><${Btn} icon="users" onClick=${() => start('team')}>Tým · 1× týdně<//><${Btn} icon="dumbbell" onClick=${() => start('ind')}>Individuálně · 1–7× týdně<//></div><//>`;
   const set = (f) => P('md')({ ...md, ...f });
@@ -322,7 +325,7 @@ function ProgramEditor({ id, onBack }) {
       <p class="muted small">Např. +2,5 / +5 / −10. Přičte se k sériím v % 1RM, pevná kg zůstanou.</p>
     <//>`}
     ${!p.md && html`<div class="chips">${days.map((x) => html`<button type="button" class=${cls('chip chip-lg', d && d.id === x.id && 'on')} onClick=${() => setDay(x.id)}>${DAYS[((num(x.weekday) ?? 1) + 6) % 7]} · ${x.name || 'Den'}</button>`)}
-      <button type="button" class="chip chip-lg" onClick=${() => { const nd = { id: uid(), name: 'Nový den', weekday: 5, start: '16:00', blocks: GYM_TEMPLATE() }; setDays([...days, nd]); setDay(nd.id); }}>+ Den</button></div>
+      <button type="button" class="chip chip-lg" onClick=${() => { const nd = { id: uid(), name: 'Nový den', weekday: 5, start: '', blocks: GYM_TEMPLATE() }; setDays([...days, nd]); setDay(nd.id); }}>+ Den</button></div>
     ${d && html`<${Card}>
       <div class="form-grid">
         <${Field} label="Název dne"><${TF} value=${d.name} onCommit=${(v) => updDay(d.id, { name: v })} /><//>
