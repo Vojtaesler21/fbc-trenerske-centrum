@@ -19,7 +19,9 @@ self.addEventListener('fetch', (e) => {
   if (!cacheable(u)) return;
   e.respondWith((async () => {
     try {
-      const res = await fetch(r);
+      // slabý signál: když máme uloženou kopii a síť neodpoví do 7 s, použije se kopie (jinak by start v tělocvičně visel)
+      const cached = await caches.match(r, { ignoreSearch: r.mode === 'navigate' });
+      const res = cached ? await Promise.race([fetch(r), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 7000))]) : await fetch(r);
       if (res && (res.ok || res.type === 'opaque')) { const c = await caches.open(CACHE); c.put(r, res.clone()).catch(() => {}); }
       return res;
     } catch (err) {
