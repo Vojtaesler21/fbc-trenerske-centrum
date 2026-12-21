@@ -6,10 +6,9 @@ function go(route) { if (location.hash.slice(1) === route) { window.dispatchEven
 
 
 const NAV_GROUPS = [
-  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play'], ['moje-karta', 'Moje karta', 'tablet']]],
-  ['Florbal', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Florbalová cvičení', 'book']]],
-  ['Silově kondiční příprava', [['kondice', 'Kondice a fyzio', 'dumbbell'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
-  ['Tým', [['novinky', 'Novinky', 'flag'], ['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
+  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['kondice', 'Kondice a fyzio', 'dumbbell'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
+  ['Knihovna', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Florbalová cvičení', 'book'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
+  ['Další', [['muj-trenink', 'Můj trénink', 'play'], ['moje-karta', 'Moje karta', 'tablet'], ['novinky', 'Novinky', 'flag'], ['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag']], true],
 ];
 const NAV = NAV_GROUPS.flatMap(([, items]) => items);
 const MOBILE_NAV = ['prehled', 'kalendar', 'kondice', 'soupiska'];
@@ -115,7 +114,7 @@ function App() {
         <button type="button" class="qa-b" onClick=${() => { setDrawer(false); S.ui.quick = true; notify(); }}><${Icon} n="edit" size=${18} /><span>Rychlý zápis</span></button>
         <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('zapas', today()); }}><${Icon} n="flag" size=${18} /><span>Zápas</span></button>
       </div>`}
-      <nav class="nav">${NAV_GROUPS.map(([g, all]) => { const items = mq ? all.filter(([, label]) => label.toLowerCase().includes(mq) || (g || '').toLowerCase().includes(mq)) : all; return items.length ? html`<div class="nav-g">${g && html`<div class="nav-gl">${g}</div>`}${items.map(([id, label, icon]) => { const inj = id === 'kondice' && canMed() ? activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length : id === 'chat' && r !== 'chat' ? chatUnread() + allPlayerUnread() : 0; return html`<a href=${'#' + id} class=${cls('nav-i', navActive(r, id) && 'on')}><${Icon} n=${icon} />${label}${inj > 0 && html`<span class="nav-b">${inj}</span>`}</a>`; })}</div>` : null; })}
+      <nav class="nav">${NAV_GROUPS.map(([g, all, fold]) => { const items = mq ? all.filter(([, label]) => label.toLowerCase().includes(mq) || (g || '').toLowerCase().includes(mq)) : all; return items.length ? html`<${fold && !mq ? 'details' : 'div'} class="nav-g" open=${!fold || items.some(([id]) => navActive(r, id))}>${g && html`<${fold && !mq ? 'summary' : 'div'} class="nav-gl">${g}</div>`}${items.map(([id, label, icon]) => { const inj = id === 'kondice' && canMed() ? activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length : id === 'chat' && r !== 'chat' ? chatUnread() + allPlayerUnread() : 0; return html`<a href=${'#' + id} class=${cls('nav-i', navActive(r, id) && 'on')}><${Icon} n=${icon} />${label}${inj > 0 && html`<span class="nav-b">${inj}</span>`}</a>`; })}</div>` : null; })}
         ${mq.length >= 2 && html`<button type="button" class="nav-i menu-all" onClick=${() => setSearch(menuQ)}><${Icon} n="search" />Hledat „${menuQ.trim()}“ v hráčích, trénincích…</button>`}</nav>
       <${ThemeSwitch} />
       <div class="side-me"><${Avatar} name=${staffName(S.me.id) || 'Ty'} size=${30} /><div><b>${S.mode === 'local' ? 'Ukázkový režim' : staffName(S.me.id)}</b><span>${myRoles().map((k) => roleDef(k).label).join(' · ')}</span></div>${window.fbcSignOut && html`<button type="button" class="btn btn-sm" style="margin-left:auto" title="Odhlásit se" onClick=${() => window.fbcSignOut()}>Odhlásit</button>`}</div>
