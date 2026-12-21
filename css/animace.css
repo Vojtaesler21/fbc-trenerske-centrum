@@ -973,3 +973,7 @@ details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
   .page:has(> .calbar) .ph-a > .menu-w { flex: 1 1 auto; }
   .hero::before { animation-iteration-count: 3; } /* šetří baterii: pozadí se nehýbe donekonečna */
 }
+
+/* Přehled: karta Dnes */
+.srow-empty { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+.srow-empty b { font-size: 15px; }

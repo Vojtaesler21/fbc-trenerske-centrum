@@ -123,6 +123,18 @@ function MatchBanner({ t, ws }) {
   </button>`;
 }
 
+/* „Dnes“ – dnešní jednotky hned nahoře; když nic není, ukáže nejbližší další */
+function TodayCard({ t, sess }) {
+  const row = (s) => html`<button type="button" class="srow" key=${s.id} onClick=${() => go('t-' + s.id)}>
+    <span class="srow-d"><b>${s.start || 'celý den'}</b><span>${s.duration ? s.duration + ' min' : ''}</span></span><${TypeTag} type=${s.type} small />
+    <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).short}${s.location ? ' · ' + s.location : ''}</span></span><${Icon} n="chevR" size=${15} cls="muted" /></button>`;
+  const today = sess.filter((s) => s.date === t).sort(byKey('start'));
+  const next = today.length ? null : sess.filter((s) => s.date > t).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')))[0];
+  return html`<${Card} title="Dnes" eyebrow=${fmtDate(t, { weekday: true })} pad=${false}>
+    <div>${today.map(row)}
+      ${!today.length && html`<div class="srow-empty"><b>Dnes volno</b>${next ? html`<span class="muted small">Další: ${relDay(next.date)}</span>` : ''}</div>${next ? row(next) : ''}`}</div>
+  <//>`;
+}
 function Dashboard() {
   const t = today();
   const ws = weekStart(t);
@@ -140,6 +152,8 @@ function Dashboard() {
       </div>
     </header>
     ${pending > 0 && html`<button type="button" class="alert alert-warn alert-btn" onClick=${() => { pref.set('settab', 'players'); go('nastaveni'); }}><${Icon} n="users" /><div><b>${pending} ${pending === 1 ? 'žádost o přístup čeká' : 'žádosti o přístup čekají'} na schválení.</b> Otevřít přístupy.</div></button>`}
+    <${TodayCard} t=${t} sess=${sess} />
+    <${MatchBanner} t=${t} ws=${ws} />
     <${PendingBanner} />
     <${CoachCardNudge} />
     <${NewsNudge} />
@@ -149,7 +163,6 @@ function Dashboard() {
     <${GoalsPending} />
     <${StagnationCard} />
     <${AnonFeedback} />
-    <${MatchBanner} t=${t} ws=${ws} />
     <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden · Po–Ne`} pad=${false}>
       <div class="wstrip">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const it = week.filter((s) => s.date === d).sort(byKey('start')); return html`<div class=${cls('wsd', d === t && 'is-today', it.some((s) => s.type === 'zapas') && 'is-match')}><div class="wsd-h">${DAYS[i]} <b>${fromISO(d).getDate()}.</b></div>${indivGroup(it).map((s) => html`<${CalChip} s=${s} />`)}</div>`; })}</div>
     <//>
