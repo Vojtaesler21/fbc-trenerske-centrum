@@ -268,10 +268,10 @@ async function offerDownload(filename, text, mime = 'application/json') {
 }
 
 /* Plánování tréninku: pole ukládají až při opuštění (onChange). Když se mezitím překreslí aplikace (změna ze serveru), rozepsaný text zmizel a psalo se znovu.
-   Proto se změna odešle hned při psaní (rozepsané desetinné číslo po 0,8 s pauze). shortcut: jen detail tréninku (#t-…), pole mimo formulář. */
+   Proto se změna odešle hned při psaní (rozepsané desetinné číslo po 0,8 s pauze). pole mimo formulář a mimo našeptávače (list). */
 document.addEventListener('input', (ev) => {
   const t = ev.target;
-  if (!/^#t-/.test(location.hash) || !t || !t.matches || !t.matches('input.inp:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time]), textarea.inp') || t.closest('form')) return;
+  if (!t || !t.matches || !t.matches('input.inp:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=date]):not([type=time]):not([list]), textarea.inp') || t.closest('form, .beditor')) return; // [list] = našeptávač: překreslení by zavřelo nabídku; hřiště má vlastní stav
   const fire = () => { if (t.isConnected) t.dispatchEvent(new Event('change', { bubbles: true })); };
   clearTimeout(t._autoCommit);
   if (/[.,]$/.test(t.value)) t._autoCommit = setTimeout(fire, 800); else fire(); // rozepsané „7,“ až po pauze, ať se nepřepíše na „7“
