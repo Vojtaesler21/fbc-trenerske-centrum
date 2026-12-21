@@ -977,3 +977,17 @@ details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
 /* Přehled: karta Dnes */
 .srow-empty { display: flex; align-items: baseline; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
 .srow-empty b { font-size: 15px; }
+
+/* telefon: vždy se vejde – dlouhé texty se zalamují, bloky se nesmí roztáhnout přes obrazovku, klikací plochy aspoň 36 px */
+@media (max-width: 760px) {
+  .page, .page .card, .page .list-row, .page .srow, .page .srow-t, .page .field, .page .alert, .page .item, .page .gex, .page .gex-h { min-width: 0; max-width: 100%; }
+  .page :is(h1, h2, h3, p, b, a, .muted, .small, .srow-t span, .list-row b) { overflow-wrap: anywhere; }
+  .page :is(img, svg, video, canvas):not(.ic) { max-width: 100%; }
+  .page :is(.duo-more, .liga-s) { min-height: 36px; min-width: 40px; }
+  .acc-b { width: 32px; height: 32px; }
+}
+@media (max-width: 760px) {
+  .page .srow-t > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* úzký telefon (iPhone SE): datum v horní liště pryč, ať je vidět výběr skupiny */
+@media (max-width: 350px) { .top .top-date { display: none; } .catsw { min-width: 110px; } }

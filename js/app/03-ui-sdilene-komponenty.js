@@ -158,7 +158,7 @@ function ConfirmBtn({ children = 'Smazat', confirm = 'Opravdu smazat?', onConfir
   useEffect(() => { if (arm) { const t = setTimeout(() => setArm(false), 4000); return () => clearTimeout(t); } }, [arm]);
   return arm
     ? html`<${Btn} kind="danger-solid" small=${small} icon="alert" onClick=${() => { setArm(false); onConfirm(); }}>${confirm}<//>`
-    : html`<${Btn} kind=${kind} small=${small} icon=${icon} onClick=${() => setArm(true)}>${children}<//>`;
+    : html`<${Btn} kind=${kind} small=${small} icon=${icon} title=${children ? undefined : String(confirm).replace(/\?$/, '')} onClick=${() => setArm(true)}>${children}<//>`;
 }
 
 /* Toasty */

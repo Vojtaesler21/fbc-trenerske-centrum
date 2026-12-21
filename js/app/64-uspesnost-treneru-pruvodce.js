@@ -29,7 +29,7 @@ const ONB = [
   ['📈', 'Profil', 'Tvoje maxima, připravenost, cíle (schvaluje trenér) a žebříčky. V žebříčcích se můžeš skrýt.'],
   ['🔔', 'Oznámení', 'Zapni si oznámení do telefonu, ať ti neuteče trénink ani zpráva od trenéra.'],
 ];
-function Onboarding() {
+function PlayerTour() {
   const [i, setI] = useState(0), [, re] = useState(0);
   if (S.mode !== 'portal' || pref.get('onb-v1')) return null;
   const done = () => { pref.set('onb-v1', 1); re((x) => x + 1); };
@@ -39,7 +39,7 @@ function Onboarding() {
   <//>`;
 }
 const _PlayerApp = PlayerApp;
-PlayerApp = function () { return html`<${_PlayerApp} /><${Onboarding} />`; };
+PlayerApp = function () { return html`<${_PlayerApp} /><${PlayerTour} />`; };
 
 /* anonymní zpětná vazba hráčů (supabase/13): trenér vidí průměr a texty až od 2 odpovědí */
 function AnonFeedback() {
