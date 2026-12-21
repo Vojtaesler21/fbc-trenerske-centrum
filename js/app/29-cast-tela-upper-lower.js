@@ -39,11 +39,13 @@ function BodyTag({ e, onChange }) {
 /* metody: ME / HE / RM / GPP / DE / CARs / PAILs-RAILs / PIMAs / HIMAs */
 const sx = (arr) => arr.map((x) => ({ id: uid(), reps: '', pct: '', weightKg: '', seconds: '', distanceM: '', bwx: '', label: '', ...x }));
 const ACCOM = { '': 'Bez gum a řetězů', band: 'Gumy +25 %', chain: 'Řetězy +25 %', both: 'Gumy + řetězy +25 %' };
+/* rozsah opakování v sérii: „4–7“ → [4, 7]; obyčejné číslo → [n, n] */
+const repsLoHi = (r) => { const m = String(r || '').match(/\d+/g); return m ? [Number(m[0]), Number(m[m.length - 1])] : [NaN, NaN]; };
 const METHODS = {
   me: { label: 'Max Effort', hint: '3–5 přípravných sérií → série 90 % → nové maxko', load: true, make: () => sx([[3, 50], [3, 60], [2, 70], [1, 80], [1, 85]].map(([r, p]) => ({ label: 'Příprava', reps: String(r), pct: String(p) })).concat([{ label: '90 %', reps: '1', pct: '90' }, { label: 'Nové max', reps: '1', pct: '100' }])), check: (s) => s.length >= 5 && s.length <= 7 && num(s[s.length - 1].pct) >= 90 },
-  he: { label: 'Heavy Effort', hint: '2× 4–7 opakování · 0 RIR / RPE 10', load: true, extra: { targetRir: '0', targetRpe: '10' }, make: () => sx([1, 2].map(() => ({ reps: '5' }))), check: (s) => s.length === 2 && s.every((x) => num(x.reps) >= 4 && num(x.reps) <= 7) },
-  rm: { label: 'Repeated Effort', hint: '1–2× 6–12 opakování · 0–2 RIR', load: true, extra: { targetRir: '0–2', targetRpe: '' }, make: () => sx([1, 2].map(() => ({ reps: '10' }))), check: (s) => s.length <= 2 && s.every((x) => num(x.reps) >= 6 && num(x.reps) <= 12) },
-  gpp: { label: 'GPP', hint: '1–3× 15–50 opakování · 5+ RIR', extra: { targetRir: '5+', targetRpe: '' }, make: () => sx([1, 2, 3].map(() => ({ reps: '20' }))), check: (s) => s.length <= 3 && s.every((x) => num(x.reps) >= 15 && num(x.reps) <= 50) },
+  he: { label: 'Heavy Effort', hint: '2× 4–7 opakování · 0 RIR / RPE 10', load: true, extra: { targetRir: '0', targetRpe: '10' }, make: () => sx([1, 2].map(() => ({ reps: '4–7' }))), check: (s) => s.length === 2 && s.every((x) => { const [a, b] = repsLoHi(x.reps); return a >= 4 && b <= 7; }) },
+  rm: { label: 'Repeated Effort', hint: '1–2× 6–12 opakování · 0–2 RIR', load: true, extra: { targetRir: '0–2', targetRpe: '' }, make: () => sx([1, 2].map(() => ({ reps: '6–12' }))), check: (s) => s.length <= 2 && s.every((x) => { const [a, b] = repsLoHi(x.reps); return a >= 6 && b <= 12; }) },
+  gpp: { label: 'GPP', hint: '1–3× 15–50 opakování · 5+ RIR', extra: { targetRir: '5+', targetRpe: '' }, make: () => sx([1, 2, 3].map(() => ({ reps: '15–30' }))), check: (s) => s.length <= 3 && s.every((x) => { const [a, b] = repsLoHi(x.reps); return a >= 15 && b <= 50; }) },
   de: { label: 'Dynamic Effort', hint: '6–9× 2–3 opakování · 40 / 45 / 50 % 1RM · případně gumy nebo řetězy', load: true, make: (o = {}) => sx(Array.from({ length: 6 }, () => ({ reps: '3', pct: String(o.wave || 50) }))), check: (s) => s.length >= 4 && s.length <= 12 && s.every((x) => num(x.reps) >= 2 && num(x.reps) <= 3 && [40, 45, 50, 55].includes(num(x.pct))) },
   cars: { label: 'CARs', hint: '3–6 opakování · udržovací 40–70 % · stimulující 80–100 %', effort: true, make: (o = {}) => sx([1, 2].map(() => ({ reps: '5', pct: String(o.int === 'stim' ? 90 : 60) }))), check: (s) => s.every((x) => num(x.reps) >= 3 && num(x.reps) <= 6 && ((num(x.pct) >= 40 && num(x.pct) <= 70) || (num(x.pct) >= 80 && num(x.pct) <= 100))) },
   pails: { label: 'PAILs / RAILs', hint: 'PAILs (tlak) → RAILs (tah) · % úsilí a čas · 30–70 % = udržení, 80–100 % = zlepšení', effort: true, make: () => sx([{ label: 'PAILs', pct: '30-70', seconds: '10' }, { label: 'RAILs', pct: '30-70', seconds: '10' }]) },
@@ -82,7 +84,7 @@ const methodLabel = (e) => [METHODS[methodOf(e)] && METHODS[methodOf(e)].label, 
 const METHOD_SHORT = { me: 'ME', he: 'HE', rm: 'RE', gpp: 'GPP', de: 'DE', cars: 'CARs', pails: 'PAILs', pimas: 'PIMAs', himas: 'HIMAs' };
 function MethodTag({ e, onChange }) {
   const m = methodOf(e);
-  const set = (k) => { const MM = METHODS[k]; onChange(MM ? { method: k, ...(MM.extra || {}), track: METHOD_TRACK[k] || ['kg', 'reps'], ...((e.sets || []).length ? {} : { sets: MM.make({}) }) } : { method: '' }); };
+  const set = (k) => { const MM = METHODS[k]; onChange(MM ? { method: k, ...(MM.extra || {}), track: METHOD_TRACK[k] || ['kg', 'reps'], ...(!(e.sets || []).length || (m !== k && !(MM.check && MM.check(e.sets))) ? { sets: MM.make({}) } : {}) } : { method: '' }); };
   return html`<select class=${cls('inp sel body-sel meth-sel', m && 'on', m && 'mt-' + m)} value=${m} aria-label="Typ cviku" title=${METHODS[m] ? METHODS[m].label : 'Typ cviku'} onChange=${(ev) => set(ev.target.value)}>
     <option value="">Typ…</option>${Object.entries(METHODS).map(([k, x]) => html`<option value=${k} title=${x.label}>${METHOD_SHORT[k] || x.label}</option>`)}</select>`;
 }
