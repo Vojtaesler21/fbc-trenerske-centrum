@@ -42,7 +42,7 @@ function OwnIllnessCard() {
 
 /* ---------- trenérská aplikace: převzít nemoci nahlášené hráči ---------- */
 function syncPxIllness() {
-  if (S.mode === 'portal' || !S.d.px || !S.d.med) return;
+  if (S.mode === 'portal' || !S.d.px || !S.d.med || !canMed()) return; // bez zdravotní role zdravotní záznamy nevidí (databáze je nepustí), tak je ani nezapisuj
   for (const px of Object.values(S.d.px)) {
     const pid = px && px.ok && px.pid; const ill = px && px.in && px.in.ill;
     if (!pid || !ill || !S.d.players[pid]) continue;
