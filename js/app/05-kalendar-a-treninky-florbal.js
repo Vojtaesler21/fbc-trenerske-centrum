@@ -334,6 +334,9 @@ function BlocksEditor({ blocks = [], onChange, players = [], gym = null }) {
       ${(b.exercises || []).map((e, ei) => html`<${GymExRow} key=${e.id} e=${e} code=${letters[bi] + (ei + 1)} players=${players} conflict=${gym ? blockCheck(b, gym, letters[bi]).bad.filter((r) => r.who.includes(letters[bi] + (ei + 1))).map((r) => r.k) : []}
         onChange=${(f) => updEx(b.id, e.id, f)}
         onRemove=${() => updBlock(b.id, { exercises: b.exercises.filter((x) => x.id !== e.id) })}
+        canUp=${ei > 0} canDown=${ei < b.exercises.length - 1}
+        onMove=${(d) => { const a = [...b.exercises]; [a[ei], a[ei + d]] = [a[ei + d], a[ei]]; updBlock(b.id, { exercises: a }); }}
+        onDup=${() => { const a = [...b.exercises]; a.splice(ei + 1, 0, { ...clone(e), id: uid(), sets: (e.sets || []).map((x) => ({ ...x, id: uid() })) }); updBlock(b.id, { exercises: a }); }}
         onSave=${() => { if (libEx(e.name)) { toast('Cvik už v zásobníku je'); return; } const gid = uid(); put('gymex', gid, { name: e.name, notes: e.notes || '', videoUrl: e.videoUrl || '', tempo: e.tempo || '', method: e.method || '', track: Array.isArray(e.track) ? e.track : null, equip: Array.isArray(e.equip) ? e.equip : null, defaultSets: (e.sets || []).map((x) => ({ reps: x.reps, weightKg: x.weightKg, pct: x.pct, seconds: x.seconds, distanceM: x.distanceM })), createdBy: S.me.id }); toast('Cvik uložen do zásobníku'); }} />`)}
       <div class="row gap-s wrap"><${Btn} small icon="plus" onClick=${() => addEx(b.id)}>Cvik<//><${Btn} small icon="book" onClick=${() => setLibFor(b.id)}>Ze zásobníku cviků<//></div>
     </section>`)}
@@ -473,7 +476,7 @@ function LibPick({ lib, onPick }) {
   return html`<div class="stack-s"><input class="inp" autoFocus placeholder="Hledat cvik…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat cvik" />
     <div class="list">${list.map((g) => html`<button type="button" class=${cls('list-i', g.parent && 'lib-var')} onClick=${() => onPick(g)}><b>${g.parent ? '↳ ' : ''}${g.name}</b><span class="muted small">${(g.defaultSets || []).length ? `${g.defaultSets.length} × ${g.defaultSets[0].reps || (g.defaultSets[0].seconds ? g.defaultSets[0].seconds + ' s' : '—')}` : ''} ${g.category || ''}${safeUrl(g.videoUrl) ? ' · ▶ video' : ''}</span></button>`)}</div></div>`;
 }
-function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] }) {
+function GymExRow({ e, code, players, onChange, onRemove, onSave, onMove, onDup, canUp, canDown, conflict = [] }) {
   const [vp, setVp] = useState(false);
   const [open, setOpen] = useState(false);
   const [quick, setQuick] = useState('');
@@ -535,7 +538,7 @@ function GymExRow({ e, code, players, onChange, onRemove, onSave, conflict = [] 
         </tbody></table></div><p class="muted small">1RM = nejlepší test nebo odhad z výsledků stejného cviku. „× BW“ z poslední váhy hráče. Zaokrouhleno na 2,5 kg.</p></details>`}
       ${(() => { const rows = players.map((p) => ({ p, log: ((resultsOf(p.id).find((r) => r.log && r.log[e.id]) || {}).log || {})[e.id] || [] })).filter((x) => x.log.some((y) => y.done)); return rows.length > 0 && html`<details open class="live-res"><summary>Výsledky hráčů živě (${rows.length})</summary>${rows.map(({ p, log }) => html`<div class="small"><b>${p.name}</b> ${log.filter((y) => y.done).map(pairSetTxt).join(' · ')}</div>`)}</details>`; })()}
       ${players.length > 0 && html`<${ModsEditor} e=${e} players=${players} onChange=${onChange} />`}
-      <div class="row gap-s wrap">${!libEx(e.name) && e.name && html`<${Btn} small icon="book" onClick=${onSave}>Do zásobníku<//>`}<${ConfirmBtn} small confirm="Odebrat cvik?" onConfirm=${onRemove}>Odebrat cvik<//></div>
+      <div class="row gap-s wrap"><${Btn} small icon="up" title="Posunout výš" disabled=${!canUp} onClick=${() => onMove(-1)} /><${Btn} small icon="chevD" title="Posunout níž" disabled=${!canDown} onClick=${() => onMove(1)} /><${Btn} small icon="copy" onClick=${onDup}>Duplikovat<//>${!libEx(e.name) && e.name && html`<${Btn} small icon="book" onClick=${onSave}>Do zásobníku<//>`}<${ConfirmBtn} small confirm="Odebrat cvik?" onConfirm=${onRemove}>Odebrat cvik<//></div>
     </div>`}
     ${vp && html`<${VariantPicker} name=${e.name} onClose=${() => setVp(false)} onPick=${(nm, g) => { onChange({ name: nm, ...(g && Array.isArray(g.equip) ? { equip: undefined } : {}) }); setVp(false); }} />`}
   </div>`;
