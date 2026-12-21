@@ -952,3 +952,10 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .sess-actions .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
 .sess-actions .seg-b { padding: 9px 4px; text-align: center; }
 .sess-actions > .row { width: 100%; justify-content: space-between; }
+
+/* nový trénink: den → skupina → typ */
+.qp { display: flex; flex-direction: column; gap: 10px; }
+.qp-l { font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-top: 4px; }
+.qp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qp-chips .chip { padding: 10px 14px; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.qp-more { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 13px; }

@@ -94,6 +94,7 @@ function CalendarView() {
   const [mode, setMode] = useState(pref.get('calmode', 'week'));
   const [anchor, setAnchor] = useState(today());
   const [types, setTypes] = useState([]);
+  const [qp, setQp] = useState(null); // den, pro který se zakládá trénink
   const [selDay, setSelDay] = useState(null); // vybraný den týdne (telefon: dole jen on)
   const setM = (m) => { setMode(m); pref.set('calmode', m); };
   const list = sessionsList().filter((s) => inScope(s.cat) && (!types.length || types.includes(s.type)));
@@ -115,7 +116,7 @@ function CalendarView() {
     <div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = addDays(ws, i); const items = byDate[d] || [];
       return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty', d !== sel && 'wday-off')}>
-        <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => newSession(pref.get('lasttype', 'florbal'), d)}><${Icon} n="plus" size=${14} /></button></div>
+        <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => setQp(d)}><${Icon} n="plus" size=${14} /></button></div>
         <div class="wday-b">${indivGroup(items).map((s) => html`<${CalChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
       </div>`;
     })}</div>`;
@@ -145,6 +146,7 @@ function CalendarView() {
     <${PeriodsView} embedded />
   </div>`;
   return html`<div class="page">
+    ${qp && html`<${QuickPlan} date=${qp} onClose=${() => setQp(null)} />`}
     <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${Btn} icon="download" title="Tréninky do kalendáře v telefonu (.ics)" onClick=${() => icsDownload(list, 'FBC Strakonice')}>Do telefonu<//><${LiveCalBtn} /><${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
     <div class="calbar">
       <div class="row gap-s"><${Btn} icon="chevL" title="Předchozí" onClick=${() => shift(-1)} /><${Btn} small onClick=${() => setAnchor(today())}>Dnes<//><${Btn} icon="chevR" title="Další" onClick=${() => shift(1)} /><h2 class="calbar-t">${title}</h2></div>
