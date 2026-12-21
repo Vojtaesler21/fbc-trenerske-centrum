@@ -154,6 +154,14 @@ function Dashboard() {
       <div class="wstrip">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addDays(ws, i); const it = week.filter((s) => s.date === d).sort(byKey('start')); return html`<div class=${cls('wsd', d === t && 'is-today', it.some((s) => s.type === 'zapas') && 'is-match')}><div class="wsd-h">${DAYS[i]} <b>${fromISO(d).getDate()}.</b></div>${indivGroup(it).map((s) => html`<${CalChip} s=${s} />`)}</div>`; })}</div>
     <//>
 
+    <button type="button" class="pa-tile" onClick=${() => go('statistiky')}><${Icon} n="trophy" /><div class="grow"><b>Statistiky a žebříčky</b><span class="muted small">Týdenní report, liga, statistiky hráčů, rekordy, odznaky</span></div><${Icon} n="chevR" /></button>
+  </div>`;
+};
+
+/* samostatná stránka: vše, co dřív zahlcovalo Přehled */
+function StatsPage() {
+  return html`<div class="page">
+    <${PageHead} eyebrow="Přehled" title="Statistiky a žebříčky" />
     <${WeekReport} />
 
     <div class="grid2 grid-dash dash-duo">
