@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-21', t: 'Plánování cviku: po výběru metody se samy nastaví série a rozsah opakování (HE 2× 4–7, RE 2× 6–12, GPP 3× 15–30, ME a DE jako dřív) a hned se přednastaví RIR/RPE; rozsah můžeš kdykoli přepsat v poli „Rozsah opakování“.', kde: 'Trénink → cvik → typ (ME/HE/RE…)' },
   { d: '2026-12-21', t: 'Přehled je kratší (třikrát): týdenní report, liga, statistiky hráčů, rekordy, odznaky a žebříčky jsou na nové stránce Statistiky (dlaždice na Přehledu a v menu pod Další).', kde: 'Přehled → Statistiky a žebříčky' },
   { d: '2026-12-21', t: 'Menu je kratší: nahoře Přehled, Kalendář, Hráči, Kondice, Chat, Tým a nastavení; Knihovna (Taktika, Cvičení, Cviky); a sbalené „Další“ (Můj trénink, Moje karta, Novinky, Trenéři, Návody, Nápady).', kde: 'Boční menu' },
   { d: '2026-12-21', t: 'Nový trénink: klepneš na + u dne v kalendáři (nebo na „Nový trénink“), vybereš skupinu a typ a dáš Vytvořit — obsah doplníš až v tréninku.', kde: 'Kalendář → + u dne' },
