@@ -942,3 +942,34 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
 .pa-full-card .btn { width: 100%; min-height: 52px; font-size: 17px; }
 .pa-full-card.done { opacity: .7; }
 .pa-full > .link { align-self: center; padding: 10px; }
+
+/* hlavička tréninku: název, jeden řádek s termínem, stav — vše ostatní pod „upravit“ */
+.sess-h { gap: 10px !important; }
+.sess-edit > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; font-size: 14.5px; color: var(--ink); }
+.sess-edit > summary::after { content: none; }
+.sess-edit[open] > summary { margin-bottom: 10px; }
+.sess-edit > .sess-meta, .sess-edit > .field { margin-bottom: 10px; }
+.sess-actions .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+.sess-actions .seg-b { padding: 9px 4px; text-align: center; }
+.sess-actions > .row { width: 100%; justify-content: space-between; }
+
+/* nový trénink: den → skupina → typ */
+.qp { display: flex; flex-direction: column; gap: 10px; }
+.qp-l { font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-top: 4px; }
+.qp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qp-chips .chip { padding: 10px 14px; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.qp-more { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; font-size: 13px; }
+
+/* menu: sbalitelná skupina „Další“ */
+details.nav-g > summary.nav-gl { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.nav-g > summary::-webkit-details-marker { display: none; }
+details.nav-g > summary.nav-gl::after { content: '▾'; transition: transform .15s; }
+details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
+/* telefon: kalendář má v záhlaví jedno tlačítko „Nový trénink“ a vedle něj malé ikony (do telefonu, živý kalendář, šablona týdne) – dřív 3 řádky */
+@media (max-width: 760px) {
+  .page:has(> .calbar) .ph-a { flex-wrap: nowrap; align-items: stretch; }
+  .page:has(> .calbar) .ph-a > .btn:not(.btn-primary) { flex: 0 0 44px; width: 44px; padding: 0; justify-content: center; }
+  .page:has(> .calbar) .ph-a > .btn:not(.btn-primary) > span { display: none; }
+  .page:has(> .calbar) .ph-a > .menu-w { flex: 1 1 auto; }
+  .hero::before { animation-iteration-count: 3; } /* šetří baterii: pozadí se nehýbe donekonečna */
+}

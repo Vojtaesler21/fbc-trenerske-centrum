@@ -73,7 +73,7 @@ function WeekTemplateBtn({ anchor }) {
     quiet(() => plan.forEach((x) => put('sessions', uid(), { type: x.type, cat, date: x.date, start: x.type === 'zapas' ? '' : start, duration: x.type === 'gym' ? 60 : x.type === 'zapas' ? 90 : 75, title: x.title, focus: x.focus, location: '', status: 'planned', published: true, playerIds: [], items: x.type === 'pohyb' ? POHYB_TEMPLATE.map((i) => ({ ...i, id: uid() })) : [], blocks: x.type === 'gym' ? GYM_TEMPLATE() : undefined, createdBy: S.me.id, createdAt: Date.now() })));
     toast(`Vloženo ${plan.length} jednotek`); setOpen(false);
   };
-  return html`<${Btn} icon="layers" onClick=${() => setOpen(true)}>Šablona týdne<//>
+  return html`<${Btn} icon="layers" title="Šablona týdne" onClick=${() => setOpen(true)}>Šablona týdne<//>
     ${open && html`<${Modal} title="Šablona týdne" onClose=${() => setOpen(false)} footer=${html`<${Btn} onClick=${() => setOpen(false)}>Zrušit<//><${Btn} kind="primary" onClick=${run}>Vložit ${plan.length} jednotek<//>`}>
       <div class="tpls">${Object.entries(WEEK_TEMPLATES).map(([k, t]) => html`<button type="button" class=${cls('tpl', tpl === k && 'on')} onClick=${() => setTpl(k)}><b>${t.label}</b><span class="muted small">${t.desc}</span></button>`)}</div>
       <div class="form-grid">

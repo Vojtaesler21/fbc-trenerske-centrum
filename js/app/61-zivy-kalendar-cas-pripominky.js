@@ -10,7 +10,7 @@ function LiveCalBtn() {
   const [url, setUrl] = useState(null), [busy, setBusy] = useState(false);
   const load = async (renew) => { setBusy(true); try { setUrl(await liveCalUrl(renew)); } catch { toast('Živý kalendář funguje jen v online verzi.', 'warn'); } setBusy(false); };
   if (S.mode === 'local') return null;
-  return html`<${Btn} small icon="cal" disabled=${busy} onClick=${() => load(false)}>Živý kalendář<//>
+  return html`<${Btn} small icon="cal" title="Živý kalendář" disabled=${busy} onClick=${() => load(false)}>Živý kalendář<//>
     ${url && html`<${Modal} title="Živý kalendář v telefonu" onClose=${() => setUrl(null)}>
       <p class="small">Kalendář se aktualizuje sám (Google po hodinách, iPhone dle nastavení).</p>
       <div class="row gap-s wrap"><a class="btn btn-primary" href=${url.replace(/^https:/, 'webcal:')}>Přidat do telefonu</a>
