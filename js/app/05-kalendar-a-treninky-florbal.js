@@ -182,17 +182,18 @@ function SessionView({ id }) {
         <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
         ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
       </div>
-      <details class="sess-more"><summary>Kategorie a typ: <b>${catById(s.cat).name} · ${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).label}</b> <span class="link">změnit</span></summary><div class="sess-meta">
+      <details class="sess-more" open=${!!(s.focus || s.notesForPlayers)}><summary>Další nastavení: <b>${catById(s.cat).name} · ${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).label}</b> <span class="link">změnit</span></summary><div class="sess-meta">
         <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
         <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
-      </div></details>
+      </div>
       <${Field} label=${isGym ? 'Zaměření pro hráče' : 'Hlavní zaměření'} wide><${TF} value=${s.focus} placeholder=${isGym ? 'Co je dnes cílem a na co si dát pozor' : 'Co chceme dnes dostat do hry?'} onCommit=${P('focus')} /><//>
       <${Field} label="📣 Vzkaz pro hráče" hint="Hráči ho uvidí nahoře v tréninku a přijde jim oznámení" wide><${TF} multiline rows=${2} value=${s.notesForPlayers} placeholder="Co si přinést, na co se soustředit, změna času…" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
+      <div class="row gap-s wrap"><label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t"></span><span>Každou středu 2× (17:00 a 18:30)</span></label>
+        ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div></details>
       <div class="sess-actions">
         <${Seg} value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
         <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${!!s.published} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům</span></label>
-        <label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t">Každou středu 2× (17:00 a 18:30)</span></label>
-        ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div>
+        </div>
       </div>
     </header>
 

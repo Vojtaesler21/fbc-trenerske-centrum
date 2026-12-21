@@ -933,3 +933,12 @@ body:has(.runbar) .fab-w { bottom: calc(144px + env(safe-area-inset-bottom, 0px)
   .beditor .board-svg { width: auto !important; max-width: 100%; height: calc(100dvh - 86px) !important; aspect-ratio: 2 / 1; margin: 0 auto; display: block; }
   .beditor .board-svg.board-half { aspect-ratio: 1 / 1 !important; }
 }
+
+/* hráč po wellness: dnešní tréninky velkými kartami přes celou obrazovku */
+.pa-full { padding-bottom: 90px !important; min-height: calc(100dvh - 160px); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 8px 0; }
+.pa-full-h { font-size: 26px; text-align: center; margin: 0 0 4px; }
+.pa-full-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line2, var(--line)); color: var(--ink); text-align: center; font: inherit; }
+.pa-full-card b { font-size: 22px; }
+.pa-full-card .btn { width: 100%; min-height: 52px; font-size: 17px; }
+.pa-full-card.done { opacity: .7; }
+.pa-full > .link { align-self: center; padding: 10px; }
