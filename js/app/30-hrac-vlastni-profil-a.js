@@ -235,6 +235,16 @@ function PlayerProfile({ pid, c }) {
 }
 
 /* ---------- hráčská aplikace ---------- */
+/* po wellness: dnešní tréninky velkými kartami přes celou obrazovku (středa = dvě skupiny, hráč klepne na svou) */
+function TodayFull({ list, st, onOpen, onClose }) {
+  return html`<div class="pa-full" role="dialog" aria-label="Dnešní tréninky">
+    <h2 class="pa-full-h">Dnes tě čeká</h2>
+    ${list.map((s) => { const x = st(s); return html`<button type="button" class=${cls('pa-full-card', x === 'done' && 'done')} onClick=${() => onOpen(s)}>
+      <${TypeTag} type=${s.type} /><b>${sessionTitle(s)}</b><span class="muted">${s.start || ''}${s.duration ? ' · ' + s.duration + ' min' : ''}${x === 'done' ? ' · hotovo' : ''}</span>
+      <span class="btn btn-primary">${x === 'done' ? 'Upravit' : 'Začít'}</span></button>`; })}
+    <button type="button" class="link" onClick=${onClose}>Teď ne, na úvod</button>
+  </div>`;
+}
 function PlayerApp() {
   const px = myPx(); const pid = px.pid; const c = px.card || {}; const pr = selfProfile(px);
   const [tab, setTab0] = useState('dnes');
@@ -242,6 +252,7 @@ function PlayerApp() {
   const [flow, setFlow0] = useState(() => { const f = pref.get('pa-flow', null); return f && S.d.sessions[f.sid] ? f : null; }); // rozběhnutý trénink přežije zavření aplikace
   const setFlow = (f) => { setFlow0(f); if (f) pref.set('pa-flow', f); };
   const [well, setWell] = useState(false);
+  const [pick, setPick] = useState(false); // po wellness nabídka dnešních tréninků
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
   const t = today();
   const sess = sessionsList().filter((s) => !s.self).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
@@ -257,12 +268,15 @@ function PlayerApp() {
   const unread = playerUnread();
   const cat = c.cat || (S.d.players[pid] || {}).cat;
   const back = (fn) => html`<button type="button" class="link" onClick=${fn}><${Icon} n="chevL" /> Zpět</button>`;
-  const body = pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => setWell(false)} /></div>`
+  const todayList = sess.filter((s) => s.date === t);
+  const openToday = (s) => { setPick(false); setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' }); };
+  const body = pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
     : fs ? html`<div class="stack">${back(() => setFlow(null))}<h2 class="pa-h">${sessionTitle(fs)}</h2>
         ${flow.step === 'gym' && hasStrength(fs) ? html`<${KioskGym} pid=${pid} s=${fs} sid=${flow.sid} onFinish=${() => setFlow({ ...flow, step: 'rpe' })} />`
           : html`${hasStrength(fs) && html`<${SessionSummary} pid=${pid} s=${fs} sid=${flow.sid} />`}<${MuscleMap} pid=${pid} s=${fs} sid=${flow.sid} /><${KioskRpe} pid=${pid} s=${fs} sid=${flow.sid} onSaved=${() => { patch('sessions', flow.sid, { attendance: { [pid]: 'present' } }); pref.set('pa-flow', null); setFlow(null); }} />`}</div>`
-    : well ? html`<div class="stack">${back(() => setWell(false))}<h2 class="pa-h">Ranní wellness</h2><${KioskWellness} pid=${pid} onSaved=${() => setWell(false)} /></div>`
+    : pick && todayList.length && !fs && !self && !well ? html`<${TodayFull} list=${todayList} st=${st} onOpen=${openToday} onClose=${() => setPick(false)} />`
+    : well ? html`<div class="stack">${back(() => setWell(false))}<h2 class="pa-h">Ranní wellness</h2><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : tab === 'dnes' ? html`<div class="stack">
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
