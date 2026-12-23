@@ -1249,3 +1249,8 @@ body { background: radial-gradient(1000px 460px at 108% -12%, color-mix(in srgb,
 .acct-pill { font-size: 10.5px; padding: 1px 7px; vertical-align: 2px; }
 
 @media (prefers-reduced-motion: reduce) { *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }
+
+.card-fold > summary { cursor: pointer; margin: 0; }
+.card-fold > summary::after { content: '▸'; color: var(--muted); margin-left: auto; }
+.card-fold[open] > summary::after { content: '▾'; }
+.card-fold[open] > summary { margin-bottom: 12px; }

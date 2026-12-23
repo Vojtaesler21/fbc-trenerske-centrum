@@ -145,9 +145,8 @@ function Dashboard() {
     <${NewsNudge} />
     <${CoachWellNudge} />
     <${AdjustSuggest} />
-    <${MissedToday} />
+    <${GymAlerts} />
     <${GoalsPending} />
-    <${StagnationCard} />
     <${AnonFeedback} />
     <${MatchBanner} t=${t} ws=${ws} />
     <${Card} title="Tento týden" eyebrow=${`${isoWeek(ws)}. týden · Po–Ne`} pad=${false}>

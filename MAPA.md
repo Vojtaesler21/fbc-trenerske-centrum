@@ -30,9 +30,9 @@ LOGO_SRC:7 Logo:8 uid:9 clone:10 num:11 round:12 fmtNum:13 clamp:14 byKey:15 CZ_
 02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
 COLS:5 LOCAL_KEY:6 S:8 DB:23 listeners:24 notifyQueued:25 notify:26 memoGen:33 memoCheck:34 memo:39 resultsOf:41 resultsIdx:42 pxIdx:43 memoPid:45 useStore:51 pref:58 isObj:64 deepMerge:65 stableStr:73 jsonClean:74 pending:77 OUTBOX_KEY:78 NET_CODES:79 isNetErr:80 mergeOps:81 outboxTimer:86 outboxPaths:87 saveOutbox:88 restoreOutbox:97 retryTimer:113 scheduleRetry:114 flushQueue:118 enqueue:121 runQueue:128 execOp:154 handleWriteError:177 CACHE_COLS:189 CACHE_KEY:190 cacheTimer:191 saveCache:192 writeCache:196 loadCache:198 put:203 patch:213 del:224 putMine:232 delMine:238 bulkPut:244 pubTimers:255 afterWrite:256 isPublic:272 syncPub:273 pubName:283 syncRoster:287 pubView:296 boot:330 staleTimer:366 subscribeAll:367 startPortal:400 startLocal:409 localTimer:419 saveLocal:420 cfg:426 categories:427 catById:428 UNMEASURED_TESTS:430 testDefs:431 myStaff:432 myRole:433 myRoles:439 canManage:445 canMed:446 MED_CATS:449 medOnly:450 myCats:451 painRecent:458 medExtra:462 scopeCats:463 inScope:464 playersList:466 playersInScope:470 playerName:471 sessionPlayers:472 sessionsList:476 staffName:478 profTimer:485 resolveProfiles:486 loadEntries:500 loadSummary:510 dailyLoads:519 wellnessFor:525 wellBaseline:534 readinessFlag:542 zTxt:551 wellScore:552 latestWellness:553 wellnessHistory:557 attIdxS:563 attIdx:564 attendanceStats:570 best1RM:578 activeInjuries:599 availability:602 itemBoard:606 seedDemo:609 demoBoard:658 hasStrength:668 defaultCat:669 YOUNG_CATS:671 isYoung:672 YOUNG_TYPES:673 typesFor:674 olderInScope:675
 
-## `js/app/03-ui-sdilene-komponenty.js` (279 ř.)
+## `js/app/03-ui-sdilene-komponenty.js` (280 ř.)
 03 · UI — sdílené komponenty
-ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:99 Avatar:103 Empty:106 Card:109 PageHead:115 Tabs:118 Modal:126 ErrorGuard:142 ConfirmBtn:156 toasts:165 toast:166 Toasts:172 Spark:179 Bars:197 Meter:206 Stat:210 PlayerPicker:215 AvailDot:235 TodayBar:242 CatSwitch:247 CatSelect:255 offerDownload:261
+ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:99 Avatar:103 Empty:106 Card:109 PageHead:116 Tabs:119 Modal:127 ErrorGuard:143 ConfirmBtn:157 toasts:166 toast:167 Toasts:173 Spark:180 Bars:198 Meter:207 Stat:211 PlayerPicker:216 AvailDot:236 TodayBar:243 CatSwitch:248 CatSelect:256 offerDownload:262
 
 ## `js/app/04-takticka-tabule-florbalove-hriste.js` (392 ř.)
 04 · TAKTICKÁ TABULE — florbalové hřiště 40 × 20 m (1000 × 500)
@@ -210,7 +210,7 @@ EX_MODS:9 canonEx:10 DB_MUS:22 DB_EX:24
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
 PUSH_TYPES:7 pushSb:13 pushOk:14 pushIOS:15 pushStandalone:16 pushKeyBytes:17 pushB64:18 pushReg:20 pushSub:24 pushRpc:25 pushPublicKey:26 pushSave:34 pushDefaults:38 pushEnable:40 pushDisable:53 pushRefresh:60 pushGo:76 usePushGo:105 usePushState:115 PushCard:129
 
-## `js/app/48-prehled-zapasy-liga.js` (171 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (170 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
 LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 LigaStatCard:62 weekReport:71 WeekReport:81 shortName:89 PlayerStats:90 MatchBanner:110 Dashboard:126
 
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (116 ř.)
+## `js/app/62-novinky-log-zmen.js` (117 ř.)
 
-CHANGELOG:3 newsList:92 newsUnseen:93 NewsPage:94 NewsNudge:107
+CHANGELOG:3 newsList:93 newsUnseen:94 NewsPage:95 NewsNudge:108
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -290,9 +290,9 @@ unifyPlan:7 UnifyNamesBtn:28
 
 rAvg:3 rTable:4 rName:5 AcwrRisk:7 SquadAvail:15 ByPosition:24 MatchWeek:31 PainMap:43 DevPlan:50 REPORT_TEMPLATES:59 REPORT_WIDGETS:65 ReportsPage:83
 
-## `js/app/68-florbal-silovka.js` (31 ř.)
+## `js/app/68-florbal-silovka.js` (36 ř.)
 
-SPORT_GYM:3 sportMin:4 sportAt:5 useSport:10 SportSwitch:24 SportNav:25
+SPORT_GYM:3 sportMin:4 sportAt:5 useSport:10 SportSwitch:24 GymAlerts:26 SportNav:30
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -364,7 +364,7 @@ app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner writ
 ## `css/animace.css` (1003 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629 · lišta běžícího vlastního tréninku:860
 
-## `css/app.css` (1252 ř.)
+## `css/app.css` (1257 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:433 · roster / player:500 · monitoring:540 · physio:567 · periods / lineups / room:595 · kiosk:637 · portal:708 · boot / onboarding:722
 
 ## `css/btp-trenink.css` (280 ř.)

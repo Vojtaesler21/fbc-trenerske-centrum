@@ -15,7 +15,7 @@ function StagnationCard({ pid }) {
   const portal = S.mode === 'portal';
   const rows = (pid ? [S.d.players[pid] || { id: pid }] : playersInScope()).map((p) => ({ p, s: stagnation(p.id) })).filter((x) => x.s.length);
   if (!rows.length) return null;
-  return html`<${Card} title=${portal ? 'Síla stojí' : 'Bez zlepšení 2 týdny'} eyebrow=${portal ? 'Poslední 2 týdny bez nového maxima' : rows.length + ' hráčů'}>
+  return html`<${Card} fold=${!pid && !portal} title=${portal ? 'Síla stojí' : 'Bez zlepšení 2 týdny'} eyebrow=${portal ? 'Poslední 2 týdny bez nového maxima' : rows.length + ' hráčů'}>
     ${portal ? html`<p class="small">${rows[0].s.join(' a ')}: 2 týdny bez zlepšení. Zkus změnit cvik, opakování nebo se poraď s trenérem – a hlídej spánek.</p>`
       : html`<div class="adj-l">${rows.map((x) => html`<button type="button" class="adj-i link-row" onClick=${() => go('h-' + x.p.id)}><b class="grow">${x.p.name}</b><span class="muted small">${x.s.join(', ')}</span></button>`)}</div>`}
   <//>`;

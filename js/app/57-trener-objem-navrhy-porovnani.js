@@ -77,7 +77,7 @@ function MissedToday() {
   if (!rows.length) return null;
   const remind = ({ s, p }) => { const px = pxOf(p.id); if (!px) return; patch('px', px, { cm: { [uid()]: { t: `Připomínka: dnes máš ${sessionTitle(s)}${s.start ? ' (' + s.start + ')' : ''}. Až odcvičíš, zapiš ho prosím.`, at: Date.now(), by: S.me.id, name: staffName(S.me.id) } } }); pref.set('miss-' + t, { ...pref.get('miss-' + t, {}), [s.id + p.id]: 1 }); re((x) => x + 1); };
   const open = rows.filter((x) => pxOf(x.p.id) && !sent[x.s.id + x.p.id]);
-  return html`<${Card} title="Dnes ještě necvičili" eyebrow=${rows.length + ' hráčů bez zápisu'} actions=${open.length > 1 && html`<${Btn} small onClick=${() => { open.forEach(remind); toast('Připomenuto ' + open.length + ' hráčům'); }}>Připomenout všem<//>`}>
+  return html`<${Card} fold title="Dnes ještě necvičili" eyebrow=${rows.length + ' hráčů bez zápisu'} actions=${open.length > 1 && html`<${Btn} small onClick=${() => { open.forEach(remind); toast('Připomenuto ' + open.length + ' hráčům'); }}>Připomenout všem<//>`}>
     <div class="adj-l">${rows.map((x) => html`<div class="adj-i"><div class="grow"><b>${x.p.name}</b><div class="muted small">${sessionTitle(x.s)}${x.s.start ? ' · ' + x.s.start : ''}</div></div>
       ${!pxOf(x.p.id) ? html`<span class="muted small">bez účtu</span>` : sent[x.s.id + x.p.id] ? html`<${Pill} tone="ok">připomenuto<//>` : html`<${Btn} small onClick=${() => remind(x)}>Připomenout<//>`}</div>`)}</div>
   <//>`;

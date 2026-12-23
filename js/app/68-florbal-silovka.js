@@ -11,7 +11,7 @@ function useSport(pid) {
   useGymRes();
   const [, tick] = useState(0);
   useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 60000); return () => clearInterval(i); }, []);
-  const [pick, setPick] = useState(() => pref.get('sport-pick', null));
+  const pick = pref.get('sport-pick', null);
   const d = today(), now = new Date();
   const team = sessionsList().filter((s) => s.date === d && s.start && SPORT_GYM.includes(s.type) && (pid ? s.ind !== 1 || (s.playerIds || []).includes(pid) : s.ind !== 1 && inScope(s.cat)))
     .map((s) => [sportMin(s.start) - 120, sportMin(s.start) + (num(s.duration) || 90)]);
@@ -19,9 +19,14 @@ function useSport(pid) {
   const auto = sportAt(now.getDay(), now.getHours() * 60 + now.getMinutes(), [...team, ...mine]);
   // ruční volba platí, dokud se automatika nezmění (a jen dnes)
   const sport = pick && pick.d === d && pick.auto === auto ? pick.sport : auto;
-  return [sport, (v) => { const p = { sport: v, auto, d }; pref.set('sport-pick', p); setPick(p); }];
+  return [sport, (v) => { pref.set('sport-pick', { sport: v, auto, d }); notify(); }];
 }
 const SportSwitch = ({ value, onChange }) => html`<${Seg} value=${value} onChange=${onChange} options=${[['florbal', 'Florbal'], ['silovka', 'Silová příprava']]} />`;
+/* karty o posilování na Přehledu jen v silovce, sbalené na jeden řádek */
+function GymAlerts() {
+  const [sport] = useSport();
+  return sport === 'silovka' ? html`<${MissedToday} /><${StagnationCard} />` : null;
+}
 function SportNav({ mq, render }) {
   const [sport, setSport] = useSport();
   const own = sport === 'florbal' ? 'Florbal' : 'Silově kondiční příprava';

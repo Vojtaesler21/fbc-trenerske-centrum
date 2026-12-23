@@ -106,7 +106,8 @@ function Avatar({ name, size = 34, tone }) {
 function Empty({ icon = 'layers', title, children, action }) {
   return html`<div class="empty"><div class="empty-ic"><${Icon} n=${icon} size=${26} /></div><h3>${title}</h3>${children && html`<p>${children}</p>`}${action}</div>`;
 }
-function Card({ title, eyebrow, actions, children, cls: c, pad = true }) {
+function Card({ title, eyebrow, actions, children, cls: c, pad = true, fold }) {
+  if (fold) return html`<details class=${cls('card', 'card-fold', c)}><summary class="card-h"><div>${eyebrow && html`<div class="eyebrow">${eyebrow}</div>`}<h2 class="card-t">${title}</h2></div></summary>${actions && html`<div class="card-a">${actions}</div>`}${children}</details>`;
   return html`<section class=${cls('card', !pad && 'card-flush', c)}>
     ${(title || actions) && html`<header class="card-h"><div>${eyebrow && html`<div class="eyebrow">${eyebrow}</div>`}${title && html`<h2 class="card-t">${title}</h2>`}</div>${actions && html`<div class="card-a">${actions}</div>`}</header>`}
     ${children}
