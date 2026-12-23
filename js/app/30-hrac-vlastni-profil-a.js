@@ -254,6 +254,7 @@ function PlayerApp() {
   const [well, setWell] = useState(false);
   const [pick, setPick] = useState(false); // po wellness nabídka dnešních tréninků
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
+  const [sport, setSport] = useSport(pid);
   const t = today();
   const sess = sessionsList().filter((s) => !s.self).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   const isMine = (s) => (s.playerIds || []).includes(pid) && (s.ind === 1 || (s.playerIds || []).length === 1); // individuální = trenér vybral hráče (ind); starší záznamy bez ind: jediný hráč
@@ -263,7 +264,8 @@ function PlayerApp() {
   useEffect(() => { if (!hasW && pid && pref.get('well-auto', '') !== t) { pref.set('well-auto', t); setTimeout(() => setWell(true), 350); } }, [pid, t]);
   const st = (s) => { const r = S.d.results[`${s.id}_${pid}`] || {}; const rp = s.rpe && s.rpe[pid] && s.rpe[pid].rpe != null; return hasStrength(s) ? (r.status === 'done' && rp ? 'done' : r.status ? 'half' : '') : rp ? 'done' : ''; };
   const fs = flow && S.d.sessions[flow.sid];
-  const nowList = now.filter((s) => !(s.date < t && st(s) === 'done')); // odcvičený trénink z minula z přehledu zmizí; zůstane jen ten, kde chybí RPE
+  const other = (s) => SPORT_GYM.includes(s.type) !== (sport === 'silovka'); // tréninky zvoleného sportu nahoře, druhé se neschovávají
+  const nowList = now.filter((s) => !(s.date < t && st(s) === 'done')).sort((a, b) => other(a) - other(b)); // odcvičený trénink z minula z přehledu zmizí; zůstane jen ten, kde chybí RPE
   // klepnutí na oznámení v telefonu → správná záložka
   if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } });
   useEffect(() => { if (!fs && !self) stopRest(); }, [!!fs, !!self]);
@@ -283,6 +285,7 @@ function PlayerApp() {
     : pick && todayList.length && !fs && !self && !well ? html`<${TodayFull} list=${todayList} st=${st} onOpen=${openToday} onClose=${() => setPick(false)} />`
     : well ? html`<div class="stack">${back(() => setWell(false))}<h2 class="pa-h">Ranní wellness</h2><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : tab === 'dnes' ? html`<div class="stack">
+        <${SportSwitch} value=${sport} onChange=${setSport} />
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
         ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} />`}
@@ -294,10 +297,10 @@ function PlayerApp() {
           <span class="btn btn-primary btn-sm">${x === 'done' ? 'Upravit' : hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'Začít' : 'Zapsat RPE'}</span></button>`; })}
         ${!nowList.length && html`<p class="muted small">Dnes ani zítra nemáš týmový trénink. Celý týden najdeš v záložce Plán.</p>`}
         ${typeof OwnIllnessCard === 'function' && html`<${OwnIllnessCard} />`}
-        ${typeof OpenGymCard === 'function' && html`<${OpenGymCard} />`}
-        <${TeamChallenge} pid=${pid} cat=${cat} />
-        ${typeof LeagueTable === 'function' && html`<${LeagueTable} /><${PlayerStats} />`}
-        <button type="button" class="pa-tile pa-start" onClick=${() => setTab('trenink')}><${Icon} n="dumbbell" /><div class="grow"><b>Trénuješ sám?</b><span class="muted small">Začni vlastní trénink nebo si vyber trénink od trenéra</span></div><${Icon} n="chevR" /></button>
+        ${sport === 'silovka' && typeof OpenGymCard === 'function' && html`<${OpenGymCard} />`}
+        ${sport === 'silovka' && html`<${TeamChallenge} pid=${pid} cat=${cat} />`}
+        ${sport === 'florbal' && typeof LeagueTable === 'function' && html`<${LeagueTable} /><${PlayerStats} />`}
+        ${sport === 'silovka' && html`<button type="button" class="pa-tile pa-start" onClick=${() => setTab('trenink')}><${Icon} n="dumbbell" /><div class="grow"><b>Trénuješ sám?</b><span class="muted small">Začni vlastní trénink nebo si vyber trénink od trenéra</span></div><${Icon} n="chevR" /></button>`}
       </div>`
     : tab === 'plan' ? html`<${PortalApp} fixedMe=${pid} />`
     : tab === 'trenink' ? html`<${PlayerTraining} pid=${pid} cat=${cat} onOpen=${setSelf} />`

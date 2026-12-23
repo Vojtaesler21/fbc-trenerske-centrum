@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (103 ř.)
+## `index.html` (104 ř.)
 
 _(bez globálních jmen)_
 
@@ -138,9 +138,9 @@ exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:4
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 gymexByName:10 exBody:11 BodyChips:31 BodyTag:34 sx:40 ACCOM:41 repsLoHi:43 METHODS:44 guessMethod:55 methodOf:64 MethodPicker:65 methodLabel:81 METHOD_SHORT:84 MethodTag:85 MethodChip:101
 
-## `js/app/30-hrac-vlastni-profil-a.js` (365 ř.)
+## `js/app/30-hrac-vlastni-profil-a.js` (368 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
-pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 TodayFull:239 PlayerApp:248 pxOf:318 overloadList:319 syncPxSelf:324
+pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 TodayFull:239 PlayerApp:248 pxOf:321 overloadList:322 syncPxSelf:327
 
 ## `js/app/31-evidence-cviku-vysvetlivky-gymy.js` (514 ř.)
 31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (115 ř.)
+## `js/app/62-novinky-log-zmen.js` (116 ř.)
 
-CHANGELOG:3 newsList:91 newsUnseen:92 NewsPage:93 NewsNudge:106
+CHANGELOG:3 newsList:92 newsUnseen:93 NewsPage:94 NewsNudge:107
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -289,6 +289,10 @@ unifyPlan:7 UnifyNamesBtn:28
 ## `js/app/67-vlastni-reporty.js` (110 ř.)
 
 rAvg:3 rTable:4 rName:5 AcwrRisk:7 SquadAvail:15 ByPosition:24 MatchWeek:31 PainMap:43 DevPlan:50 REPORT_TEMPLATES:59 REPORT_WIDGETS:65 ReportsPage:83
+
+## `js/app/68-florbal-silovka.js` (31 ř.)
+
+SPORT_GYM:3 sportMin:4 sportAt:5 useSport:10 SportSwitch:24 SportNav:25
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
