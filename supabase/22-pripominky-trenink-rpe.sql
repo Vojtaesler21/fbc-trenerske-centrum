@@ -16,7 +16,8 @@ begin
        and coalesce(p.data->>'status', '') <> 'cancelled'
   loop
     if v_now < t.starts - interval '30 minutes' or v_now > t.starts then continue; end if;
-    v_uids := array(select public.push_player_uids(array(select jsonb_array_elements_text(public.push_arr(t.d->'playerIds'))), t.d->>'cat'));
+    v_uids := array(select u from public.push_player_uids(array(select jsonb_array_elements_text(public.push_arr(t.d->'playerIds'))), t.d->>'cat') u
+      where exists (select 1 from public.push_subs s where s.uid = u and s.prefs->>'train' is distinct from 'false')); -- kdo vypnul tréninky, nedostane nic
     perform public.push_add(v_uids, 'start', 'Za chvíli trénink', 'Začíná v ' || (t.d->>'start') || ' – otevři si ho v aplikaci.', 'dnes', 'start',
       'start/' || t.sid || '/' || (t.d->>'date') || '/' || (t.d->>'start'));
     n := n + coalesce(array_length(v_uids, 1), 0);
@@ -24,6 +25,9 @@ begin
   for t in
     select g.uid, g.slot, g.day from public.gym_res g
      where g.day = public.push_today() and v_now between (g.day + g.slot::time) - interval '30 minutes' and (g.day + g.slot::time)
+       -- druhá hodina po sobě: v gymu už je
+       and not exists (select 1 from public.gym_res h where h.day = g.day and h.uid = g.uid and h.slot::time = g.slot::time - interval '1 hour')
+       and exists (select 1 from public.push_subs s where s.uid = g.uid and s.prefs->>'train' is distinct from 'false')
   loop
     perform public.push_add(array[t.uid], 'start', 'Za chvíli gym', 'Máš rezervaci od ' || t.slot || ' – otevři si trénink v aplikaci.', 'dnes', 'start',
       'res/' || t.day || '/' || t.slot);
