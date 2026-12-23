@@ -460,24 +460,27 @@ function KioskRpe({ pid, s, sid, onSaved }) {
   const isMatch = s.type === 'zapas';
   const [mf, setMf] = useState({ feel: cur.feel || null, good: cur.good || '', better: cur.better || '' });
   const [af, setAf] = useState({ r: null, t: '' }); // anonymní hodnocení tréninku (trenér nevidí kdo)
+  const needGrade = !isMatch && S.mode === 'portal'; // známku trenérovi dává jen hráč ve své aplikaci
   const save = () => {
     const m = null; /* minuty nikdo neměří → AU = délka tréninku / zápasu × RPE */
     patch('sessions', sid, { rpe: { [pid]: { rpe: v, min: m, at: Date.now(), self: true, ...(isMatch ? mf : {}) } } });
     const rid = `${sid}_${pid}`; if (S.d.results[rid]) patch('results', rid, { rpe: v, min: m });
-    if (af.r && S.mode === 'portal' && window.fbcSupabase) window.fbcSupabase.rpc('fb_anon_send', { p_sid: sid, p_rating: af.r, p_txt: af.t }).then(() => {});
+    if (needGrade && af.r) fbSend(sid, af.r, af.t);
     toast('Uloženo. Dobrá práce!'); onSaved();
   };
   return html`<div class="k-form">
     <h3 class="k-q">${isMatch ? 'Jak náročný byl zápas?' : 'Jak náročný byl celý trénink?'}</h3>
-    <div class="k-rpe">${RPE_SCALE.map(([n, l]) => html`<button type="button" class=${cls('k-rpe-b', 'rpe-' + n, v === n && 'on')} onClick=${() => setV(n)}><b>${n}</b><span>${l}</span></button>`)}</div>
+    <p class="muted small">RPE = jak moc tě to zmohlo. 1 = skoro vůbec, 5 = těžké, 10 = úplně naplno, víc to nešlo.</p>
+    <div class="k-rpe">${RPE_SCALE.filter(([n]) => n > 0).map(([n, l]) => html`<button type="button" class=${cls('k-rpe-b', 'rpe-' + n, v === n && 'on')} onClick=${() => setV(n)}><b>${n}</b><span>${l}</span></button>`)}</div>
     ${isMatch && html`<h3 class="k-q">Jak se ti hrálo?</h3>
     <div class="chips">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" aria-pressed=${mf.feel === n} class=${cls('chip', mf.feel === n && 'on')} onClick=${() => setMf({ ...mf, feel: n })}>${FEEL[n]}</button>`)}</div>
     <textarea class="inp" rows="2" placeholder="Co se ti povedlo?" value=${mf.good} onInput=${(e) => setMf({ ...mf, good: e.target.value.slice(0, 500) })}></textarea>
     <textarea class="inp" rows="2" placeholder="Co chceš zlepšit?" value=${mf.better} onInput=${(e) => setMf({ ...mf, better: e.target.value.slice(0, 500) })}></textarea>`}
-    ${!isMatch && S.mode === 'portal' && html`<h3 class="k-q">Anonymně: jak se ti trénink líbil?</h3>
-    <div class="stars" role="radiogroup" aria-label="Hodnocení tréninku">${[1, 2, 3, 4, 5].map((n) => html`<button type="button" role="radio" aria-checked=${af.r === n} aria-label=${n + ' z 5'} class=${cls('star', af.r >= n && 'on')} style=${'--i:' + n} onClick=${() => setAf({ ...af, r: n })}>★</button>`)}</div>
-    ${af.r && html`<textarea class="inp" rows="2" placeholder="Co zlepšit? Trenér neuvidí, kdo to napsal." value=${af.t} onInput=${(e) => setAf({ ...af, t: e.target.value.slice(0, 500) })}></textarea>`}`}
-    <${Btn} kind="primary" full disabled=${v == null} onClick=${save}>Uložit<//>
+    ${needGrade && html`<h3 class="k-q">Známka pro trenéra (jako ve škole)</h3>
+    <p class="muted small">Jak trenér trénink vedl: vysvětlil, co a proč, byl připravený, pomohl ti? 1 = nejlepší, 5 = nejhorší. ${(s.playerIds || []).length === 1 ? 'U individuálu trenér pozná, od koho známka je.' : 'Je anonymní, trenér vidí jen průměr.'}</p>
+    <div class="chips">${GRADES.map(([n, l, d]) => html`<button type="button" aria-pressed=${af.r === n} class=${cls('chip chip-lg', af.r === n && 'on')} onClick=${() => setAf({ ...af, r: n })}><b>${n}</b> ${l} · <span class="small">${d}</span></button>`)}</div>
+    ${af.r && html`<textarea class="inp" rows="2" placeholder="Co zlepšit? (nepovinné)" value=${af.t} onInput=${(e) => setAf({ ...af, t: e.target.value.slice(0, 500) })}></textarea>`}`}
+    <${Btn} kind="primary" full disabled=${v == null || (needGrade && !af.r)} onClick=${save}>Uložit<//>
   </div>`;
 }
 

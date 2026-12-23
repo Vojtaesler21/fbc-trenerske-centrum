@@ -48,7 +48,7 @@ function AnonFeedback() {
   const rows = (l || []).map((x) => ({ ...x, s: S.d.sessions[x.sid] })).filter((x) => x.s && inScope(x.s.cat)).sort((a, b) => b.s.date.localeCompare(a.s.date));
   if (!rows.length) return null;
   return html`<${Card} title="Anonymní zpětná vazba" eyebrow="Hráči · posledních 21 dní">
-    ${rows.slice(0, 8).map((x) => html`<div class="cn-i"><div class="row between"><b>${fmtShort(x.s.date)} · ${sessionTitle(x.s)}</b><span class="small">${'★'.repeat(Math.round(x.avg))} ${fmtNum(x.avg, 1)} · ${x.n}×</span></div>
+    ${rows.slice(0, 8).map((x) => html`<div class="cn-i"><div class="row between"><b>${fmtShort(x.s.date)} · ${sessionTitle(x.s)}</b><span class="small">známka ${fmtNum(6 - x.avg, 1)} · ${x.n}×</span></div>
       ${(x.txt || []).map((t) => html`<div class="small muted">„${t}"</div>`)}</div>`)}
   <//>`;
 }

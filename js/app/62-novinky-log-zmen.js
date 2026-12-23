@@ -1,6 +1,8 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-23', t: 'Po tréninku se povinně vyplní RPE 1–10 a známka trenérovi 1–5 (anonymně); dokud to není, aplikace jinam nepustí. Kdo nebyl, klepne na „Nebyl(a) jsem“.', kde: 'Hráčská aplikace po tréninku', p: 1 },
+  { d: '2026-12-23', t: 'Kdo právě trénuje, je na soupisce nahoře se štítkem „teď trénuje“. Nový florbal v po, út a čt má rovnou obvyklý čas.', kde: 'Hráči · Kalendář' },
   { d: '2026-12-23', t: 'Přehled: „Návrhy úprav“, „Dnes ještě necvičili“ a „Bez zlepšení 2 týdny“ jsou jen v Silové přípravě a sbalené na jeden řádek (klepnutím rozbalíš).', kde: 'Přehled → Silová příprava' },
   { d: '2026-12-23', t: 'Přepínač Florbal / Silová příprava v menu a na obrazovce Dnes: silovka se ukáže sama ve středu 15–20 h, kolem týmového gymu a v čase rezervace gymu, jinak florbal. Přepnout jde kdykoli.', kde: 'Menu · Hráč → Dnes', p: 1 },
   { d: '2026-12-23', t: 'Reporty mají hotové vzory (ranní připravenost, zátěž, zdravotní tým, rozvoj, zápasový týden, posty, nominace) a nové karty: výkyvy zátěže, dostupnost, kde to bolí, zápasový týden.', kde: 'Menu → Reporty' },

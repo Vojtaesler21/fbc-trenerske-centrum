@@ -267,8 +267,10 @@ function PlayerApp() {
   const other = (s) => SPORT_GYM.includes(s.type) !== (sport === 'silovka'); // tréninky zvoleného sportu nahoře, druhé se neschovávají
   const nowList = now.filter((s) => !(s.date < t && st(s) === 'done')).sort((a, b) => other(a) - other(b)); // odcvičený trénink z minula z přehledu zmizí; zůstane jen ten, kde chybí RPE
   // klepnutí na oznámení v telefonu → správná záložka
-  if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } });
+  if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } else if (g === 'dnes') { setFlow(null); setTab('dnes'); setPick(true); } });
   useEffect(() => { if (!fs && !self) stopRest(); }, [!!fs, !!self]);
+  // nevyplněné RPE má přednost před vším; rozdělaný zápis v gymu z dneška se nepřerušuje
+  const owed = pid && !self && !(fs && flow.step === 'gym' && fs.date === t) ? rpeDue(pid) : null;
   const unread = playerUnread();
   const cat = c.cat || (S.d.players[pid] || {}).cat;
   const back = (fn) => html`<button type="button" class="link" onClick=${fn}><${Icon} n="chevL" /> Zpět</button>`;
@@ -277,7 +279,8 @@ function PlayerApp() {
   // nedokončený individuální trénink na dnes vyskočí hned po otevření aplikace (po wellness), jednou za otevření
   useEffect(() => { if (hasW && !shown.current && todayList.some((s) => isMine(s) && st(s) !== 'done')) { shown.current = true; setPick(true); } }, [hasW, todayList.length]);
   const openToday = (s) => { setPick(false); setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' }); };
-  const body = pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
+  const body = owed ? html`<${RpeGate} pid=${pid} s=${owed} key=${owed.id} />`
+    : pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
     : fs ? html`<div class="stack">${back(() => setFlow(null))}<h2 class="pa-h">${sessionTitle(fs)}</h2>
         ${flow.step === 'gym' && hasStrength(fs) ? html`<${KioskGym} pid=${pid} s=${fs} sid=${flow.sid} onFinish=${() => setFlow({ ...flow, step: 'rpe' })} />`
@@ -310,10 +313,10 @@ function PlayerApp() {
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${TodayBar} /><${SyncBadge} /></header>
     <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
-    ${!fs && !self && !pref.get('pself-sid', null) && (pref.get('pa-flow', null) || {}).sid && S.d.sessions[pref.get('pa-flow', null).sid] && html`<${RunBar} title=${sessionTitle(S.d.sessions[pref.get('pa-flow', null).sid])} onOpen=${() => setFlow(pref.get('pa-flow', null))} />`}
+    ${!owed && !fs && !self && !pref.get('pself-sid', null) && (pref.get('pa-flow', null) || {}).sid && S.d.sessions[pref.get('pa-flow', null).sid] && html`<${RunBar} title=${sessionTitle(S.d.sessions[pref.get('pa-flow', null).sid])} onOpen=${() => setFlow(pref.get('pa-flow', null))} />`}
     ${!fs && !self && pref.get('pself-sid', null) && html`<${RunBar} title=${(pref.get('pself-s', null) || { s: {} }).s.title} onOpen=${() => setSelf({ own: true })} />`}
     ${typeof OpenGymHost === 'function' && html`<${OpenGymHost} />`}
-    ${!fs && !well && !self && (hasW || !pid) && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Kalendář', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
+    ${!owed && !fs && !well && !self && (hasW || !pid) && html`<nav class="bnav pa-nav">${[['dnes', 'Dnes', 'home'], ['plan', 'Kalendář', 'cal'], ['trenink', 'Trénink', 'dumbbell'], ['chat', 'Chat', 'chat', unread], ['ja', 'Profil', 'users']].map(([id, l, i, n]) => html`<button type="button" class=${cls('bnav-i', tab === id && 'on')} onClick=${() => setTab(id)}><span class="bnav-ic"><${Icon} n=${i} size=${20} />${n > 0 && html`<span class="bnav-n">${n}</span>`}</span><span>${l}</span></button>`)}</nav>`}
   </div>`;
 }
 

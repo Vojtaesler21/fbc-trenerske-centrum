@@ -27,6 +27,9 @@ function newSession(type = 'florbal', date = today(), cat, extra = {}) {
   if (type === 'gym') base.blocks = GYM_TEMPLATE();
   else if (type === 'pohyb') base.items = POHYB_TEMPLATE.map((x) => ({ ...x, id: uid() }));
   else base.items = [];
+  // týdenní časy florbalu (po, út, čt); v tréninku jdou kdykoli změnit
+  const usual = type === 'florbal' && { 1: ['18:30', 90], 2: ['19:30', 60], 4: ['18:30', 90] }[fromISO(date).getDay()];
+  if (usual) [base.start, base.duration] = usual;
   put('sessions', id, { ...base, ...extra });
   go('t-' + id);
   return id;

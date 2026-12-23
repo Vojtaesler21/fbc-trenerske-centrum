@@ -16,7 +16,8 @@ function RosterView() {
   const [bulkText, setBulkText] = useState('');
   const [showInactive, setShowInactive] = useState(false);
   useEffect(() => { if (S.ui.cat !== 'all') setCat(S.ui.cat); }, [S.ui.cat]);
-  const ps = playersList(cat, showInactive);
+  const act = useActiveNow();
+  const ps = [...playersList(cat, showInactive)].sort((a, b) => act.has(b.id) - act.has(a.id)); // kdo právě trénuje, je nahoře
   const add = () => { if (!newName.trim()) return; addPlayer(cat, newName); setNewName(''); toast('Hráč přidán'); };
   const addBulk = () => { const names = bulkText.split('\n').map((x) => x.trim()).filter(Boolean); names.forEach((n) => addPlayer(cat, n)); setBulkText(''); setBulk(false); toast(`Přidáno ${names.length} hráčů`); };
   const gk = ps.filter((p) => p.position === 'Brankář').length;
@@ -33,7 +34,7 @@ function RosterView() {
         const w = latestWellness(p.id, 2); const ws = wellScore(w); const ls = loadSummary(p.id); const at = attendanceStats(p.id); const inj = activeInjuries(p.id).length;
         return html`<button type="button" class=${cls('prow', p.active === false && 'is-off')} onClick=${() => go('h-' + p.id)}>
           <${Avatar} name=${p.name} tone=${AVAIL[availability(p.id)].tone} />
-          <span class="prow-n"><b>${p.name}${(() => { const a = pxStatus(p.id); return a === 'ok' ? html` <span class="pill pill-ok acct-pill" title="Hráč používá vlastní aplikaci"><${Icon} n="tablet" size=${11} /> účet</span>` : a === 'wait' ? html` <span class="pill pill-warn acct-pill" title="Čeká na schválení v Tým a nastavení">čeká</span>` : ''; })()}</b><span class="muted small">${[p.number && '#' + p.number, p.position, p.year].filter(Boolean).join(' · ') || 'Doplň údaje'}</span></span>
+          <span class="prow-n"><b>${p.name}${act.has(p.id) ? html` <span class="pill pill-ok">teď trénuje</span>` : ''}${(() => { const a = pxStatus(p.id); return a === 'ok' ? html` <span class="pill pill-ok acct-pill" title="Hráč používá vlastní aplikaci"><${Icon} n="tablet" size=${11} /> účet</span>` : a === 'wait' ? html` <span class="pill pill-warn acct-pill" title="Čeká na schválení v Tým a nastavení">čeká</span>` : ''; })()}</b><span class="muted small">${[p.number && '#' + p.number, p.position, p.year].filter(Boolean).join(' · ') || 'Doplň údaje'}</span></span>
           <span class="prow-k"><span class="kl">Stav</span><${Pill} tone=${AVAIL[availability(p.id)].tone} dot>${AVAIL[availability(p.id)].short}<//></span>
           <span class="prow-k"><span class="kl">Připravenost</span><span class=${'tnum tone-' + (w && w.date ? readinessFlag(p.id, w.date).tone : 'mute')}>${ws ? fmtNum(ws, 1) : '—'}</span></span>
           <span class="prow-k"><span class="kl">ACWR</span><span class=${'tnum tone-' + acwrTone(ls.acwr)}>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</span></span>
