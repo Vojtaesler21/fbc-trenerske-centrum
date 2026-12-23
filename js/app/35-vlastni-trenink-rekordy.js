@@ -90,13 +90,21 @@ function OwnWorkout({ startFlow, onCreate, open }) {
 
 function TrainingLog({ pid, onOpen }) {
   const t = today();
-  const list = sessionsList(true).filter((s) => (s.playerIds || []).includes(pid) && s.date && s.date <= t && OFF_ICE.includes(s.type)).sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || ''))).slice(0, 60);
+  const list = sessionsList(true).filter((s) => (s.playerIds || []).includes(pid) && s.date && s.date <= t && OFF_ICE.includes(s.type)).sort((a, b) => (b.date + (b.start || '')).localeCompare(a.date + (a.start || '')));
+  const [sel, setSel] = useState(null);
+  const day = sel || (list[0] && list[0].date) || t;
+  const d0 = fromISO(day); const cells = Array.from({ length: 42 }, (_, i) => addDays(weekStart(toISO(new Date(d0.getFullYear(), d0.getMonth(), 1))), i));
+  const shift = (n) => { const m = toISO(new Date(d0.getFullYear(), d0.getMonth() + n, 1)); const hit = list.find((s) => s.date.slice(0, 7) === m.slice(0, 7)); setSel(hit ? hit.date : m); };
+  const byDate = {}; for (const s of list) (byDate[s.date] = byDate[s.date] || []).push(s);
+  const stav = (s) => (S.d.results[`${s.id}_${pid}`] || {}).status;
   const vol = (r) => Object.values((r && r.log) || {}).flat().reduce((a, x) => a + (x && x.done && !x.wu ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0);
   const own = list.filter((s) => (s.src === 'client' || s.src === 'self' || s.own) && (s.blocks || []).length).length;
-  return html`<${Card} title="Odcvičené tréninky" eyebrow=${`${list.length} za poslední dobu · ${own} vlastních`}>
-    ${list.length ? html`<div class="tlog">${list.map((s) => { const r = S.d.results[`${s.id}_${pid}`] || {}; const rp = (s.rpe && s.rpe[pid]) || {}; const v = vol(r); const mine = (s.src === 'client' || s.src === 'self' || s.own) && (s.blocks || []).length;
+  return html`<${Card} title="Odcvičené tréninky" eyebrow=${`${list.length} celkem · ${own} vlastních`}>
+    ${list.length ? html`<div class="calbar"><div class="row gap-s"><${Btn} icon="chevL" title="Předchozí měsíc" onClick=${() => shift(-1)} /><h2 class="calbar-t">${MONTHS[d0.getMonth()]} ${d0.getFullYear()}</h2><${Btn} icon="chevR" title="Další měsíc" onClick=${() => shift(1)} /></div></div>
+    <div class="month tcal"><div class="month-h">${DAYS.map((d) => html`<span>${d}</span>`)}</div><div class="month-g">${cells.map((d) => { const items = byDate[d] || []; return html`<button type="button" class=${cls('mday', fromISO(d).getMonth() !== d0.getMonth() && 'is-out', d === t && 'is-today', d === day && 'is-sel')} aria-pressed=${d === day} aria-label=${`${fmtShort(d)}, tréninků: ${items.length}`} onClick=${() => setSel(d)}><span class="mday-n">${fromISO(d).getDate()}</span><span class="tdots">${items.map((s) => html`<i class=${stav(s) === 'done' ? 'ok' : stav(s) ? 'warn' : ''}></i>`)}</span></button>`; })}</div></div>
+    <div class="tlog">${(byDate[day] || []).map((s) => { const r = S.d.results[`${s.id}_${pid}`] || {}; const rp = (s.rpe && s.rpe[pid]) || {}; const v = vol(r); const mine = (s.src === 'client' || s.src === 'self' || s.own) && (s.blocks || []).length;
       return html`<button type="button" class="tlog-i" onClick=${() => (onOpen ? onOpen(s) : go('t-' + s.id))}><span class="tlog-d"><b>${fmtShort(s.date)}</b><span>${s.start || ''}</span></span><span class="grow"><b>${sessionTitle(s)}</b><span class="muted small">${[SESSION_TYPES[s.type] && SESSION_TYPES[s.type].label, (s.blocks || []).reduce((a, b) => a + (b.exercises || []).length, 0) ? plural((s.blocks || []).reduce((a, b) => a + (b.exercises || []).length, 0), 'cvik', 'cviky', 'cviků') : '', v ? fmtNum(v, 0) + ' kg objem' : '', rp.rpe != null ? 'RPE ' + rp.rpe : ''].filter(Boolean).join(' · ')}</span></span>
-        ${mine ? html`<${Pill} tone="info">vlastní<//>` : html`<${Pill} tone="mute">od trenéra<//>`}<${Pill} tone=${r.status === 'done' ? 'ok' : r.status ? 'warn' : 'mute'}>${r.status === 'done' ? 'zapsáno' : r.status ? 'rozepsáno' : 'bez zápisu'}<//></button>`; })}</div>`
+        ${mine ? html`<${Pill} tone="info">vlastní<//>` : html`<${Pill} tone="mute">od trenéra<//>`}<${Pill} tone=${r.status === 'done' ? 'ok' : r.status ? 'warn' : 'mute'}>${r.status === 'done' ? 'zapsáno' : r.status ? 'rozepsáno' : 'bez zápisu'}<//></button>`; })}${!byDate[day] && html`<p class="muted small">${fmtShort(day)}: žádný trénink.</p>`}</div>`
       : html`<${Empty} icon="dumbbell" title="Zatím žádný odcvičený trénink">Tréninky, které hráč odcvičí (zadané i vlastní), se tu objeví automaticky.<//>`}
   <//>`;
 }

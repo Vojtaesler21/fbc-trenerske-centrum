@@ -266,3 +266,14 @@
   .rec-r { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; }
   .rec-rel { grid-column: 2 / 4; flex-direction: row; justify-content: flex-end; gap: 8px; align-items: baseline; margin-top: -4px; }
 }
+
+/* kalendář odcvičených tréninků */
+.tcal { margin-bottom: 10px; }
+button.mday { min-height: 56px; align-items: center; border-width: 1px 1px 0 0; border-style: solid; background: transparent; color: var(--ink); cursor: pointer; }
+button.mday.is-out { background: var(--surface2); }
+button.mday.is-sel { box-shadow: inset 0 0 0 2px var(--accent); }
+button.mday .mday-n { align-self: center; }
+.tdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.tdots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.tdots i.ok { background: var(--ok); }
+.tdots i.warn { background: var(--warn); }

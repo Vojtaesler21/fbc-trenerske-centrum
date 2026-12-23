@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-23', t: 'Odcvičené tréninky jsou v měsíčním kalendáři: tečka za každý trénink (zelená = zapsáno), klepnutím na den se ukážou jeho tréninky.', kde: 'Odcvičené tréninky', p: 1 },
   { d: '2026-12-23', t: 'Přehled hráče je čistší: trénink z minula, který už hráč odcvičil a zapsal RPE, z Dnes zmizí. Zůstane jen ten, u kterého ještě chybí „Zapsat RPE“ (hotové najde v záložce Plán).', kde: 'Hráč → Dnes', p: 1 },
   { d: '2026-12-23', t: 'Trénink určený vybraným hráčům (individuální, jednomu i více) se hráčům ukáže sám, bez zapínání „Zpřístupnit hráčům“. Nedokončený individuál na dnes hráči po otevření aplikace vyskočí přes celou obrazovku – odklikne ho („Teď ne“) nebo rovnou začne.', kde: 'Trénink → Hráči', p: 1 },
   { d: '2026-12-23', t: 'Individuální trénink (jeden hráč) se v „Dnes ještě necvičili“ ukáže celý den, i když má zadaný čas – nečeká se, až čas nastane.', kde: 'Přehled → Dnes ještě necvičili' },
@@ -29,11 +30,6 @@ const CHANGELOG = [
   { d: '2026-12-16', t: 'Trenér: u tréninku nová záložka Živý pohled. Trénink vypadá jako u hráče a úpravy (vyměnit cvik, přidat/odebrat sérii, změnit metodu, rozsah opakování, přidat/odebrat cvik) se ukládají rovnou do plánu pro všechny hráče. Sérii jde smazat i potáhnutím doleva (i přes políčka).', kde: 'Trénink → Živý pohled', p: 1 },
   { d: '2026-12-16', t: 'Oprava: při plánování tréninku už nemizí rozepsané texty a čísla (ukládají se hned při psaní), nemusí se psát znovu. Rozepsaný trénink bez zápisu 3 hodiny se sám ukončí.', kde: 'Trénink → plánování; Můj trénink', p: 1 },
   { d: '2026-12-16', t: 'Trénink: v menu ••• u cviku jde změnit metodu (Max Effort ↔ Heavy Effort, Repeated, DE, GPP) a nastavit rozsah opakování (např. 8-10). Při tréninku ve dvou kamarád vidí tvoje zahřívací série (W) i plán opakování. Trenér vidí v kartě cviku živě série všech hráčů.', kde: 'Trénink → ••• u cviku; Trenér → karta cviku', p: 1 },
-  { d: '2026-12-11', t: 'V menu ••• u cviku: Vyměnit cvik za jiný (z celého katalogu, série zůstanou) a Odebrat cvik z tréninku.', kde: 'Trénink → ••• u cviku', p: 1 },
-  { d: '2026-12-11', t: 'Zahřívací série: klepni na číslo série a změní se na W (a zpět). Heavy Effort má rovnou 2 zahřívací, Repetition Method 1, s navrženou vahou. Do objemu ani rekordů se nepočítají.', kde: 'Trénink → číslo série', p: 1 },
-  { d: '2026-12-11', t: 'Rychlejší aplikace: Hráči a Rekordy se poprvé otevřou hned (dřív se aplikace na ~4 s zasekla). Zrychlí se i vše, co hledá cviky v katalogu.', kde: 'celá aplikace', p: 1 },
-  { d: '2026-12-11', t: 'Série v procentech ukazuje rovnou kilogramy: např. „102 % = 142,5 kg podle tvého maxima“ (zaokrouhleno na kotouče).', kde: 'Trénink → pod sérií', p: 1 },
-  { d: '2026-12-11', t: 'Rozběhnutý trénink od trenéra se pamatuje: po zavření a otevření aplikace pokračuješ, kde jsi skončil. Po „Zpět“ je dole lišta Trénink běží.', kde: 'Dnes → trénink', p: 1 },
   { d: '2026-12-09', t: 'WHOOP přímo: hráč ťukne na Připojit WHOOP a spánek, HRV, klidový tep a recovery se načítají samy (předvyplní se ve wellness). Funguje, až správce zadá klíče WHOOP v Supabase.', kde: 'Profil → Údaje → Apple Zdraví / WHOOP' },
   { d: '2026-12-09', t: 'Vzkaz pro hráče je přímo v hlavním formuláři tréninku. Hráč ho vidí nahoře v tréninku a přijde mu oznámení (i když vzkaz změníš).', kde: 'Trénink → 📣 Vzkaz pro hráče', p: 1 },
   { d: '2026-12-09', t: 'Stroj obsazený? V menu cviku jsou 2–3 podobné cviky na jiné vybavení, ťuknutím cvičíš náhradu.', kde: 'Můj trénink → ⋯ u cviku', p: 1 },
