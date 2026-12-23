@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (114 ř.)
+## `js/app/62-novinky-log-zmen.js` (115 ř.)
 
-CHANGELOG:3 newsList:90 newsUnseen:91 NewsPage:92 NewsNudge:105
+CHANGELOG:3 newsList:91 newsUnseen:92 NewsPage:93 NewsNudge:106
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -286,9 +286,9 @@ PLATES:4 PLATE_CLR:5 platesFor:7 PlateCalc:12 ExMaxSpark:34 LIVE:48 liveJoin:49 
 66 · SJEDNOCENÍ NÁZVŮ CVIKŮ — „Bench Press (Close Grip)“, „DB Bench Press“ (pravidla: canonEx v 46).
 unifyPlan:7 UnifyNamesBtn:28
 
-## `js/app/67-vlastni-reporty.js` (40 ř.)
+## `js/app/67-vlastni-reporty.js` (110 ř.)
 
-REPORT_WIDGETS:3 ReportsPage:15
+rAvg:3 rTable:4 rName:5 AcwrRisk:7 SquadAvail:15 ByPosition:24 MatchWeek:31 PainMap:43 DevPlan:50 REPORT_TEMPLATES:59 REPORT_WIDGETS:65 ReportsPage:83
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
