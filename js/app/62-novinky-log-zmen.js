@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-23', t: 'Vlastní reporty: poskládáš si stránku z karet (připravenost, zátěž a ACWR, docházka, testy, porovnání…), uložíš pod názvem a vidí ji trenéři; počítá se vždy z aktuálních dat.', kde: 'Menu → Reporty' },
   { d: '2026-12-23', t: 'Odcvičené tréninky jsou v měsíčním kalendáři: tečka za každý trénink (zelená = zapsáno), klepnutím na den se ukážou jeho tréninky.', kde: 'Odcvičené tréninky', p: 1 },
   { d: '2026-12-23', t: 'Přehled hráče je čistší: trénink z minula, který už hráč odcvičil a zapsal RPE, z Dnes zmizí. Zůstane jen ten, u kterého ještě chybí „Zapsat RPE“ (hotové najde v záložce Plán).', kde: 'Hráč → Dnes', p: 1 },
   { d: '2026-12-23', t: 'Trénink určený vybraným hráčům (individuální, jednomu i více) se hráčům ukáže sám, bez zapínání „Zpřístupnit hráčům“. Nedokončený individuál na dnes hráči po otevření aplikace vyskočí přes celou obrazovku – odklikne ho („Teď ne“) nebo rovnou začne.', kde: 'Trénink → Hráči', p: 1 },

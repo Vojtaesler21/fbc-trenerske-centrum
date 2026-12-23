@@ -9,7 +9,7 @@ const NAV_GROUPS = [
   [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users'], ['muj-trenink', 'Můj trénink', 'play'], ['moje-karta', 'Moje karta', 'tablet']]],
   ['Florbal', [['taktika', 'Taktika', 'board'], ['knihovna-cviceni', 'Florbalová cvičení', 'book']]],
   ['Silově kondiční příprava', [['kondice', 'Kondice a fyzio', 'dumbbell'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
-  ['Tým', [['novinky', 'Novinky', 'flag'], ['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
+  ['Tým', [['reporty', 'Reporty', 'flag'], ['novinky', 'Novinky', 'flag'], ['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
 ];
 const NAV = NAV_GROUPS.flatMap(([, items]) => items);
 const MOBILE_NAV = ['prehled', 'kalendar', 'kondice', 'soupiska'];
@@ -29,6 +29,7 @@ function routeView(r) {
   switch (r) {
     case 'muj-trenink': return html`<${MyTrainingView} />`;
     case 'odkazy': return html`<${CoachLinksView} />`;
+    case 'reporty': return html`<${ReportsPage} />`;
     case 'novinky': return html`<${NewsPage} />`;
     case 'napady': return html`<${FeedbackBoard} />`;
     case 'zebricek': return html`<${KondiceView} sub="rekordy" />`;

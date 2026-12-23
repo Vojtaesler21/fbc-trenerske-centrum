@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (102 ř.)
+## `index.html` (103 ř.)
 
 _(bez globálních jmen)_
 
@@ -70,9 +70,9 @@ PortalApp:5
 12 · NASTAVENÍ — tým a role, klub, oznámení, import/export
 SETTAB_ALIAS:5 SettingsView:6 PeopleAdmin:18 InviteHelp:28 Announcements:42 StaffAdmin:54 MyProfile:69 ClubSettings:80 DataTools:113 rb:152 buildImport:157
 
-## `js/app/13-prehled-aplikacni-ram-navigace.js` (150 ř.)
+## `js/app/13-prehled-aplikacni-ram-navigace.js` (151 ř.)
 13 · PŘEHLED + APLIKAČNÍ RÁM (navigace, router, onboarding)
-go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:51 SyncBadge:53 Onboarding:63 App:92
+go:5 NAV_GROUPS:8 NAV:14 MOBILE_NAV:15 MOBILE_LABEL:16 useRoute:18 routeView:23 navActive:52 SyncBadge:54 Onboarding:64 App:93
 
 ## `js/app/14-silove-kondicni-priprava-hub.js` (352 ř.)
 14 · SILOVĚ-KONDIČNÍ PŘÍPRAVA — hub, programy, tréninky, maxima, karty
@@ -158,9 +158,9 @@ computeBoard:9 syncBoard:33 BoardRows:39 TeamChallenge:44 perfSessions:58 deload
 34 · REGISTRACE — žádosti o přístup, schválení / zamítnutí v aplikaci
 ACCESS_ROLES:6 AccessRequests:8 PasswordCard:61 ApproveRow:83 PendingBanner:113 cardOptions:127 CardSelect:131 LinkCardBtn:140 unlinkPx:161 pxEntriesFor:166 AccountLinkCard:167
 
-## `js/app/35-vlastni-trenink-rekordy.js` (532 ř.)
+## `js/app/35-vlastni-trenink-rekordy.js` (540 ř.)
 35 · VLASTNÍ TRÉNINK, ZÁPIS SÉRIÍ, REKORDY A ŽEBŘÍČEK, MŮJ TRÉNINK (trenér)
-gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:104 fmtDur:105 prevSetsFor:106 prevTxt:116 BODY_CZ:117 FOCUS_MAIN:118 liftEvents:119 exBests:134 prOf:139 prTimeline:146 shortPerson:151 WB_CACHE:152 weekBoard:153 MEDAL:180 WeekBoard:181 ProgressPanel:193 clubPrs:211 ClubPrs:216 KioskGym:224 selfPidOf:399 ensureSelf:400 ensureSelfFor:402 CoachPick:404 CoachPlans:410 MyTrainingView:433 KioskRpe:448 adjKg:476 inSessionAdj:477 OFF_ICE:483 buzz:484 EX_FOCUS:485 maxRefOf:486 LF_ORDER:489 focusOf:490 MePrGoal:504 IDLE_END_MS:517 autoCloseIdle:518
+gymAdj:7 ownLib:8 ownSend:9 LOGF:10 FOCUS_FIELDS:12 focusFieldsOf:13 fieldsOf:18 trackForFbc:25 fieldsPatch:26 fieldsTxt:27 FieldPicker:28 pubEx:35 pubBlocks:36 cleanOwnBlocks:37 ownEx:45 OwnWorkout:46 TrainingLog:91 LF_HEAD:112 fmtDur:113 prevSetsFor:114 prevTxt:124 BODY_CZ:125 FOCUS_MAIN:126 liftEvents:127 exBests:142 prOf:147 prTimeline:154 shortPerson:159 WB_CACHE:160 weekBoard:161 MEDAL:188 WeekBoard:189 ProgressPanel:201 clubPrs:219 ClubPrs:224 KioskGym:232 selfPidOf:407 ensureSelf:408 ensureSelfFor:410 CoachPick:412 CoachPlans:418 MyTrainingView:441 KioskRpe:456 adjKg:484 inSessionAdj:485 OFF_ICE:491 buzz:492 EX_FOCUS:493 maxRefOf:494 LF_ORDER:497 focusOf:498 MePrGoal:512 IDLE_END_MS:525 autoCloseIdle:526
 
 ## `js/app/36-oblibene-sdileni-spolecne.js` (126 ř.)
 36 · OBLÍBENÉ TRÉNINKY, SDÍLENÍ KAMARÁDŮM, SPOLEČNÝ TRÉNINK (2+ lidí)
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (117 ř.)
+## `js/app/62-novinky-log-zmen.js` (114 ř.)
 
-CHANGELOG:3 newsList:93 newsUnseen:94 NewsPage:95 NewsNudge:108
+CHANGELOG:3 newsList:90 newsUnseen:91 NewsPage:92 NewsNudge:105
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -285,6 +285,10 @@ PLATES:4 PLATE_CLR:5 platesFor:7 PlateCalc:12 ExMaxSpark:34 LIVE:48 liveJoin:49 
 ## `js/app/66-sjednoceni-nazvu-cviku.js` (44 ř.)
 66 · SJEDNOCENÍ NÁZVŮ CVIKŮ — „Bench Press (Close Grip)“, „DB Bench Press“ (pravidla: canonEx v 46).
 unifyPlan:7 UnifyNamesBtn:28
+
+## `js/app/67-vlastni-reporty.js` (40 ř.)
+
+REPORT_WIDGETS:3 ReportsPage:15
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -344,6 +348,9 @@ grp_people:3
 ## `supabase/19-gym-min-dva.sql`
 gym_reserve:6 gym_approve:24
 
+## `supabase/20-liga-vikend.sql`
+
+
 ## `supabase/21-zdravi-jen-role.sql`
 is_med:7 can_read_doc:27
 
@@ -356,7 +363,7 @@ posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „pal
 ## `css/app.css` (1252 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:433 · roster / player:500 · monitoring:540 · physio:567 · periods / lineups / room:595 · kiosk:637 · portal:708 · boot / onboarding:722
 
-## `css/btp-trenink.css` (269 ř.)
+## `css/btp-trenink.css` (280 ř.)
 rekordy v hlavních cvicích (45):247
 
 ## `css/mobile.css` (711 ř.)
