@@ -786,7 +786,7 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 /* barvy typů cviku: ME červená, HE oranžová, RE fialová, GPP zelená, DE modrá, mobilita šedá */
 .mt-me { --mc: #e3122f; } .mt-he { --mc: #f08a24; } .mt-rm { --mc: #9b5de5; } .mt-gpp { --mc: #2fa55a; } .mt-de { --mc: #2f8fe4; }
 .mt-cars, .mt-pails, .mt-pimas, .mt-himas { --mc: #8a94a6; }
-.mchip { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #fff; background: var(--mc); }
+.mtchip { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; color: #fff; background: var(--mc); }
 .gex-h .meth-sel.on[class*=mt-] { color: var(--mc); border-color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, transparent); }
 /* kotouče: číslo poskočí při změně, tlačítka pružně */
 .pc-total b { display: inline-block; animation: pcBump .28s cubic-bezier(.2, 1.6, .4, 1); }
@@ -824,9 +824,9 @@ details[open] > summary ~ * { animation: fxRow .3s cubic-bezier(.2,.8,.2,1) back
 .lf-ex.open > :not(.lf-eh) { animation: fadeUpS .25s ease-out both; }
 .lf-in { transition: box-shadow .15s, transform .15s, border-color .15s; }
 .lf-in:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); transform: scale(1.04); }
-.mchip { animation: chipIn .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+.mtchip { animation: chipIn .3s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes chipIn { from { transform: scale(.4); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .lf-row.done + .lf-row:not(.done) .lf-in, .lf-ex.open > :not(.lf-eh), .mchip { animation: none; } .lf-in:focus { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lf-row.done + .lf-row:not(.done) .lf-in, .lf-ex.open > :not(.lf-eh), .mtchip { animation: none; } .lf-in:focus { transform: none; } }
 /* vzkaz od trenéra nahoře v tréninku */
 .lf-msg { margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--gold, #f5c542) 55%, transparent); background: color-mix(in srgb, var(--gold, #f5c542) 12%, var(--surface)); animation: msgIn .45s cubic-bezier(.2, 1.4, .4, 1) both; }
 .lf-msg p { margin: 4px 0 0; white-space: pre-line; }
@@ -991,3 +991,11 @@ details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
 }
 /* úzký telefon (iPhone SE): datum v horní liště pryč, ať je vidět výběr skupiny */
 @media (max-width: 350px) { .top .top-date { display: none; } .catsw { min-width: 110px; } }
+
+/* trénink hráče: každý cvik je karta s odstupem, souhrn nezasahuje do prvního cviku, hlavička tabulky se nepřekrývá */
+.lf-stats { margin-bottom: 12px; }
+.lf-ex { padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); margin-bottom: 10px; }
+.lf-ex.open { border-color: var(--line2); }
+.lf-head { letter-spacing: .02em; }
+.lf-tbl { margin: 0 -6px; }
+.pain-b { color: var(--muted); font-weight: 600; }
