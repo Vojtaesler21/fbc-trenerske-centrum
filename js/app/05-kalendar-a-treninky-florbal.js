@@ -570,7 +570,7 @@ function AttendancePanel({ s, id }) {
   const allPresent = () => { const a = {}; players.forEach((p) => { if (!att[p.id]) a[p.id] = availability(p.id) === 'out' ? 'injured' : 'present'; }); patch('sessions', id, { attendance: a }); };
   return html`<div class="stack">
     <${Card} title="Komu je trénink určený" eyebrow="Přiřazení">
-      <${PlayerPicker} cat=${s.cat} value=${s.playerIds || []} onChange=${(v) => patch('sessions', id, { playerIds: v })} />
+      <${PlayerPicker} cat=${s.cat} value=${s.playerIds || []} onChange=${(v) => patch('sessions', id, { playerIds: v, ...(v.length === 1 && ['16:00', '17:30'].includes(s.start) ? { start: '' } : {}) })} />
     <//>
     <${Card} title="Docházka" actions=${html`<${Btn} small icon="check" onClick=${allPresent}>Doplnit ostatní jako přítomné<//>`}>
       <div class="att">${players.map((p) => html`<div class="att-r">
