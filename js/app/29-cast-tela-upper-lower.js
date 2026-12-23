@@ -98,4 +98,4 @@ function MethodTag({ e, onChange }) {
   };
 }
 /* barevný štítek typu cviku (ME / DE …) – v tréninku hráče u názvu cviku */
-const MethodChip = ({ e }) => { const m = methodOf(e); return m && METHOD_SHORT[m] ? html`<span class=${'mchip mt-' + m} title=${METHODS[m].label}>${METHOD_SHORT[m]}</span>` : null; };
+const MethodChip = ({ e }) => { const m = methodOf(e); return m && METHOD_SHORT[m] ? html`<span class=${'mtchip mt-' + m} title=${METHODS[m].label}>${METHOD_SHORT[m]}</span>` : null; };
