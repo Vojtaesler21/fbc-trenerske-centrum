@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-23', t: 'Rozdělaný trénink se po 5 h bez zápisu sám odevzdá (dřív 3 h); hráč se k němu může vrátit a upravit ho. Individuální trénink na dnes vyskočí hned po otevření aplikace (po ranním wellness) a v Dnes je nahoře se značkou „Pro tebe“.', kde: 'Hráč → Dnes', p: 1 },
   { d: '2026-12-23', t: 'Trénink v hráčské aplikaci je přehlednější: každý cvik je samostatná karta s odstupem, štítek metody (HE, RE, GPP…) už na telefonu nemizí v tečku, hlavička tabulky se nepřekrývá (série = #).', kde: 'Hráč → Dnes → trénink', p: 1 },
   { d: '2026-12-21', t: 'Zdravotní záznamy (zranění, nemoci) čtou i v databázi jen role se zdravotním oprávněním (podle Nastavení → role); ostatním trenérům je databáze nepustí.', kde: 'Nastavení → role' },
   { d: '2026-12-21', t: 'Telefon: dlouhé názvy a jména se zalamují a nepřetékají ani na nejužším displeji, větší klikací plochy (Vše, řazení tabulek, barva vzhledu), ikonová tlačítka mají popisky, pomalý signál nezdržuje start (po 7 s se použije uložená kopie).', kde: 'celá aplikace' },
