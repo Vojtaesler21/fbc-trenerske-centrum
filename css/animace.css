@@ -999,3 +999,4 @@ details.nav-g:not([open]) > summary.nav-gl::after { transform: rotate(-90deg); }
 .lf-head { letter-spacing: .02em; }
 .lf-tbl { margin: 0 -6px; }
 .pain-b { color: var(--muted); font-weight: 600; }
+.pa-tile.pa-mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
