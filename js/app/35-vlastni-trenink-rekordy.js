@@ -513,8 +513,8 @@ function MePrGoal({ b, sets }) {
 liftEvents = memoPid(liftEvents);
 ownLib = memo(ownLib);
 
-/* rozepsaný trénink bez jediného zápisu 3 h se sám ukončí (hráč v portálu / trenér u svého tréninku); čas konce = poslední zápis */
-const IDLE_END_MS = 3 * 3600 * 1000;
+/* rozepsaný trénink bez jediného zápisu 5 h se sám ukončí (hráč v portálu / trenér u svého tréninku); čas konce = poslední zápis */
+const IDLE_END_MS = 5 * 3600 * 1000;
 function autoCloseIdle() {
   const px = typeof myPx === 'function' ? myPx() : null; const mine = S.mode === 'portal' ? px && px.pid : S.mode === 'cloud' ? selfPidOf() : null;
   if (!mine) return;
@@ -525,7 +525,7 @@ function autoCloseIdle() {
     patch('results', id, { status: 'done', doneAt: last, min: Math.max(1, Math.round((last - (r.startedAt || last)) / 60000)), auto: true });
     for (const k of ['own-run', 'pself-sid']) if (pref.get(k, null) === r.sessionId) pref.set(k, null);
     const f = pref.get('pa-flow', null); if (f && f.sid === r.sessionId) pref.set('pa-flow', null);
-    if (typeof toast === 'function') toast('Trénink se po 3 h bez zápisu sám ukončil', 'ok');
+    if (typeof toast === 'function') toast('Trénink se po 5 h bez zápisu sám odevzdal – můžeš se k němu vrátit a upravit ho', 'ok');
   }
 }
 setInterval(autoCloseIdle, 5 * 60 * 1000); setTimeout(autoCloseIdle, 8000);

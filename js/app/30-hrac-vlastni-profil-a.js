@@ -256,7 +256,8 @@ function PlayerApp() {
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
   const t = today();
   const sess = sessionsList().filter((s) => !s.self).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
-  const now = sess.filter((s) => s.date >= addDays(t, -2) && s.date <= addDays(t, 1));
+  const isMine = (s) => (s.playerIds || []).length === 1 && s.playerIds[0] === pid; // individuální trénink jen pro tohoto hráče (týmový má v pub všechny hráče kategorie)
+  const now = sess.filter((s) => s.date >= addDays(t, -2) && s.date <= addDays(t, 1)).sort((a, b) => isMine(b) - isMine(a)); // individuál nahoře
   const hasW = !!wellnessFor(pid, t);
   // každý den při prvním otevření aplikace rovnou ranní wellness (jen jednou za den, jen když ještě není vyplněné)
   useEffect(() => { if (!hasW && pid && pref.get('well-auto', '') !== t) { pref.set('well-auto', t); setTimeout(() => setWell(true), 350); } }, [pid, t]);
@@ -268,7 +269,10 @@ function PlayerApp() {
   const unread = playerUnread();
   const cat = c.cat || (S.d.players[pid] || {}).cat;
   const back = (fn) => html`<button type="button" class="link" onClick=${fn}><${Icon} n="chevL" /> Zpět</button>`;
-  const todayList = sess.filter((s) => s.date === t);
+  const todayList = sess.filter((s) => s.date === t).sort((a, b) => isMine(b) - isMine(a));
+  const shown = useRef(false);
+  // nedokončený individuální trénink na dnes vyskočí hned po otevření aplikace (po wellness), jednou za otevření
+  useEffect(() => { if (hasW && !shown.current && todayList.some((s) => isMine(s) && st(s) !== 'done')) { shown.current = true; setPick(true); } }, [hasW, todayList.length]);
   const openToday = (s) => { setPick(false); setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' }); };
   const body = pid && !hasW ? html`<div class="stack"><h2 class="pa-h">Ranní wellness</h2><p class="alert alert-info">Nejdřív vyplň dnešní wellness — pak se otevře zbytek aplikace.</p><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : self ? (self.own ? html`<${PlayerOwnFlow} pid=${pid} onClose=${() => setSelf(null)} />` : html`<${SelfWorkout} pid=${pid} init=${self} onClose=${() => setSelf(null)} key=${JSON.stringify(self)} />`)
@@ -283,9 +287,9 @@ function PlayerApp() {
         ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} />`}
         ${typeof PushCard === 'function' && html`<${PushCard} compact />`}
         ${deloadActive() && html`<div class="alert alert-info"><${Icon} n="pulse" /><div><b>Máš lehčí týden</b> (do ${fmtShort(c.deload)}). Méně váhy, víc kvality — tělo se zregeneruje a pak poroste. <${Info} k="deload" /></div></div>`}
-        <h2 class="pa-h">Týmové tréninky</h2>
-        ${now.map((s) => { const x = st(s); return html`<button type="button" class=${cls('pa-tile', x === 'done' && 'done')} onClick=${() => setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' })}>
-          <${TypeTag} type=${s.type} small /><div class="grow"><b>${sessionTitle(s)}</b><span class="muted small">${relDay(s.date)}${s.start ? ' · ' + s.start : ''}${x === 'done' ? ' · hotovo' : x === 'half' ? ' · rozcvičeno' : ''}</span></div>
+        <h2 class="pa-h">Tréninky</h2>
+        ${now.map((s) => { const x = st(s); return html`<button type="button" class=${cls('pa-tile', x === 'done' && 'done', isMine(s) && 'pa-mine')} onClick=${() => setFlow({ sid: s.id, step: hasStrength(s) && (S.d.results[`${s.id}_${pid}`] || {}).status !== 'done' ? 'gym' : 'rpe' })}>
+          <${TypeTag} type=${s.type} small /><div class="grow"><b>${sessionTitle(s)}</b><span class="muted small">${isMine(s) ? 'Pro tebe · ' : ''}${relDay(s.date)}${s.start ? ' · ' + s.start : ''}${x === 'done' ? ' · hotovo' : x === 'half' ? ' · rozcvičeno' : ''}</span></div>
           <span class="btn btn-primary btn-sm">${x === 'done' ? 'Upravit' : hasStrength(s) ? 'Začít' : 'Zapsat RPE'}</span></button>`; })}
         ${!now.length && html`<p class="muted small">Dnes ani zítra nemáš týmový trénink. Celý týden najdeš v záložce Plán.</p>`}
         ${typeof OwnIllnessCard === 'function' && html`<${OwnIllnessCard} />`}
