@@ -256,7 +256,7 @@ function PlayerApp() {
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
   const t = today();
   const sess = sessionsList().filter((s) => !s.self).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
-  const isMine = (s) => (s.playerIds || []).length === 1 && s.playerIds[0] === pid; // individuální trénink jen pro tohoto hráče (týmový má v pub všechny hráče kategorie)
+  const isMine = (s) => (s.playerIds || []).includes(pid) && (s.ind === 1 || (s.playerIds || []).length === 1); // individuální = trenér vybral hráče (ind); starší záznamy bez ind: jediný hráč
   const now = sess.filter((s) => s.date >= addDays(t, -2) && s.date <= addDays(t, 1)).sort((a, b) => isMine(b) - isMine(a)); // individuál nahoře
   const hasW = !!wellnessFor(pid, t);
   // každý den při prvním otevření aplikace rovnou ranní wellness (jen jednou za den, jen když ještě není vyplněné)

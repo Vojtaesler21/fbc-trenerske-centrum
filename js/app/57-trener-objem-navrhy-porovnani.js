@@ -71,7 +71,7 @@ function MissedToday() {
   const [, re] = useState(0), t = today(), now = new Date().toTimeString().slice(0, 5), sent = pref.get('miss-' + t, {});
   const rows = [];
   for (const s of sessionsList()) {
-    if (s.date !== t || !inScope(s.cat) || !hasStrength(s) || (s.start && s.start > now)) continue;
+    if (s.date !== t || !inScope(s.cat) || !hasStrength(s) || (s.start && s.start > now && (s.playerIds || []).length !== 1)) continue; // individuál (1 hráč) je na seznamu celý den, čas se neřeší
     for (const p of sessionPlayers(s)) if ((S.d.results[`${s.id}_${p.id}`] || {}).status !== 'done') rows.push({ s, p });
   }
   if (!rows.length) return null;

@@ -192,7 +192,7 @@ function SessionView({ id }) {
         ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div></details>
       <div class="sess-actions">
         <${Seg} value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
-        <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${!!s.published} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům</span></label>
+        <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${isPublic(s)} disabled=${!s.published && isPublic(s)} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům${!s.published && isPublic(s) ? ' (automaticky – trénink je pro vybrané hráče)' : ''}</span></label>
         </div>
       </div>
     </header>
@@ -550,7 +550,7 @@ function GymResults({ s, id }) {
   const rows = players.map((p) => ({ p, r: S.d.results[`${id}_${p.id}`] }));
   const done = rows.filter((x) => x.r && x.r.status === 'done').length;
   return html`<div class="stack">
-    <div class="row between wrap"><span class="muted"><b>${done}</b> z ${players.length} hráčů odevzdalo · hráči zapisují váhy ve své aplikaci${s.published ? '' : html` — <b class="tone-warn">trénink zatím nevidí, zapni „Zpřístupnit hráčům“</b>`}</span></div>
+    <div class="row between wrap"><span class="muted"><b>${done}</b> z ${players.length} hráčů odevzdalo · hráči zapisují váhy ve své aplikaci${isPublic(s) ? '' : html` — <b class="tone-warn">trénink zatím nevidí, zapni „Zpřístupnit hráčům“</b>`}</span></div>
     <div class="tbl-w"><table class="tbl"><thead><tr><th>Hráč</th><th>Stav</th>${exs.map((e) => html`<th>${e.name || '—'}</th>`)}<th>RPE</th></tr></thead><tbody>
       ${rows.map(({ p, r }) => html`<tr><td><b>${p.name}</b></td><td>${r ? html`<${Pill} tone=${r.status === 'done' ? 'ok' : 'warn'}>${r.status === 'done' ? 'Odevzdáno' : 'Rozepsáno'}<//>` : html`<span class="muted">—</span>`}</td>
         ${exs.map((e) => { const ef = effectiveEx(e, p.id); if (!ef) return html`<td class="muted small">vynechává</td>`; const log = (r && r.log && r.log[e.id]) || []; return html`<td class="tnum small">${ef.modded ? html`<span class="pill pill-info" title=${modSummary(exMod(e, p.id))}>U</span> ` : ''}${log.length ? `${log.filter((x) => x.done).length}/${(ef.sets || []).length}${logSummary(log) ? ' · ' + logSummary(log) : ''}` : '—'}${log.some((x) => x && x.flag === 'hard') ? html` <span class="pill pill-bad" title="Hráč zapsal sérii výrazně těžší než plán">přetížení</span>` : ''}</td>`; })}

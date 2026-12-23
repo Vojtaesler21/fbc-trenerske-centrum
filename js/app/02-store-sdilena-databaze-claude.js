@@ -267,10 +267,13 @@ function afterWrite(col, id, deleted, prev) {
     pubTimers._roster = setTimeout(syncRoster, 1500);
   }
 }
+/* trénink vidí hráči, když je zveřejněný, nebo když je určený vybraným hráčům (individuální) a není rozpracovaný */
+// shortcut: osobní tréninky (self/own/pself/client) a fyzio se nezveřejňují samy – pub čtou všichni členové a fyzio má v textu zdraví
+const isPublic = (s) => !!s && !!(s.published || ((s.playerIds || []).length && s.status !== 'draft' && s.type !== 'fyzio' && !s.self && !s.own && !['self', 'pself', 'client'].includes(s.src)));
 function syncPub(id) {
   const s = S.d.sessions[id];
   const has = !!S.d.pub[id];
-  if (!s || !s.published) { if (has) del('pub', id); return; }
+  if (!isPublic(s)) { if (has) del('pub', id); return; }
   const view = pubView(s);
   const prev = S.d.pub[id];
   const strip = (o) => { if (!o) return o; const { updatedAt, updatedBy, ...r } = o; return JSON.stringify(r); };
@@ -295,7 +298,7 @@ function pubView(s) {
   const v = {
     date: s.date || '', start: s.start || '', duration: s.duration || null, type: s.type, cat: s.cat || null,
     title: s.title || '', focus: s.focus || '', location: s.location || '', playerIds: assigned,
-    notesForPlayers: s.notesForPlayers || '',
+    notesForPlayers: s.notesForPlayers || '', ind: (s.playerIds || []).length ? 1 : 0, // 1 = určený vybraným hráčům (individuální)
   };
   if (s.type === 'gym' || (s.blocks && s.blocks.length)) {
     v.blocks = (s.blocks || []).map((b) => ({

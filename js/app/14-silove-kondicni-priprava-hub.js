@@ -76,7 +76,7 @@ function ScSessions() {
     <div class="slist">${list.map((s) => { const c = compliance(s); const ex = (s.blocks || []).reduce((a, b) => a + (b.exercises || []).length, 0); return html`<button type="button" class="srow" onClick=${() => go('t-' + s.id)}>
       <span class="srow-d"><b>${s.date ? relDay(s.date) : 'Bez data'}</b><span>${s.start || ''}</span></span><${TypeTag} type=${s.type} small />
       <span class="srow-t"><b>${sessionTitle(s)}</b><span class="muted">${catById(s.cat).short} · ${(s.playerIds || []).length ? (s.playerIds.length === 1 ? 'individuál · ' + playerName(s.playerIds[0]) : s.playerIds.length + ' hráčů') : 'celá kategorie'}${ex ? ' · ' + ex + ' cviků' : ''}</span></span>
-      ${s.published && html`<${Icon} n="eye" size=${15} cls="muted" />`}${c && html`<${Pill} tone=${c.done === c.total ? 'ok' : c.done ? 'warn' : 'mute'}>${c.done}/${c.total}<//>`}</button>`; })}
+      ${isPublic(s) && html`<${Icon} n="eye" size=${15} cls="muted" />`}${c && html`<${Pill} tone=${c.done === c.total ? 'ok' : c.done ? 'warn' : 'mute'}>${c.done}/${c.total}<//>`}</button>`; })}
       ${!list.length && html`<${Empty} icon="dumbbell" title=${when === 'up' ? 'Nic naplánovaného' : 'Zatím žádné proběhlé jednotky'} />`}${hid > 0 && html`<p class="muted small">+ ${hid} dalších jednotek z programů je v kalendáři</p>`}</div>
   </div>`;
 }
