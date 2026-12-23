@@ -20,6 +20,7 @@ const isOpenGymDay = (d) => !!OPEN_GYM.days[fromISO(d).getDay()];
 function teamGymBase(date, cat) {
   return { type: 'gym', cat: cat || defaultCat(), date, start: '16:00', duration: 60, title: 'Týmový gym', team: true, mandatory: true, focus: '', location: '', status: 'planned', published: true, playerIds: [], createdBy: S.me.id, createdAt: Date.now(), blocks: GYM_TEMPLATE() };
 }
+function newTeamGym(date, cat) { const id = uid(); put('sessions', id, teamGymBase(date || today(), cat)); go('t-' + id); return id; }
 function seasonEnd() { const m = /(\d{4})\s*\/\s*(\d{2,4})/.exec(cfg().season || ''); const y = m ? (m[2].length === 2 ? 2000 + Number(m[2]) : Number(m[2])) : fromISO(today()).getFullYear() + 1; return `${y}-06-30`; }
 function planWednesdays(cat) {
   const c = cat || defaultCat();
@@ -32,32 +33,29 @@ function planWednesdays(cat) {
   toast(`Naplánováno ${dates.length}× týmový gym (každá středa)`);
 }
 
-/* ---------- nový trénink: den → skupina → typ → Vytvořit (obsah se doplní až v tréninku) ---------- */
-function QuickPlan({ date, cat, onClose }) {
-  const cats = categories().filter((c) => myCats().includes(c.id));
-  const [d, setD] = useState(date || today());
-  const [c, setC] = useState(cat || defaultCat());
-  const types = typesFor(c).map(([k]) => k);
-  const last = pref.get('lasttype', 'florbal');
-  const [t, setT0] = useState(last);
-  const tt = types.includes(t) ? t : types[0];
-  const T = (k) => (SESSION_TYPES[k] || SESSION_TYPES.jine).color;
-  const create = () => { pref.set('lasttype', tt); onClose(); newSession(tt, d, c); };
-  const nextOpen = () => { let x = d < today() ? today() : d; while (!isOpenGymDay(x)) x = addDays(x, 1); return x; };
-  return html`<${Modal} title="Nový trénink" onClose=${onClose} footer=${html`<${Btn} kind="primary" icon="plus" onClick=${create}>Vytvořit<//>`}>
-    <div class="qp">
-      <${Field} label="Den"><input type="date" class="inp" value=${d} onChange=${(e) => e.target.value && setD(e.target.value)} /><//>
-      <div class="qp-l">Skupina</div>
-      <div class="qp-chips">${cats.map((x) => html`<button type="button" class=${cls('chip', x.id === c && 'on')} onClick=${() => setC(x.id)}>${x.name}</button>`)}</div>
-      <div class="qp-l">Typ</div>
-      <div class="qp-chips">${types.map((k) => html`<button type="button" class=${cls('chip', k === tt && 'on')} onClick=${() => setT0(k)}><span class="ttag-dot" style=${`--tc:${T(k)}`}></span> ${SESSION_TYPES[k].label}</button>`)}</div>
-      <div class="qp-more"><button type="button" class="link" onClick=${() => { onClose(); planWednesdays(c); }}>Týmový gym každou středu…</button><button type="button" class="link" onClick=${() => { onClose(); openGym(nextOpen()); }}>Dobrovolný gym (rezervace)</button></div>
-    </div>
-  <//>`;
-}
+/* ---------- nabídka „Nový trénink“ ---------- */
 function NewSessionMenu({ date, cat, label = 'Nový trénink', kind = 'primary' }) {
   const [open, setOpen] = useState(false);
-  return html`<div class="menu-w"><${Btn} kind=${kind} icon="plus" onClick=${() => setOpen(true)}>${label}<//>${open && html`<${QuickPlan} date=${date} cat=${cat} onClose=${() => setOpen(false)} />`}</div>`;
+  const d = date || today();
+  const allowed = typesFor(cat || defaultCat()).map(([k]) => k);
+  const T = (k) => (SESSION_TYPES[k] || SESSION_TYPES.jine).color;
+  const pick = (fn) => () => { setOpen(false); fn(); };
+  const nextOpen = () => { let x = d < today() ? today() : d; while (!isOpenGymDay(x)) x = addDays(x, 1); return x; };
+  const main = [
+    allowed.includes('florbal') && ['florbal', 'Florbal trénink', null, () => newSession('florbal', d, cat)],
+    allowed.includes('gym') && ['gym', 'Týmový gym', 'povinný', () => newTeamGym(d, cat)],
+    allowed.includes('gym') && ['gym', 'Týmový gym každou středu…', 'do konce sezony', () => planWednesdays(cat)],
+    ['gym', 'Dobrovolný gym', 'Po 15–17 · Pá 12:30–17:00 · rezervace', () => openGym(nextOpen())],
+    allowed.includes('zapas') && ['zapas', 'Zápas', 'jinak přijde automaticky', () => newSession('zapas', d, cat)],
+  ].filter(Boolean);
+  const more = allowed.filter((k) => !['florbal', 'gym', 'zapas'].includes(k));
+  return html`<div class="menu-w">
+    <${Btn} kind=${kind} icon="plus" onClick=${() => setOpen(!open)} aria-expanded=${open}>${label}<//>
+    ${open && html`<div class="menu" onMouseLeave=${() => setOpen(false)}>
+      ${main.map(([k, l, sub, fn]) => html`<button type="button" class="menu-i" onClick=${pick(fn)}><span class="ttag-dot" style=${`--tc:${T(k)}`}></span><span class="grow">${l}${sub && html`<span class="menu-sub">${sub}</span>`}</span></button>`)}
+      ${more.length > 0 && html`<div class="menu-sep">Další</div>${more.map((k) => html`<button type="button" class="menu-i" onClick=${pick(() => newSession(k, d, cat))}><span class="ttag-dot" style=${`--tc:${T(k)}`}></span>${SESSION_TYPES[k].label}</button>`)}`}
+    </div>`}
+  </div>`;
 };
 
 /* ---------- rezervace dobrovolného gymu ---------- */

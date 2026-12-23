@@ -94,7 +94,6 @@ function CalendarView() {
   const [mode, setMode] = useState(pref.get('calmode', 'week'));
   const [anchor, setAnchor] = useState(today());
   const [types, setTypes] = useState([]);
-  const [qp, setQp] = useState(null); // den, pro který se zakládá trénink
   const [selDay, setSelDay] = useState(null); // vybraný den týdne (telefon: dole jen on)
   const setM = (m) => { setMode(m); pref.set('calmode', m); };
   const list = sessionsList().filter((s) => inScope(s.cat) && (!types.length || types.includes(s.type)));
@@ -116,7 +115,7 @@ function CalendarView() {
     <div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => {
       const d = addDays(ws, i); const items = byDate[d] || [];
       return html`<div id=${'wd-' + d} class=${cls('wday', d === today() && 'is-today', !items.length && 'is-empty', d !== sel && 'wday-off')}>
-        <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => setQp(d)}><${Icon} n="plus" size=${14} /></button></div>
+        <div class="wday-h"><span class="wday-n">${DAYS[i]}</span><span class="wday-d">${fromISO(d).getDate()}.</span><button type="button" class="wday-add" title=${'Přidat trénink ' + fmtDate(d)} aria-label=${'Přidat trénink ' + fmtDate(d)} onClick=${() => newSession(pref.get('lasttype', 'florbal'), d)}><${Icon} n="plus" size=${14} /></button></div>
         <div class="wday-b">${indivGroup(items).map((s) => html`<${CalChip} s=${s} />`)}${typeof OpenGymDay === 'function' && html`<${OpenGymDay} d=${d} />`}${!items.length && !(typeof isOpenGymDay === 'function' && isOpenGymDay(d)) && html`<span class="wday-empty">Volno</span>`}</div>
       </div>`;
     })}</div>`;
@@ -146,7 +145,6 @@ function CalendarView() {
     <${PeriodsView} embedded />
   </div>`;
   return html`<div class="page">
-    ${qp && html`<${QuickPlan} date=${qp} onClose=${() => setQp(null)} />`}
     <${PageHead} eyebrow="Tréninkový proces" title="Kalendář" sub="Florbal, gym, pohybovka, regenerace i zápasy na jednom místě." actions=${html`<${Btn} icon="download" title="Tréninky do kalendáře v telefonu (.ics)" onClick=${() => icsDownload(list, 'FBC Strakonice')}>Do telefonu<//><${LiveCalBtn} /><${WeekTemplateBtn} anchor=${anchor} /><${NewSessionMenu} date=${mode === 'week' ? (anchor < ws ? ws : anchor) : today()} />`} />
     <div class="calbar">
       <div class="row gap-s"><${Btn} icon="chevL" title="Předchozí" onClick=${() => shift(-1)} /><${Btn} small onClick=${() => setAnchor(today())}>Dnes<//><${Btn} icon="chevR" title="Další" onClick=${() => shift(1)} /><h2 class="calbar-t">${title}</h2></div>
@@ -178,14 +176,13 @@ function SessionView({ id }) {
     <header class="sess-h" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
       <div class="sess-h-top"><${TypeTag} type=${s.type} /><${Pill} tone=${s.status === 'done' ? 'ok' : s.status === 'draft' ? 'mute' : 'accent'}>${SESSION_STATUS[s.status || 'planned']}<//>${s.published && html`<${Pill} tone="info"><${Icon} n="eye" size=${12} /> Vidí hráči<//>`}</div>
       <${TF} cls="sess-title" value=${s.title} placeholder=${`Název (např. ${isGym ? 'Síla · spodní polovina' : 'Herní trénink'})`} onCommit=${P('title')} />
-      <details class="sess-more sess-edit"><summary><span class="sess-sum">${s.date ? fmtDate(s.date) : 'Bez data'}${s.start ? ' · ' + s.start : ''}${s.duration ? ' · ' + s.duration + ' min' : ''}${s.location ? ' · ' + s.location : ''}</span> <span class="link">upravit</span></summary>
       <div class="sess-meta">
         <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
         <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
         <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
         ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
       </div>
-      <div class="sess-meta">
+      <details class="sess-more" open=${!!(s.focus || s.notesForPlayers)}><summary>Další nastavení: <b>${catById(s.cat).name} · ${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).label}</b> <span class="link">změnit</span></summary><div class="sess-meta">
         <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
         <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
       </div>
