@@ -25,7 +25,7 @@ const SportSwitch = ({ value, onChange }) => html`<${Seg} value=${value} onChang
 /* karty o posilování na Přehledu jen v silovce, sbalené na jeden řádek */
 function GymAlerts() {
   const [sport] = useSport();
-  return sport === 'silovka' ? html`<${MissedToday} /><${StagnationCard} />` : null;
+  return sport === 'silovka' ? html`<${AdjustSuggest} /><${MissedToday} /><${StagnationCard} />` : null;
 }
 function SportNav({ mq, render }) {
   const [sport, setSport] = useSport();

@@ -144,7 +144,6 @@ function Dashboard() {
     <${CoachCardNudge} />
     <${NewsNudge} />
     <${CoachWellNudge} />
-    <${AdjustSuggest} />
     <${GymAlerts} />
     <${GoalsPending} />
     <${AnonFeedback} />

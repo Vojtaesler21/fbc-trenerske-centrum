@@ -60,7 +60,7 @@ function AdjustSuggest() {
   if (!items.length) return null;
   const hide = (k) => { pref.set('adj-x', { ...hid, [k]: 1 }); re((x) => x + 1); };
   const apply = ({ s, p, k, why }) => { patch('sessions', s.id, { blocks: s.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map((e) => (exMod(e, p.id) ? e : { ...e, mods: { ...e.mods, [p.id]: { mode: 'pct', pct: adjPct(why), note: 'Sníženo: ' + why.join(', ') } } })) })) }); hide(k); toast('Upraveno: ' + p.name + ' ' + adjPct(why).replace('-', '−') + ' %'); };
-  return html`<${Card} title="Návrhy úprav" eyebrow="Stačí potvrdit · −20 %, jen spánek −10 %">
+  return html`<${Card} fold title="Návrhy úprav" eyebrow="Stačí potvrdit · −20 %, jen spánek −10 %">
     <div class="adj-l">${items.map((x) => html`<div class="adj-i"><div class="grow"><b>${x.p.name}</b><div class="muted small">${sessionTitle(x.s)} · ${x.s.date === t ? 'dnes' : 'zítra'} · ${x.why.join(', ')}</div></div>
       <${Btn} small kind="primary" onClick=${() => apply(x)}>${adjPct(x.why).replace('-', '−')} %<//><${Btn} small onClick=${() => hide(x.k)}>Ne<//></div>`)}</div>
   <//>`;
