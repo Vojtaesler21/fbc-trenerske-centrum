@@ -52,6 +52,7 @@ const fmtTs = (ts) => { if (!ts) return ''; const d = new Date(ts); return `${d.
 
 /* ---------- klubové číselníky ---------- */
 const DEFAULT_CATEGORIES = [
+  { id: 'prip', name: 'Přípravka', short: 'PŘ', motto: 'Pohyb a hra', accounts: false },
   { id: 'mele', name: 'Mladší elévové', short: 'ME', motto: 'První herní zkušenosti', accounts: false },
   { id: 'sele', name: 'Starší elévové', short: 'SE', motto: 'Radost ze hry a dovednosti', accounts: false },
   { id: 'mz', name: 'Mladší žáci', short: 'MŽ', motto: 'Dovednosti v herním kontextu', accounts: true },

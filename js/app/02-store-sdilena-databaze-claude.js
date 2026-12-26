@@ -460,7 +460,7 @@ function painRecent(pid, days = 7) {
   return false;
 }
 const medExtra = (p) => S.ui.cat === 'all' && medOnly() && !myCats().includes(p.cat) && (activeInjuries(p.id).length > 0 || painRecent(p.id));
-const scopeCats = () => (S.ui.cat === 'all' ? myCats() : [S.ui.cat]);
+const scopeCats = () => (S.ui.cat !== 'all' ? [S.ui.cat] : location.hash === '#reporty' ? myCats().filter(isReportCat) : myCats()); // reporty jen pro starší (71)
 const inScope = (cat) => !cat || scopeCats().includes(cat);
 
 const playersList = (cat, includeInactive) => Object.entries(S.d.players)
@@ -643,6 +643,13 @@ function seedDemo() {
     S.d.wellness[`${d}_dor`] = doc;
   }
   S.d.med['demo-m1'] = { pid: pids[5], date: addDays(t, -9), area: 'Stehno – zadní', side: 'L', type: 'Svalové', mechanism: 'Sprint v zápase', severity: 'Střední', status: 'active', stage: 3, expectedReturn: addDays(t, 10), diagnosis: 'Natažení hamstringu 1. stupně', plan: 'Nordic hamstring progresivně, běžecká ABC bez maxima.', notes: [] };
+  /* starší elévové: jednoduchý režim mladších kategorií (71) */
+  const kids = ['Ála', 'Bedřich', 'Cyril', 'Dita', 'Emil', 'Filip', 'Hugo', 'Ivo', 'Jáchym', 'Kuba'].map((n, i) => { S.d.players['demo-k' + i] = { name: 'Dítě ' + n, cat: 'sele', year: '2016', active: true }; return 'demo-k' + i; });
+  [[-2, 'florbal', 'Vedení míčku a hra', 'Trenér Novák', 8], [-5, 'pohyb', 'Opičí dráha a vybíjená', 'Trenér Malý', 7], [-9, 'florbal', 'Střelba', 'Trenér Novák', 0], [3, 'florbal', 'Hra 3 na 3', 'Trenér Malý', 0]].forEach(([d, type, title, coach, n], i) => {
+    S.d.sessions['demo-e' + i] = { type, cat: 'sele', date: addDays(t, d), start: '16:30', duration: 60, title, coach, focus: '', status: d < 0 ? 'done' : 'planned', items: type === 'pohyb' ? YOUNG_POHYB.map((x) => ({ ...x, id: uid() })) : [{ id: uid(), title: 'Honička s míčkem', mode: 'warmup', minutes: 10 }, { id: uid(), title: 'Hra 3 na 3', mode: 'game', minutes: 25, dev: 'Bez obránce', hob: 'Hra na čtyři branky' }],
+      ...(n ? { attendance: Object.fromEntries(kids.map((k, j) => [k, j < n ? 'present' : 'absent'])) } : {}) };
+  });
+  const dm = dmBlock(t); S.d.periods[dmId('sele', dm)] = { cat: 'sele', title: dm.title, start: dm.start, end: dm.end, principles: 'Vedení míčku se zvednutou hlavou\nHledání volného prostoru', pohyb: 'Kotouly a rovnováha\nRychlé starty', groups: { vyk: 'Rozhodování 2 na 1', roz: 'Jistota s míčkem', hob: 'Radost ze hry' }, successCriteria: '', evaluations: [] };
   S.d.drills['demo-d1'] = { title: 'Rozehrávka 2–1–2', folder: 'Rozehrávka', focus: 'Šířka, načasování a podpora hráče s míčkem', duration: 10, mode: 'game', scope: 'club', board: demoBoard(), description: 'Obránci rozehrávají přes střed, křídla drží šířku.' };
   [['Rozcvička ve dvojicích', 'prucv', 'warmup', 10, 'Přihrávka a pohyb', 'Dvojice přes šířku hřiště, přihrávka a náběh.'], ['Střelba z první', 'prucv', 'skill', 15, 'Rychlé zakončení', 'Dvě řady, přihrávka zpoza brány, střelba bez zpracování.\nPo 5 střelách vyměnit strany.'], ['Uvolnění 1 na 1', 'dovednosti', 'skill', 12, 'Krytí míčku tělem', ''], ['Hra 3 na 3 na malé branky', 'pruhry', 'game', 15, 'Rychlý přechod po zisku', 'Hřiště 20 × 14 m, střídat po 45 s.']]
     .forEach(([title, section, mode, duration, focus, description], i) => { S.d.drills['demo-d' + (i + 2)] = { title, section, mode, duration, focus, description, scope: 'club', board: null, ...(i === 1 ? { coachingPoints: 'Hokejka na zemi před střelou\nOči na bránu' } : {}) }; });
@@ -669,9 +676,9 @@ function demoBoard() {
 }
 const hasStrength = (s) => !!s && (s.blocks || []).some((b) => (b.exercises || []).length > 0);
 const defaultCat = () => (S.ui.cat !== 'all' ? S.ui.cat : (categories().find((c) => myCats().includes(c.id) && playersList(c.id).length) || { id: myCats()[0] }).id);
-/* mladší kategorie (elévové až mladší žáci): pohybovka místo gymu, bez fyzia */
-const YOUNG_CATS = ['mele', 'sele', 'mz', 'mzky'];
-const isYoung = (cat) => !!cat && (YOUNG_CATS.includes(cat) || !!(categories().find((c) => c.id === cat) || {}).young);
+/* mladší kategorie (přípravka až mladší žáci): pohybovka místo gymu, bez fyzia; pozná se i podle názvu (kategorie přidané v Nastavení) */
+const YOUNG_CATS = ['prip', 'mele', 'sele', 'mz', 'mzky'];
+const isYoung = (cat) => { if (!cat) return false; const c = categories().find((x) => x.id === cat) || {}; return YOUNG_CATS.includes(cat) || !!c.young || /pripravk|elev|mladsi za[ck]/.test(normTxt(c.name)); };
 const YOUNG_TYPES = ['florbal', 'pohyb', 'zapas', 'regen', 'jine'];
 const typesFor = (cat) => Object.entries(SESSION_TYPES).filter(([k]) => !isYoung(cat) || YOUNG_TYPES.includes(k));
 const olderInScope = () => playersInScope().filter((p) => !isYoung(p.cat));
