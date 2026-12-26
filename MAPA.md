@@ -38,9 +38,9 @@ ICONS:5 Icon:52 Btn:56 TF:63 Field:76 Sel:79 TimeSel:86 Seg:93 Pill:96 TypeTag:9
 04 · TAKTICKÁ TABULE — florbalové hřiště 40 × 20 m (1000 × 500)
 M:5 emptyBoard:6 smoothPath:11 simplify:24 r1:31 VERT_MQ:35 useVertBoard:36 upright:43 Rink:45 Equip:64 Token:84 Drawing:97 Trails:117 BoardSVG:130 BoardView:150 BoardEditor:211
 
-## `js/app/05-kalendar-a-treninky-florbal.js` (689 ř.)
+## `js/app/05-kalendar-a-treninky-florbal.js` (735 ř.)
 05 · KALENDÁŘ A TRÉNINKY (florbal, gym, pohybovka, zápas…)
-POHYB_TEMPLATE:5 GYM_SKELETON:13 skelEx:20 GYM_TEMPLATE:21 newSession:23 duplicateSession:37 WED_SLOTS:49 repeatWednesday:50 sessionTitle:65 icsText:67 icsDownload:77 sessionMinutes:82 RUN_SRC:86 runningSids:87 SessionChip:88 CalendarView:96 SessionView:163 clockAdd:247 txtLines:253 itemFromDrill:255 ItemsEditor:257 drillFromItem:326 PlanItem:329 GymProgram:376 exFromBase:383 BlocksEditor:384 parseQuick:417 MOD_MODES:425 exMod:426 NM_BUSY:429 needsMethod:430 altEx:431 effectiveEx:437 modSummary:451 ModsEditor:452 sessionRiskFor:468 MVT:477 mvtFor:478 lvPoints:479 lvProfile:492 VbtCard:502 LibPick:537 GymExRow:544 GymResults:612 AttendancePanel:628 RpePanel:649 FeedbackPanel:674
+POHYB_TEMPLATE:5 GYM_SKELETON:13 skelEx:20 GYM_TEMPLATE:21 newSession:23 duplicateSession:37 WED_SLOTS:49 repeatWednesday:50 sessionTitle:65 icsText:67 icsDownload:77 sessionMinutes:82 RUN_SRC:86 runningSids:87 SessionChip:88 CalendarView:96 SessionView:163 clockAdd:251 txtLines:257 itemFromDrill:259 ITEM_NOTES:262 ItemsEditor:271 drillFromItem:344 PlanItem:347 PlanViewer:397 GymProgram:422 exFromBase:429 BlocksEditor:430 parseQuick:463 MOD_MODES:471 exMod:472 NM_BUSY:475 needsMethod:476 altEx:477 effectiveEx:483 modSummary:497 ModsEditor:498 sessionRiskFor:514 MVT:523 mvtFor:524 lvPoints:525 lvProfile:538 VbtCard:548 LibPick:583 GymExRow:590 GymResults:658 AttendancePanel:674 RpePanel:695 FeedbackPanel:720
 
 ## `js/app/06-hraci-soupiska-profil-kondicni.js` (253 ř.)
 06 · HRÁČI — soupiska, profil, kondiční karta, testy
@@ -298,9 +298,9 @@ SPORT_GYM:3 sportMin:4 sportAt:5 useSport:10 SportSwitch:24 GymAlerts:26 SportNa
 
 RPE_FROM:3 RPE_TYPES:4 GRADES:5 sessionSpan:6 wasAbsent:7 rpeOwed:9 rpeDue:16 fbFlush:18 fbSend:26 RpeGate:27 activeNow:37 useActiveNow:48
 
-## `js/app/70-trenink-z-papiru.js` (241 ř.)
+## `js/app/70-trenink-z-papiru.js` (263 ř.)
 70 · TRÉNINK Z PAPÍRU + ZÁSOBNÍK VEDLE PLÁNU
-PAPER_MODES:10 paperMode:19 PAPER_TIME:20 RE_RANGE:21 RE_START:22 RE_MIN:23 RE_LEAD:25 RE_TAIL:26 RE_TAIL_NO:27 minOf:28 trimSep:29 isDetail:31 paperLine:34 paperDrill:62 paperParse:68 paperItem:92 drillsFor:97 paperBase:98 QuickItem:101 PAPER_HINT:116 usePaperText:118 PaperModal:123 PaperItems:134 RE_DOSE:163 paperGymParse:164 paperGymMerge:195 PaperGym:206 DrillSide:219
+PAPER_MODES:10 paperMode:19 PAPER_TIME:20 RE_RANGE:21 RE_START:22 RE_MIN:23 RE_LEAD:25 RE_TAIL:26 RE_TAIL_NO:27 minOf:28 trimSep:29 isDetail:31 paperLine:34 PAPER_LABELS:63 paperLabel:72 paperXps:78 paperDrill:79 paperParse:85 paperItem:114 drillsFor:119 paperBase:120 QuickItem:123 PAPER_HINT:138 usePaperText:140 PaperModal:145 PaperItems:156 RE_DOSE:185 paperGymParse:186 paperGymMerge:217 PaperGym:228 DrillSide:241
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================

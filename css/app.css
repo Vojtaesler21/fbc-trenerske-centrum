@@ -400,6 +400,16 @@ button.list-i:hover { background: var(--surface2); }
 .pit-name { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; font-size: 17px; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere; }
 .pit-name:hover { color: var(--accent); }
 .pit-m { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--muted); }
+.pre-l { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
+.pit-s { flex: none; font-weight: 700; font-size: 16px; color: var(--ink2); min-width: 46px; }
+.pit-short { padding: 8px 12px; } .pit-short + .pit-short { margin-top: -4px; }
+.pit-more summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--accent); padding: 4px 0; }
+/* prohlížení cvičení */
+.pv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 26px; align-items: start; font-size: 17px; line-height: 1.5; }
+.pv-nob { grid-template-columns: minmax(0, 760px); }
+.pv-x { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pv-x h3 { font-size: 21px; color: var(--accent); margin-bottom: 3px; }
+.pv-t { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
 .pit-min { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); flex: none; }
 .pit-min .inp { width: 58px; min-height: 36px; padding: 4px 6px; text-align: center; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
 .pit-min .inp::-webkit-inner-spin-button { display: none; }
@@ -446,6 +456,8 @@ button.list-i:hover { background: var(--surface2); }
 .paper-opt { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 @media (max-width: 760px) {
   .paper { grid-template-columns: minmax(0, 1fr); }
+  .pv { grid-template-columns: minmax(0, 1fr); gap: 16px; } .pv-b { order: -1; }
+  .pit-short .pit-t { flex: 1 1 55%; }
   .paper-in .inp { height: 200px; } .paper-r .sel { margin-left: 19px; }
   .paper-r { flex-wrap: wrap; } .paper-r > .grow { flex: 1 1 60%; }
   .pit-h { flex-wrap: wrap; gap: 8px 10px; } .pit-t { flex: 1 1 calc(100% - 44px); }
