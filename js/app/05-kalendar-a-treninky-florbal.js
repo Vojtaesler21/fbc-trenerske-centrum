@@ -160,11 +160,72 @@ function CalendarView() {
 }
 
 /* ---------- Detail tréninku ---------- */
+/* nové rozvržení (souhrn, plán s časy, přepis z papíru) má jen florbalový trénink; kondice, gym a zápas zůstávají v původním */
+const planLook = (s) => s.type === 'florbal' && !((s.blocks || []).length > 0 && !(s.items || []).length);
+function PlanHead({ s, id, P }) {
+  const [edit, setEdit] = useState(() => !s.title); // nový trénink: údaje rovnou otevřené
+  return html`<header class="sess-h" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
+    <div class="sess-h-top"><${TypeTag} type=${s.type} /><span class="grow"></span><${Btn} small icon=${edit ? 'check' : 'edit'} aria-expanded=${edit} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit údaje'}<//></div>
+    <${TF} cls="sess-title" value=${s.title} placeholder="Název (např. Herní trénink)" onCommit=${P('title')} />
+    ${!edit && html`<div class="sess-facts">
+      <span><${Icon} n="cal" size=${16} /><b>${s.date ? fmtDate(s.date, { weekday: true }) : 'Bez data'}</b></span>
+      ${(s.start || s.duration) && html`<span><${Icon} n="clock" size=${16} /><b class="tnum">${s.start || ''}${s.start && num(s.duration) ? '–' + clockAdd(s.start, num(s.duration)) : ''}</b>${num(s.duration) ? html`<span class="muted">${s.duration} min</span>` : ''}</span>`}
+      ${s.location && html`<span><${Icon} n="pin" size=${16} />${s.location}</span>`}
+      <span><${Icon} n="users" size=${16} />${catById(s.cat).name}</span>
+    </div>
+    ${s.focus && html`<div class="sess-line"><${Icon} n="target" size=${16} /><span class="pre-l"><b>Hlavní fokus:</b> ${s.focus}</span></div>`}
+    ${s.focus2 && html`<div class="sess-line"><${Icon} n="flag" size=${16} /><span class="pre-l"><b>Vedlejší fokus:</b> ${s.focus2}</span></div>`}
+    ${s.notes && html`<div class="sess-line"><${Icon} n="edit" size=${16} /><span class="pre-l"><b>Trenérské poznámky:</b> ${s.notes}</span></div>`}
+    ${s.notesForPlayers && html`<div class="sess-line"><span aria-hidden="true">📣</span><span><b>Vzkaz hráčům:</b> ${s.notesForPlayers}</span></div>`}`}
+    ${edit && html`<div class="sess-ed"><div class="sess-meta">
+      <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
+      <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
+      <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
+      <${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, venku…" onCommit=${P('location')} /><//>
+      <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
+      <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
+    </div>
+    <${Field} label="Hlavní fokus" wide><${TF} multiline rows=${2} value=${s.focus} placeholder="Co chceme dnes dostat do hry?" onCommit=${P('focus')} /><//>
+    <${Field} label="Vedlejší fokus" wide><${TF} value=${s.focus2} placeholder="Např. 1v1, rozhodování hráče" onCommit=${P('focus2')} /><//>
+    <${Field} label="Trenérské poznámky" hint="Hráčům se v aplikaci neukazují" wide><${TF} multiline rows=${3} value=${s.notes} placeholder="Kdo co vede, jak podávat zpětnou vazbu, na co myslet…" onCommit=${P('notes')} /><//>
+    <${Field} label="📣 Vzkaz pro hráče" hint="Hráči ho uvidí nahoře v tréninku a přijde jim oznámení" wide><${TF} multiline rows=${2} value=${s.notesForPlayers} placeholder="Co si přinést, na co se soustředit, změna času…" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
+    <div class="row gap-s wrap"><label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t"></span><span>Každou středu 2× (17:00 a 18:30)</span></label></div></div>`}
+    <div class="sess-state">
+      <${Seg} small value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
+      <label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${isPublic(s)} disabled=${!s.published && isPublic(s)} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům${!s.published && isPublic(s) ? ' (automaticky – trénink je pro vybrané hráče)' : ''}</span></label>
+    </div>
+  </header>`;
+}
+function SessHead({ s, id, P, isGym }) {
+  return html`<header class="sess-h" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
+    <div class="sess-h-top"><${TypeTag} type=${s.type} /><${Pill} tone=${s.status === 'done' ? 'ok' : s.status === 'draft' ? 'mute' : 'accent'}>${SESSION_STATUS[s.status || 'planned']}<//>${s.published && html`<${Pill} tone="info"><${Icon} n="eye" size=${12} /> Vidí hráči<//>`}</div>
+    <${TF} cls="sess-title" value=${s.title} placeholder=${`Název (např. ${isGym ? 'Síla · spodní polovina' : 'Herní trénink'})`} onCommit=${P('title')} />
+    <div class="sess-meta">
+      <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
+      <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
+      <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
+      ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
+    </div>
+    <details class="sess-more" open=${!!(s.focus || s.notesForPlayers)}><summary>Další nastavení: <b>${catById(s.cat).name} · ${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).label}</b> <span class="link">změnit</span></summary><div class="sess-meta">
+      <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
+      <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
+    </div>
+    <${Field} label=${isGym ? 'Zaměření pro hráče' : 'Hlavní zaměření'} wide><${TF} value=${s.focus} placeholder=${isGym ? 'Co je dnes cílem a na co si dát pozor' : 'Co chceme dnes dostat do hry?'} onCommit=${P('focus')} /><//>
+    <${Field} label="📣 Vzkaz pro hráče" hint="Hráči ho uvidí nahoře v tréninku a přijde jim oznámení" wide><${TF} multiline rows=${2} value=${s.notesForPlayers} placeholder="Co si přinést, na co se soustředit, změna času…" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
+    <div class="row gap-s wrap"><label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t"></span><span>Každou středu 2× (17:00 a 18:30)</span></label>
+      ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div></details>
+    <div class="sess-actions">
+      <${Seg} value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
+      <div class="row gap-s wrap"><label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${isPublic(s)} disabled=${!s.published && isPublic(s)} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům${!s.published && isPublic(s) ? ' (automaticky – trénink je pro vybrané hráče)' : ''}</span></label>
+      </div>
+    </div>
+  </header>`;
+}
+
 function SessionView({ id }) {
   const s = S.d.sessions[id];
   const [tab, setTab] = useState('plan');
   const [dupDate, setDupDate] = useState(addDays(today(), 7));
-  const [edit, setEdit] = useState(() => !!s && !s.title); // nový trénink: údaje rovnou otevřené
   if (!s) return html`<div class="page"><${Empty} icon="cal" title="Trénink nenalezen" action=${html`<${Btn} kind="primary" onClick=${() => go('kalendar')}>Zpět do kalendáře<//>`}>Mohl být smazán jiným trenérem.<//></div>`;
   const P = (k) => (v) => patch('sessions', id, { [k]: v });
   const periods = Object.entries(S.d.periods).map(([pid, p]) => ({ ...p, id: pid })).filter((p) => p.cat === s.cat);
@@ -173,42 +234,12 @@ function SessionView({ id }) {
   const rpeCount = players.filter((p) => s.rpe && s.rpe[p.id] && s.rpe[p.id].rpe != null).length;
   const attCount = players.filter((p) => s.attendance && s.attendance[p.id]).length;
   const isGym = s.type === 'gym' || ((s.blocks || []).length > 0 && !(s.items || []).length);
+  const flo = planLook(s);
   const hasItems = !isGym && ['florbal', 'pohyb', 'kondice', 'regen', 'fyzio', 'jine'].includes(s.type);
 
   return html`<div class="page page-session">
     <div class="crumbs"><button type="button" class="link" onClick=${() => history.length > 1 ? history.back() : go('kalendar')}><${Icon} n="chevL" size=${14} /> Zpět</button><span>${catById(s.cat).name}</span></div>
-    <header class="sess-h" style=${`--tc:${(SESSION_TYPES[s.type] || SESSION_TYPES.jine).color}`}>
-      <div class="sess-h-top"><${TypeTag} type=${s.type} /><span class="grow"></span><${Btn} small icon=${edit ? 'check' : 'edit'} aria-expanded=${edit} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit údaje'}<//></div>
-      <${TF} cls="sess-title" value=${s.title} placeholder=${`Název (např. ${isGym ? 'Síla · spodní polovina' : 'Herní trénink'})`} onCommit=${P('title')} />
-      ${!edit && html`<div class="sess-facts">
-        <span><${Icon} n="cal" size=${16} /><b>${s.date ? fmtDate(s.date, { weekday: true }) : 'Bez data'}</b></span>
-        ${(s.start || s.duration) && html`<span><${Icon} n="clock" size=${16} /><b class="tnum">${s.start || ''}${s.start && num(s.duration) ? '–' + clockAdd(s.start, num(s.duration)) : ''}</b>${num(s.duration) ? html`<span class="muted">${s.duration} min</span>` : ''}</span>`}
-        ${s.location && html`<span><${Icon} n="pin" size=${16} />${s.location}</span>`}
-        <span><${Icon} n="users" size=${16} />${catById(s.cat).name}</span>
-      </div>
-      ${s.focus && html`<div class="sess-line"><${Icon} n="target" size=${16} /><span class="pre-l"><b>Hlavní fokus:</b> ${s.focus}</span></div>`}
-      ${s.focus2 && html`<div class="sess-line"><${Icon} n="flag" size=${16} /><span class="pre-l"><b>Vedlejší fokus:</b> ${s.focus2}</span></div>`}
-      ${hasItems && s.notes && html`<div class="sess-line"><${Icon} n="edit" size=${16} /><span class="pre-l"><b>Trenérské poznámky:</b> ${s.notes}</span></div>`}
-      ${s.notesForPlayers && html`<div class="sess-line"><span aria-hidden="true">📣</span><span><b>Vzkaz hráčům:</b> ${s.notesForPlayers}</span></div>`}`}
-      ${edit && html`<div class="sess-ed"><div class="sess-meta">
-        <${Field} label="Datum"><input type="date" class="inp" value=${s.date || ''} onChange=${(e) => P('date')(e.target.value)} /><//>
-        <${Field} label="Začátek"><${TimeSel} value=${s.start || ''} onChange=${(e) => P('start')(e.target.value)} /><//>
-        <${Field} label="Délka · min"><${TF} type="number" inputMode="numeric" value=${s.duration ?? ''} onCommit=${(v) => P('duration')(num(v))} /><//>
-        ${isGym || (s.blocks || []).length ? html`<${Field} label="Gym"><${GymSelect} value=${s.gymId} onChange=${(v) => patch('sessions', id, { gymId: v || null, ...(v && S.d.gyms[v] && !s.location ? { location: S.d.gyms[v].name } : {}) })} /><//>` : html`<${Field} label="Místo"><${TF} value=${s.location} placeholder="Hala, posilovna…" onCommit=${P('location')} /><//>`}
-        <${Field} label="Kategorie"><${CatSelect} value=${s.cat} onChange=${P('cat')} /><//>
-        <${Field} label="Typ"><${Sel} value=${s.type} onChange=${(v) => { const up = { type: v }; if (v === 'gym' && !s.blocks) up.blocks = GYM_TEMPLATE(); if (v !== 'gym' && !s.items) up.items = []; patch('sessions', id, up); pref.set('lasttype', v); }} options=${typesFor(s.cat).map(([k, t]) => [k, t.label])} /><//>
-      </div>
-      <${Field} label=${isGym ? 'Zaměření pro hráče' : 'Hlavní fokus'} wide><${TF} multiline rows=${2} value=${s.focus} placeholder=${isGym ? 'Co je dnes cílem a na co si dát pozor' : 'Co chceme dnes dostat do hry?'} onCommit=${P('focus')} /><//>
-      ${hasItems && html`<${Field} label="Vedlejší fokus" wide><${TF} value=${s.focus2} placeholder="Např. 1v1, rozhodování hráče" onCommit=${P('focus2')} /><//>
-      <${Field} label="Trenérské poznámky" hint="Hráčům se v aplikaci neukazují" wide><${TF} multiline rows=${3} value=${s.notes} placeholder="Kdo co vede, jak podávat zpětnou vazbu, na co myslet…" onCommit=${P('notes')} /><//>`}
-      <${Field} label="📣 Vzkaz pro hráče" hint="Hráči ho uvidí nahoře v tréninku a přijde jim oznámení" wide><${TF} multiline rows=${2} value=${s.notesForPlayers} placeholder="Co si přinést, na co se soustředit, změna času…" onCommit=${(v) => patch('sessions', id, { notesForPlayers: v })} /><//>
-      <div class="row gap-s wrap"><label class="switch" title="Nejbližší středu se trénink sám zkopíruje 2×: 17:00–18:30 a 18:30–20:00"><input type="checkbox" checked=${s.rep === 'wed2'} onChange=${(e) => P('rep')(e.target.checked ? 'wed2' : null)} /><span class="switch-t"></span><span>Každou středu 2× (17:00 a 18:30)</span></label>
-        ${(isGym || (s.blocks || []).length > 0) && !s.self && html`<label class="switch" title="Hráči si trénink mohou sami spustit v záložce Trénink"><input type="checkbox" checked=${!!s.tpl} onChange=${(e) => P('tpl')(e.target.checked)} /><span class="switch-t"></span><span>Šablona pro hráče</span></label>`}</div></div>`}
-      <div class="sess-state">
-        <${Seg} small value=${s.status || 'planned'} onChange=${P('status')} options=${Object.entries(SESSION_STATUS)} />
-        <label class="switch" title="Hráči uvidí trénink ve svém týdenním plánu"><input type="checkbox" checked=${isPublic(s)} disabled=${!s.published && isPublic(s)} onChange=${(e) => P('published')(e.target.checked)} /><span class="switch-t"></span><span>Zpřístupnit hráčům${!s.published && isPublic(s) ? ' (automaticky – trénink je pro vybrané hráče)' : ''}</span></label>
-      </div>
-    </header>
+    <${flo ? PlanHead : SessHead} s=${s} id=${id} P=${P} isGym=${isGym} />
 
     ${s.self && html`<div class="alert alert-info"><${Icon} n="dumbbell" /><div><b>Vlastní trénink hráče.</b> Hráč ho odcvičil sám a zapsal v aplikaci${s.tplId && S.d.sessions[s.tplId] ? html` podle šablony <button type="button" class="link" onClick=${() => go('t-' + s.tplId)}>${sessionTitle(S.d.sessions[s.tplId])}</button>` : ''}. Úpravy hráče se sem propíší znovu.</div></div>`}
     ${per && html`<div class="period-ref"><${Icon} n="target" size=${16} /><div><b>${per.title}</b><span class="muted"> · období ${fmtShort(per.start)}–${fmtShort(per.end)}</span>${per.principles && html`<div class="period-ref-p">${per.principles.split('\n').filter((l) => l.trim()).slice(0, 3).join(' · ')}</div>`}</div></div>`}
@@ -226,7 +257,7 @@ function SessionView({ id }) {
     ]} />
 
     ${tab === 'live' && isGym && html`<div class="stack"><p class="muted small">Tak trénink uvidí hráči. Úpravy (výměna cviku, série, metoda, rozsah) se ukládají rovnou do plánu pro všechny. Zapsané váhy se neukládají.</p><${KioskGym} pid=${selfPidOf()} s=${s} sid=${id} coach key=${id} onFinish=${() => setTab('plan')} /></div>`}
-    ${tab === 'plan' && (isGym ? html`<${GymProgram} s=${s} id=${id} /><${QualityPie} s=${s} />` : hasItems ? html`<${ItemsEditor} s=${s} id=${id} /><${ContentPie} s=${s} />` : html`<${Card} title="Plán"><${TF} multiline rows=${6} value=${s.notes} placeholder=${s.type === 'zapas' ? 'Soupeř, sraz, herní plán…' : 'Popis jednotky'} onCommit=${P('notes')} /><//>${s.type === 'zapas' ? html`<${MatchLineup} s=${s} id=${id} />` : ''}`)}
+    ${tab === 'plan' && (flo ? html`<${PlanEditor} s=${s} id=${id} /><${ContentPie} s=${s} />` : isGym ? html`<${QualityPie} s=${s} /><${GymProgram} s=${s} id=${id} />` : hasItems ? html`<${ContentPie} s=${s} /><${ItemsEditor} s=${s} id=${id} />` : html`<${Card} title="Plán"><${TF} multiline rows=${6} value=${s.notes} placeholder=${s.type === 'zapas' ? 'Soupeř, sraz, herní plán…' : 'Popis jednotky'} onCommit=${P('notes')} /><//>${s.type === 'zapas' ? html`<${MatchLineup} s=${s} id=${id} />` : ''}`)}
     ${tab === 'people' && html`<${AttendancePanel} s=${s} id=${id} />`}
     ${tab === 'rpe' && html`<${RpePanel} s=${s} id=${id} />`}
     ${tab === 'results' && html`<${GymResults} s=${s} id=${id} />`}
@@ -268,7 +299,7 @@ const ITEM_NOTES = [
   ['dev', 'Rozvojová skupina', 'Jak cvičení zjednodušit a vysvětlit', 2],
 ];
 
-function ItemsEditor({ s, id }) {
+function PlanEditor({ s, id }) {
   const [view, setViewS] = useState(() => pref.get('plan-view', 'short'));
   const setView = (v) => { setViewS(v); pref.set('plan-view', v); };
   const [show, setShow] = useState(null);
@@ -324,7 +355,6 @@ function ItemsEditor({ s, id }) {
       <${QuickItem} s=${s} onAdd=${(it) => add([it])} />
       <div class="row gap-s wrap">
         ${s.type === 'pohyb' && html`<${Btn} small icon="layers" onClick=${() => add(POHYB_TEMPLATE.map((x) => ({ ...x, id: uid() })))}>Struktura pohybovky A–E<//>`}
-        ${['kondice', 'fyzio', 'regen', 'pohyb'].includes(s.type) && !items.length && html`<${Btn} small icon="dumbbell" onClick=${() => patch('sessions', id, { blocks: GYM_TEMPLATE(), items: [] })}>Použít silový program (série, váhy)<//>`}
       </div>
     </div>
     <${DrillSide} cat=${s.cat} domain=${domain} used=${items.map((i) => i.drillId).filter(Boolean)} onPick=${addDrill} />
@@ -418,21 +448,95 @@ function PlanViewer({ s, items, from, at, onAt, onClose, onEdit }) {
   <//>`;
 }
 
+/* ---------- bloky ostatních typů (kondice, pohybovka, regenerace…) ---------- */
+function ItemsEditor({ s, id }) {
+  const [pick, setPick] = useState(false);
+  const [boardFor, setBoardFor] = useState(null);
+  const [openIt, setOpenIt] = useState({});
+  const items = s.items || [];
+  const setItems = (next) => patch('sessions', id, { items: next });
+  const upd = (iid, fields) => setItems(items.map((i) => (i.id === iid ? { ...i, ...fields } : i)));
+  const move = (k, dir) => { const n = [...items]; const j = k + dir; if (j < 0 || j >= n.length) return; [n[k], n[j]] = [n[j], n[k]]; setItems(n); };
+  const total = sessionMinutes(s);
+  const actual = items.reduce((a, i) => a + (num(i.actualMinutes) || 0), 0);
+  const modeTotals = {};
+  items.forEach((i) => { modeTotals[i.mode || 'other'] = (modeTotals[i.mode || 'other'] || 0) + (num(i.minutes) || 0); });
+  const saveToLib = (it) => {
+    const did = uid();
+    put('drills', did, { title: it.title || 'Cvičení', folder: ITEM_MODES[it.mode] || 'Vlastní cvičení', focus: it.focus || '', description: it.description || '', duration: num(it.minutes), mode: it.mode || 'game', board: itemBoard(it), scope: s.cat || 'club', createdBy: S.me.id, createdAt: Date.now() });
+    upd(it.id, { drillId: did, board: null });
+    toast('Uloženo do zásobníku cvičení');
+  };
+  return html`<div class="stack">
+    <div class="timebar" aria-label="Rozložení času">
+      ${Object.entries(modeTotals).map(([m, v]) => html`<span class=${'tb-seg tb-' + m} style=${`flex:${v || 0.0001}`} title=${`${ITEM_MODES[m] || m}: ${v} min`}></span>`)}
+    </div>
+    <div class="row between wrap gap-s">
+      <div class="muted small"><b class="tnum">${total}</b> min plán${s.duration ? html` z <b class="tnum">${s.duration}</b>` : ''}${actual ? html` · <b class="tnum">${actual}</b> min skutečnost` : ''} · ${items.length} bloků</div>
+      <div class="row gap-s wrap">${Object.entries(modeTotals).map(([m, v]) => html`<span class=${'legend lg-' + m}>${ITEM_MODES[m] || m} ${v}′</span>`)}</div>
+    </div>
+    ${items.map((it, k) => {
+      const b = itemBoard(it);
+      const closed = !openIt[it.id] && !!it.title;
+      return html`<article class=${cls('item', closed && 'item-closed')} key=${it.id}>
+        <div class="item-n">${k + 1}</div>
+        <div class="item-b">
+          <div class="item-top">
+            <${TF} cls="item-title" value=${it.title} placeholder="Název cvičení" onCommit=${(v) => upd(it.id, { title: v })} />
+            ${closed && html`<span class="item-sum">${ITEM_MODES[it.mode] || ''}${it.minutes ? ' · ' + it.minutes + ' min' : ''}${itemBoard(it) ? ' · diagram' : ''}</span>`}
+            <div class="row gap-xs">
+              <${Btn} small icon=${closed ? 'chevD' : 'up'} title=${closed ? 'Rozbalit' : 'Sbalit'} onClick=${() => setOpenIt({ ...openIt, [it.id]: closed })} />
+              <${Btn} small icon="up" title="Posunout nahoru" onClick=${() => move(k, -1)} disabled=${k === 0} />
+              <${Btn} small icon="down" title="Posunout dolů" onClick=${() => move(k, 1)} disabled=${k === items.length - 1} />
+              <${ConfirmBtn} small kind="ghost" confirm="Odebrat?" onConfirm=${() => setItems(items.filter((x) => x.id !== it.id))}>${''}<//>
+            </div>
+          </div>
+          ${closed && b && html`<button type="button" class="item-mini" title="Otevřít diagram" onClick=${() => setBoardFor(it.id)}><${BoardView} board=${b} compact /><span class="item-mini-l"><${Icon} n="board" size=${14} /> Otevřít diagram</span></button>`}
+          <div class="item-grid">
+            <${Field} label="Typ"><${Sel} value=${it.mode || 'game'} onChange=${(v) => upd(it.id, { mode: v })} options=${Object.entries(ITEM_MODES)} /><//>
+            <${Field} label="Plán · min"><${TF} type="number" inputMode="numeric" value=${it.minutes ?? ''} onCommit=${(v) => upd(it.id, { minutes: num(v) })} /><//>
+            <${Field} label="Skutečnost · min"><${TF} type="number" inputMode="numeric" value=${it.actualMinutes ?? ''} onCommit=${(v) => upd(it.id, { actualMinutes: num(v) })} /><//>
+            <${Field} label="Zaměření" cls="span2"><${TF} value=${it.focus} placeholder="Na co se soustředíme" onCommit=${(v) => upd(it.id, { focus: v })} /><//>
+          </div>
+          <${TF} multiline rows=${2} value=${it.description} placeholder="Organizace, průběh, pravidla, trenérské body…" onCommit=${(v) => upd(it.id, { description: v })} />
+          <div class="item-board">
+            ${b ? html`<${BoardView} board=${b} compact=${false} noVert />` : null}
+            <div class="row gap-s wrap">
+              <${Btn} small icon="board" onClick=${() => setBoardFor(it.id)}>${b ? 'Upravit diagram' : 'Nakreslit diagram'}<//>
+              ${it.drillId && S.d.drills[it.drillId] ? html`<span class="muted small"><${Icon} n="link" size=${12} /> ze zásobníku: ${S.d.drills[it.drillId].title}</span>` : html`<${Btn} small icon="book" onClick=${() => saveToLib(it)}>Uložit do zásobníku<//>`}
+            </div>
+          </div>
+        </div>
+      </article>`;
+    })}
+    ${!items.length && html`<${Empty} icon="board" title="Prostor pro dobrý trénink">Přidej cvičení ze zásobníku nebo vlastní blok.<//>`}
+    <div class="row gap-s wrap">
+      <${Btn} kind="primary" icon="book" onClick=${() => setPick(true)}>Ze zásobníku<//>
+      <${Btn} icon="plus" onClick=${() => setItems([...items, { id: uid(), title: '', mode: 'game', minutes: 10, focus: '', description: '' }])}>Vlastní blok<//>
+      ${s.type === 'pohyb' && html`<${Btn} icon="layers" onClick=${() => setItems([...items, ...POHYB_TEMPLATE.map((x) => ({ ...x, id: uid() }))])}>Struktura pohybovky A–E<//>`}
+      ${['kondice', 'fyzio', 'regen', 'pohyb'].includes(s.type) && !items.length && html`<${Btn} icon="dumbbell" onClick=${() => patch('sessions', id, { blocks: GYM_TEMPLATE(), items: [] })}>Použít silový program (série, váhy)<//>`}
+    </div>
+    ${pick && html`<${DrillPicker} cat=${s.cat} domain=${s.type === 'pohyb' ? 'pohyb' : 'florbal'} onClose=${() => setPick(false)} onPick=${(d, did) => { setItems([...items, { id: uid(), title: d.title, mode: d.mode || 'game', minutes: num(d.duration), focus: d.focus || '', description: d.description || '', drillId: did }]); toast('Přidáno: ' + (d.title || 'cvičení')); }} />`}
+    ${boardFor && (() => {
+      const it = items.find((x) => x.id === boardFor); if (!it) return null;
+      let latest = itemBoard(it);
+      return html`<${Modal} full title=${'Diagram · ' + (it.title || 'cvičení')} onClose=${() => setBoardFor(null)} footer=${html`<span class="muted small">${it.drillId ? 'Změny se uloží jen do tohoto tréninku, šablona v zásobníku zůstane.' : 'Změny se ukládají průběžně.'}</span><${Btn} kind="primary" onClick=${() => setBoardFor(null)}>Hotovo<//>`}>
+        <${BoardEditor} board=${latest} onChange=${(b) => upd(it.id, { board: b })} />
+      <//>`;
+    })()}
+  </div>`;
+}
+
 /* ---------- gym program (blokový) ---------- */
 function GymProgram({ s, id }) {
-  const [paper, setPaper] = useState(false);
-  return html`<div class="row between wrap gap-s"><span class="muted small">Máš trénink na papíře? Opiš ho najednou, série se rozepíšou samy.</span><${Btn} small icon="edit" onClick=${() => setPaper(true)}>Přepsat z papíru<//></div>
-    ${paper && html`<${PaperGym} s=${s} id=${id} onClose=${() => setPaper(false)} />`}
-    <${BlocksEditor} blocks=${s.blocks || []} gym=${s.gymId && S.d.gyms[s.gymId]} players=${sessionPlayers(s)} onChange=${(b) => patch('sessions', id, { blocks: b })} />`;
+  return html`<${BlocksEditor} blocks=${s.blocks || []} gym=${s.gymId && S.d.gyms[s.gymId]} players=${sessionPlayers(s)} onChange=${(b) => patch('sessions', id, { blocks: b })} />`;
 }
-/* cvik do bloku (prázdný, ze zásobníku nebo z papíru) */
-const exFromBase = (base = {}) => ({ id: uid(), name: base.name || '', notes: base.notes || '', videoUrl: base.videoUrl || '', tempo: base.tempo || '', restSeconds: base.restSeconds || null, targetRpe: null, body: base.body || '', method: base.method || (base.name ? guessMethod(base) : ''), ...(Array.isArray(base.track) && base.track.length ? { track: base.track } : {}), ...(base.accom ? { accom: base.accom } : {}), sets: base.sets ? clone(base.sets).map((x) => ({ ...x, id: uid() })) : [{ id: uid(), reps: '', weightKg: '', pct: '' }] });
 function BlocksEditor({ blocks = [], onChange, players = [], gym = null }) {
   const [libFor, setLibFor] = useState(null);
   const setBlocks = onChange;
   const updBlock = (bid, f) => setBlocks(blocks.map((b) => (b.id === bid ? { ...b, ...f } : b)));
   const updEx = (bid, eid, f) => setBlocks(blocks.map((b) => (b.id === bid ? { ...b, exercises: b.exercises.map((e) => (e.id === eid ? { ...e, ...f } : e)) } : b)));
-  const addEx = (bid, base = {}) => setBlocks(blocks.map((b) => (b.id === bid ? { ...b, exercises: [...(b.exercises || []), exFromBase(base)] } : b)));
+  const addEx = (bid, base = {}) => setBlocks(blocks.map((b) => (b.id === bid ? { ...b, exercises: [...(b.exercises || []), { id: uid(), name: base.name || '', notes: base.notes || '', videoUrl: base.videoUrl || '', tempo: base.tempo || '', restSeconds: base.restSeconds || null, targetRpe: null, body: base.body || '', method: base.method || (base.name ? guessMethod(base) : ''), ...(Array.isArray(base.track) && base.track.length ? { track: base.track } : {}), ...(base.accom ? { accom: base.accom } : {}), sets: base.sets ? clone(base.sets).map((x) => ({ ...x, id: uid() })) : [{ id: uid(), reps: '', weightKg: '', pct: '' }] }] } : b)));
   const letters = 'ABCDEFGHIJKLMNOP';
   const lib = Object.entries(S.d.gymex).map(([gid, g]) => ({ ...g, id: gid }));
   return html`<div class="stack">

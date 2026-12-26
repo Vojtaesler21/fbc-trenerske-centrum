@@ -2,10 +2,10 @@
 /* ============================================================
    70 · TRÉNINK Z PAPÍRU + ZÁSOBNÍK VEDLE PLÁNU
    Opis celého tréninku najednou (co řádek, to cvičení), rychlé přidání jedním řádkem
-   a postranní zásobník cvičení v detailu tréninku (05 · ItemsEditor).
+   a postranní zásobník cvičení v detailu tréninku (05 · PlanEditor, jen florbal).
    ============================================================ */
 
-/* ---------- čtení řádků: florbal, pohybovka, kondice ---------- */
+/* ---------- čtení řádků ---------- */
 /* pořadí rozhoduje; hledá se v textu bez diakritiky */
 const PAPER_MODES = [
   ['warmup', /rozcvic|rozbeh|zahrat|warm|\bramp\b|aktivace/],
@@ -179,62 +179,6 @@ function PaperItems({ s, id, onClose }) {
         <span class=${cls('tnum', 'paper-min', x.minutes == null && 'tone-warn')}>${x.minutes != null ? x.minutes + ' min' : x.drill && !noLib[x.key] && num(x.drill.duration) ? x.drill.duration + ' min' : 'bez minut'}</span>
         <${Sel} value=${x.mode} ariaLabel=${'Typ: ' + x.title} onChange=${(v) => setModes({ ...modes, [x.key]: v })} options=${Object.entries(ITEM_MODES)} />
       </div>`))}`} />`;
-}
-
-/* ---------- gym: „A1 Dřep 4x5 75%“ ---------- */
-const RE_DOSE = /(\d{1,2})\s*[x×]\s*(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s*(?:(s|sec|sek)(?![\p{L}])\.?)?(?:\s*(?:@|na|,|\/)?\s*(\d{1,3}(?:[.,]\d+)?)\s*(%|kg|xbw|bw))?/iu;
-function paperGymParse(text, lib = []) {
-  const blocks = []; let cur = null, last = null;
-  const open = (letter, title) => { cur = { letter, title: title || '', exercises: [] }; blocks.push(cur); last = null; };
-  const byName = new Map(lib.map((g) => [normTxt(g.name), g]));
-  String(text || '').split(/\r?\n/).forEach((raw) => {
-    if (!raw.trim()) return;
-    if (last && isDetail(raw)) { last.notes = [last.notes, raw.trim().replace(/^[-–—•*]\s*/, '')].filter(Boolean).join(' · '); return; }
-    let t = raw.trim().replace(/^[-–—•*]\s*/, '').replace(/^\d{1,2}[.)]\s+/, '');
-    let m = t.match(/^([A-P])(?:\s*[·.):–-]\s*(.*)|\s+(.+)|)$/);
-    if ((m && !RE_DOSE.test(t)) || (/:$/.test(t) && !/\d/.test(t))) { open(m ? m[1] : '', trimSep(m ? m[2] || m[3] || '' : t)); return; }
-    m = t.match(/^([A-P])\d{0,2}[a-z]?\s*[.):·–-]?\s+/);
-    const code = m && (/\d/.test(m[0]) || /[.):·–-]/.test(m[0])) ? m[1] : '';
-    if (code) t = t.slice(m[0].length);
-    if (!cur || (code && cur.letter && code !== cur.letter)) open(code);
-    else if (code && !cur.letter) cur.letter = code;
-    const d = t.match(RE_DOSE);
-    let name = t, notes = '', sets = null;
-    if (d) {
-      const before = trimSep(t.slice(0, d.index)), after = trimSep(t.slice(d.index + d[0].length)).replace(/^(?:sérií|série|opakování|opak\.?)\s+/i, '');
-      name = before || after; notes = before ? after : '';
-      sets = parseQuick(`${d[1]}x${d[2].replace(/\s/g, '').replace('–', '-')}${d[3] && !/[-–]/.test(d[2]) ? 's' : ''}${d[4] ? '@' + d[4] + d[5].toLowerCase() : ''}`);
-      if (!sets) { name = t; notes = ''; }
-    }
-    name = trimSep(name); if (!name) return;
-    const g = byName.get(normTxt(name)) || null;
-    last = { name: g ? g.name : name, notes, sets, lib: g, dose: sets && d ? trimSep(d[0]) : '' };
-    cur.exercises.push(last);
-  });
-  return blocks.filter((b) => b.exercises.length || b.title);
-}
-/* vložení: blok se stejným písmenem (A, B…) se doplní, ostatní se přidají za něj */
-function paperGymMerge(parsed, blocks, replace) {
-  const out = replace ? [] : clone(blocks || []);
-  const mk = (x) => exFromBase({ ...(x.lib || {}), name: x.name, notes: x.notes || (x.lib && x.lib.notes) || '', sets: x.sets || (x.lib && x.lib.defaultSets && x.lib.defaultSets.length ? x.lib.defaultSets : null) });
-  for (const b of parsed) {
-    const i = b.letter && !replace ? 'ABCDEFGHIJKLMNOP'.indexOf(b.letter) : -1;
-    const hit = i >= 0 ? out[i] : null;
-    if (hit) { hit.exercises = [...(hit.exercises || []), ...b.exercises.map(mk)]; if (!hit.title) hit.title = b.title; }
-    else out.push({ id: uid(), title: b.title, notes: '', exercises: b.exercises.map(mk) });
-  }
-  return out;
-}
-function PaperGym({ s, id, onClose }) {
-  const [text, setText] = usePaperText(id);
-  const [replace, setReplace] = useState(false);
-  const parsed = paperGymParse(text, Object.values(S.d.gymex));
-  const n = parsed.reduce((a, b) => a + b.exercises.length, 0);
-  const now = (S.d.sessions[id] || {}).blocks || [];
-  const save = () => { patch('sessions', id, { blocks: paperGymMerge(parsed, now, replace) }); setText(''); toast(`Vloženo ${plural(n, 'cvik', 'cviky', 'cviků')}`); onClose(); };
-  return html`<${PaperModal} title="Přepsat gym z papíru" text=${text} setText=${setText} hint=${'B Hlavní cvik\nB1 Dřep 4x5 75%\nB2 Výskoky 3x5\nD Doplňky\nD1 Přítahy 3x8 60 kg\n- pauza 90 s\nD2 Plank 3x30 s'} count=${n} unit=${['cvik', 'cviky', 'cviků']} has=${now.length > 0} replace=${replace} setReplace=${setReplace} onSave=${save} onClose=${onClose}
-    help=${['Co řádek, to cvik. Série × opakování a zátěž piš jako na papír: „Dřep 4x5 75%“, „Přítahy 3x8 60 kg“, „Plank 3x30 s“.', 'Písmeno na začátku (A, B1, C2) cvik zařadí do bloku. Bez písmen vznikne nový blok.', 'Řádek s odrážkou „-“ se přidá jako poznámka ke cviku nad ním.']}
-    preview=${parsed.map((b) => html`<div class="paper-head">${[b.letter, b.title].filter(Boolean).join(' · ') || 'Nový blok'}</div>${b.exercises.map((x) => html`<div class="paper-r pit-skill"><div class="grow"><b>${x.name}</b>${x.notes && html`<div class="muted small">${x.notes}</div>`}${x.lib && html`<div class="muted small">ze zásobníku cviků</div>`}</div><span class=${cls('tnum', 'paper-min', !x.sets && 'tone-warn')}>${x.sets ? x.dose : 'bez sérií'}</span></div>`)}`)} />`;
 }
 
 /* ---------- zásobník vedle plánu (široká obrazovka) ---------- */
