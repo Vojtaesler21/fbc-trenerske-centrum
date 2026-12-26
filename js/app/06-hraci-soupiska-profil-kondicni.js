@@ -36,15 +36,15 @@ function RosterView() {
           <${Avatar} name=${p.name} tone=${AVAIL[availability(p.id)].tone} />
           <span class="prow-n"><b>${p.name}${act.has(p.id) ? html` <span class="pill pill-ok">teď trénuje</span>` : ''}${(() => { const a = pxStatus(p.id); return a === 'ok' ? html` <span class="pill pill-ok acct-pill" title="Hráč používá vlastní aplikaci"><${Icon} n="tablet" size=${11} /> účet</span>` : a === 'wait' ? html` <span class="pill pill-warn acct-pill" title="Čeká na schválení v Tým a nastavení">čeká</span>` : ''; })()}</b><span class="muted small">${[p.number && '#' + p.number, p.position, p.year].filter(Boolean).join(' · ') || 'Doplň údaje'}</span></span>
           <span class="prow-k"><span class="kl">Stav</span><${Pill} tone=${AVAIL[availability(p.id)].tone} dot>${AVAIL[availability(p.id)].short}<//></span>
-          <span class="prow-k"><span class="kl">Připravenost</span><span class=${'tnum tone-' + (w && w.date ? readinessFlag(p.id, w.date).tone : 'mute')}>${ws ? fmtNum(ws, 1) : '—'}</span></span>
-          <span class="prow-k"><span class="kl">ACWR</span><span class=${'tnum tone-' + acwrTone(ls.acwr)}>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</span></span>
+          ${!isYoung(cat) && html`<span class="prow-k"><span class="kl">Připravenost</span><span class=${'tnum tone-' + (w && w.date ? readinessFlag(p.id, w.date).tone : 'mute')}>${ws ? fmtNum(ws, 1) : '—'}</span></span>
+          <span class="prow-k"><span class="kl">ACWR</span><span class=${'tnum tone-' + acwrTone(ls.acwr)}>${ls.acwr ? fmtNum(ls.acwr, 2) : '—'}</span></span>`}
           <span class="prow-k"><span class="kl">Docházka</span><span class="tnum">${at.pct != null ? Math.round(at.pct * 100) + ' %' : '—'}</span></span>
           ${inj > 0 && canMed() ? html`<${Icon} n="cross" size=${15} cls="tone-bad" />` : html`<span></span>`}
         </button>`;
       })}</div>
       ${!ps.length && html`<${Empty} icon="users" title="Soupiska čeká na první jméno">Přidej hráče – soupiska platí pro tréninky, gym i monitoring.<//>`}
     <//>
-    <${CompareCard} />
+    ${!isYoung(cat) && html`<${CompareCard} />`}
   </div>`;
 }
 
@@ -63,10 +63,10 @@ function PlayerView({ id }) {
         <${TF} cls="phead-name" value=${p.name} onCommit=${P('name')} ariaLabel="Jméno hráče" />
         <div class="row gap-s wrap"><${Pill} tone=${AVAIL[av].tone} dot>${AVAIL[av].label}<//>${p.avail && p.avail.note && html`<span class="muted small">${p.avail.note}</span>`}${p.active === false && html`<${Pill}>Neaktivní<//>`}</div>
       </div>
-      <div class="row gap-s wrap"><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today(), p.cat, { playerIds: [id], start: '', title: 'Individuální · ' + p.name })}>Trénink<//><${Btn} icon="download" onClick=${() => exportPlayerPdf(id, 'parents')}>PDF zpráva<//><${Btn} small onClick=${() => exportSeasonPdf(id)}>Sezóna po týdnech<//><${Btn} small onClick=${() => exportTrainingsPdf(id)}>Tréninky<//></div>
+      ${!isYoung(p.cat) && html`<div class="row gap-s wrap"><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today(), p.cat, { playerIds: [id], start: '', title: 'Individuální · ' + p.name })}>Trénink<//><${Btn} icon="download" onClick=${() => exportPlayerPdf(id, 'parents')}>PDF zpráva<//><${Btn} small onClick=${() => exportSeasonPdf(id)}>Sezóna po týdnech<//><${Btn} small onClick=${() => exportTrainingsPdf(id)}>Tréninky<//></div>`}
     </header>
     <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], ['cal', 'Kalendář'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Maximálky'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
-    ${tab === 'overview' && html`<${LigaStatCard} pid=${id} /><${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} /><${StagnationCard} pid=${id} /><${GoalsCard} pid=${id} /><${WellTrendCard} pid=${id} /><${WeightCard} pid=${id} /><${InjurySeason} pid=${id} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`}
+    ${tab === 'overview' && (isYoung(p.cat) ? html`<${YoungPlayer} id=${id} p=${p} />` : html`<${LigaStatCard} pid=${id} /><${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} /><${StagnationCard} pid=${id} /><${GoalsCard} pid=${id} /><${WellTrendCard} pid=${id} /><${WeightCard} pid=${id} /><${InjurySeason} pid=${id} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`)}
     ${tab === 'card' && html`<${StrengthsCard} pid=${id} compact /><${ConditionCard} id=${id} p=${p} />`}
     ${tab === 'cal' && typeof PlayerCalendar === 'function' && html`<${PlayerCalendar} pid=${id} />`}
     ${tab === 'tests' && html`<${PlayerTests} id=${id} p=${p} />`}

@@ -66,7 +66,8 @@ const PAPER_LABELS = [
   ['load', /^(parametry\s+)?zatizeni$/],
   ['variations', /^(levlovani|varianty|progrese)(\s*\(?\s*cviceni\s*\)?)?$/],
   ['coach', /^(trener|treneri|vede)$/],
-  ['top', /^top(\s+skupina)?$/],
+  ['top', /^(top|vykonnostni)(\s+skupina)?$/],
+  ['hob', /^(hobici|hobiky|hobby|hobik)(\s+skupina)?$/],
   ['dev', /^rozvojova(\s+skupina)?$/],
 ];
 function paperLabel(line) {
@@ -76,6 +77,8 @@ function paperLabel(line) {
 }
 /* plán zkopírovaný z XPS (čas, název, minuty a „MIN.“ na vlastních řádcích) → jeden řádek na cvičení */
 const paperXps = (t) => t.replace(/^[ \t]*(\d{1,2}:\d{2})[ \t]*\n+[ \t]*(\S.*)\n+[ \t]*(\d{1,3})[ \t]*\n+[ \t]*min\.?[ \t]*$/gim, '$2 $3 min');
+/* řádek „Vybíjená 25“ nebo „Hra 20 min“ je další cvičení i pod nadpisem; „hrajeme 3 na 3“ nebo „1. přidat 2“ ne */
+const paperEnds = (l) => /\d\s*(min\.?|['’′´])\s*$/i.test(l) || (/\p{L}{3,}.*\s\d{1,2}\s*$/u.test(l) && !/(\sna|\sv|\svs\.?|\+|\/|x)\s*\d+\s*$/i.test(l) && !/^\s*(\d+[.)]|[-–—•*])\s/.test(l));
 function paperDrill(title, drills) {
   const n = normTxt(title).replace(/[–—]/g, '-');
   if (n.length < 3) return null;
@@ -90,14 +93,14 @@ function paperParse(text, { drills = [], base = 'game', start = '', duration = n
     const lab = last && paperLabel(raw.trim().replace(/^[-–—•*]\s*/, ''));
     if (lab) { push(lab.key, lab.rest); got = !!lab.rest; field = got && ['coach', 'load'].includes(lab.key) ? null : lab.key; return; }
     /* pod nadpisem patří k cvičení všechno až po prázdný řádek nebo řádek končící minutami; odrážka patří k cvičení vždy */
-    if (last && ((field && !/\d\s*(min\.?|['’′´])\s*$/i.test(raw)) || isDetail(raw))) { got = true; push(field || 'description', raw.trim().replace(/^[-–—•*]\s*/, '')); return; }
+    if (last && ((field && !paperEnds(raw)) || isDetail(raw))) { got = true; push(field || 'description', raw.trim().replace(/^[-–—•*]\s*/, '')); return; }
     field = null;
     const line = raw.trim().replace(/^[-–—•*]\s*/, '');
     if (/:$/.test(line) && !/\d/.test(line)) { headMode = paperMode(line); last = null; out.push({ head: line.replace(/:$/, '') }); return; }
     const it = paperLine(line);
     if (!it.title) { if (!last || it.minutes == null) return; if (last.minutes == null) last.minutes = it.minutes; return; }
     const drill = paperDrill(it.title, drills);
-    last = { ...it, points: '', load: '', variations: '', coach: '', top: '', dev: '', key: i + '|' + it.title, drill, mode: (drill && drill.mode) || paperMode(it.title) || paperMode(it.focus) || headMode || base };
+    last = { ...it, points: '', load: '', variations: '', coach: '', top: '', dev: '', hob: '', key: i + '|' + it.title, drill, mode: (drill && drill.mode) || paperMode(it.title) || paperMode(it.focus) || headMode || base };
     out.push(last);
   });
   /* jen začátky („17:30 Rozcvička“) → délka podle dalšího řádku, u posledního podle konce tréninku */
@@ -174,7 +177,7 @@ function PaperItems({ s, id, onClose }) {
     help=${['Co řádek, to cvičení. Minuty napiš kamkoli: „Střelba 15“, „15 min střelba“ nebo „17:30–17:45 střelba“.', 'Řádek s odrážkou „-“ se přidá jako popis cvičení nad ním. Fungují i nadpisy „Popis:“, „Co sledujeme:“, „Zatížení:“, „Levlování:“ a „Trenér:“, platí až po prázdný řádek.', 'Plán zkopírovaný z webu XPS sem můžeš rovnou vložit.', 'Na telefonu můžeš text i nadiktovat mikrofonem na klávesnici.']}
     preview=${html`<div class="paper-sum"><b class="tnum">${total} min</b>${num(s.duration) ? html` <span class=${total > s.duration ? 'tone-bad' : 'muted'}>z ${s.duration} min${replace || !now.length ? '' : ' (i s tím, co už v tréninku je)'}</span>` : ''}</div>
       ${rows.map((x) => (x.head ? html`<div class="paper-head">${x.head}<span class="muted small"> nadpis, nevkládá se</span></div>` : html`<div class=${'paper-r pit-' + x.mode} key=${x.key}>
-        <div class="grow"><b>${x.title}</b>${x.focus && html`<div class="small">${x.focus}</div>`}${x.description && html`<div class="muted small pre">${x.description}</div>`}${ITEM_NOTES.filter(([k]) => x[k]).map(([k, l]) => html`<div class="muted small pre"><b>${l}:</b> ${x[k]}</div>`)}
+        <div class="grow"><b>${x.title}</b>${x.focus && html`<div class="small">${x.focus}</div>`}${x.description && html`<div class="muted small pre">${x.description}</div>`}${itemNotes(s.cat).filter(([k]) => x[k]).map(([k, l]) => html`<div class="muted small pre"><b>${l}:</b> ${x[k]}</div>`)}
           ${x.drill && html`<label class="paper-lib"><input type="checkbox" checked=${!noLib[x.key]} onChange=${(e) => setNoLib({ ...noLib, [x.key]: !e.target.checked })} /> Použít ze zásobníku${x.drill.board ? ' i s diagramem' : ''}</label>`}</div>
         <span class=${cls('tnum', 'paper-min', x.minutes == null && 'tone-warn')}>${x.minutes != null ? x.minutes + ' min' : x.drill && !noLib[x.key] && num(x.drill.duration) ? x.drill.duration + ' min' : 'bez minut'}</span>
         <${Sel} value=${x.mode} ariaLabel=${'Typ: ' + x.title} onChange=${(v) => setModes({ ...modes, [x.key]: v })} options=${Object.entries(ITEM_MODES)} />

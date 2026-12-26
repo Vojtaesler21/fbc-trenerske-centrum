@@ -93,6 +93,7 @@ function ReportsPage() {
     const r = { id: edit.id || uid(), name, w: edit.w };
     store(edit.id ? list.map((x) => (x.id === r.id ? r : x)) : [...list, r]); setSel(r.id); setEdit(null);
   };
+  if (!scopeCats().length || !scopeCats().every(isReportCat)) return html`<div class="page"><${PageHead} eyebrow="Tým" title="Reporty" sub="Reporty vedeme jen pro Starší žáky a Dorostence." /><div class="row gap-s wrap">${categories().filter((c) => myCats().includes(c.id) && isReportCat(c.id)).map((c) => html`<${Btn} onClick=${() => { S.ui.cat = c.id; notify(); }}>${c.name}<//>`)}</div></div>`;
   const toggle = (k) => setEdit({ ...edit, w: edit.w.includes(k) ? edit.w.filter((x) => x !== k) : [...edit.w, k] });
   return html`<div class="page">
     <${PageHead} eyebrow="Tým" title="Reporty" sub="Poskládej si vlastní přehled z karet aplikace." />
