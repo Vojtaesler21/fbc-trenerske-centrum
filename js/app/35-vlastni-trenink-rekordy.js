@@ -229,6 +229,7 @@ function ClubPrs({ limit = 12 }) {
   <//>`;
 }
 
+let KG_FLUSH = null; // uloží rozepsanou sérii otevřeného tréninku hned
 function KioskGym({ pid, s, sid, onFinish, coach }) {
   const rid = `${sid}_${pid}`;
   const existing = S.d.results[rid] || {};
@@ -294,13 +295,15 @@ function KioskGym({ pid, s, sid, onFinish, coach }) {
   };
   useEffect(() => { const iv = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(iv); }, []);
   useEffect(() => { if (rest && now >= rest.until) { setRest(null); buzz && buzz([250, 120, 250]); typeof restBeep === 'function' && restBeep(); toast('Pauza skončila · další série', 'ok'); } }, [now]);
-  const timer = useRef(null);
+  const timer = useRef(null), waiting = useRef(null);
   const save = (next, f = {}, status = 'started') => {
     if (coach) return; // trenér si v živém pohledu hraje, nic se neukládá
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => { const st = (S.d.results[rid] || {}).status === 'done' ? 'done' : status; const data = { log: next, lastAt: Date.now(), extra: f.extra || extra, xf: f.xf || xf, hid: f.hid || hid, em: f.em || em, note: f.note ?? note, startedAt, status: st }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); }, 700);
+    waiting.current = () => { waiting.current = null; clearTimeout(timer.current); const st = (S.d.results[rid] || {}).status === 'done' ? 'done' : status; const data = { log: next, lastAt: Date.now(), extra: f.extra || extra, xf: f.xf || xf, hid: f.hid || hid, em: f.em || em, note: f.note ?? note, startedAt, status: st }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); };
+    timer.current = setTimeout(waiting.current, 700);
   };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  /* odchod z tréninku nebo zhasnutí telefonu do 0,7 s po odškrtnutí: poslední série se uloží hned */
+  useEffect(() => { const flush = () => waiting.current && waiting.current(); const hide = () => document.hidden && flush(); KG_FLUSH = flush; document.addEventListener('visibilitychange', hide); return () => { flush(); document.removeEventListener('visibilitychange', hide); if (KG_FLUSH === flush) KG_FLUSH = null; }; }, []);
   const upd = (eid, k, f) => {
     let next = { ...log, [eid]: log[eid].map((x, i) => (i === k ? { ...x, ...f } : x)) };
     if (('rir' in f || 'rpe' in f) && !log[eid][k].adjApplied) { const exo = exs.find((x) => x.id === eid); const d = exo ? inSessionAdj(exo, next[eid][k]) : 0; if (d) { next = { ...next, [eid]: next[eid].map((x, i) => (i === k ? { ...x, adjApplied: true } : i > k && !x.done && num(x.kg || phOf(exo, x, 'kg', i)) != null ? { ...x, kg: String(roundPlate(num(x.kg || phOf(exo, x, 'kg', i)) * (1 + d / 100))) } : x)) }; toast(`Další série ${d > 0 ? '+' : ''}${fmtNum(d, 1)} % podle ${'rir' in f ? 'RIR' : 'RPE'}`, d > 0 ? 'ok' : 'warn'); } }
@@ -320,9 +323,9 @@ function KioskGym({ pid, s, sid, onFinish, coach }) {
   const custom = (e) => Object.fromEntries((xf[e.id] || []).filter((c) => c.k.startsWith('c_')).map((c) => [c.k, c]));
   const addField = (eid, c) => { const cur = xf[eid] || []; if (cur.some((x) => x.k === c.k)) return; const n = { ...xf, [eid]: [...cur, c] }; setXf(n); save(log, { xf: n }); toast('Přidáno: ' + (c.l || LF_HEAD[c.k] || c.k), 'ok'); };
   const vol = exs.reduce((a, e) => a + (log[e.id] || []).reduce((b, x) => b + (x.done && !x.wu ? (num(x.kg) || 0) * (num(x.reps) || 0) : 0), 0), 0);
-  const total = exs.reduce((a, e) => a + (log[e.id] || []).length, 0);
+  const total = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => !x.wu).length, 0);
   const done = exs.reduce((a, e) => a + (log[e.id] || []).filter((x) => x.done && !x.wu).length, 0);
-  const finish = () => { if (coach) return; clearTimeout(timer.current); const data = { log, extra, xf, hid, em, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
+  const finish = () => { if (coach) return; clearTimeout(timer.current); waiting.current = null; const data = { log, extra, xf, hid, em, note, startedAt, status: 'done', doneAt: Date.now(), min: Math.round((Date.now() - startedAt) / 60000) }; S.d.results[rid] ? patch('results', rid, data) : put('results', rid, { sessionId: sid, pid, date: s.date, ...data }); onFinish(); };
   /* šedá nápověda v poli (jako Lyfta): kolik bylo minule, jinak plán trenéra; při psaní zmizí, při odškrtnutí se doplní */
   const phOf = (e, x, k, kidx) => { const pvx = ((prev[e.id] || [])[kidx]) || null; const pd = pvx && pvx.done ? pvx : null;
     return k === 'eff' ? (e.effort === 'rir' ? e.targetRir ?? '' : e.targetRpe ?? '') : k === 'tut' ? e.tutTarget ?? '' : k === 'kg' ? (pd && num(pd.kg) ? pd.kg : x.pkg ?? '') : k === 'reps' ? (pd && num(pd.reps) ? pd.reps : x.preps ?? '') : ''; };
@@ -534,9 +537,12 @@ function autoCloseIdle() {
     const last = r.lastAt || num(r.updatedAt) || r.startedAt || 0;
     if (!last || Date.now() - last < IDLE_END_MS) continue;
     patch('results', id, { status: 'done', doneAt: last, min: Math.max(1, Math.round((last - (r.startedAt || last)) / 60000)), auto: true });
+    const own = S.mode === 'portal' ? pref.get('pself-s', null) : null; // vlastní trénink hráče žije jen v telefonu → uložit do historie, jinak by zmizel
+    const kept = !!own && own.id === r.sessionId;
+    if (kept) { pselfExport(mine, own.id, own.s, last); const n = { ...S.d.sessions }; delete n[own.id]; S.d.sessions = n; pref.set('pself-s', null); }
     for (const k of ['own-run', 'pself-sid']) if (pref.get(k, null) === r.sessionId) pref.set(k, null);
     const f = pref.get('pa-flow', null); if (f && f.sid === r.sessionId) pref.set('pa-flow', null);
-    if (typeof toast === 'function') toast('Trénink se po 5 h bez zápisu sám odevzdal – můžeš se k němu vrátit a upravit ho', 'ok');
+    if (typeof toast === 'function') toast(kept ? 'Vlastní trénink se po 5 h bez zápisu sám uložil do historie' : 'Trénink se po 5 h bez zápisu sám odevzdal – můžeš se k němu vrátit a upravit ho', 'ok');
   }
 }
 setInterval(autoCloseIdle, 5 * 60 * 1000); setTimeout(autoCloseIdle, 8000);

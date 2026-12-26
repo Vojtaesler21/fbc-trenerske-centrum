@@ -64,13 +64,13 @@ function TF({ value, onCommit, placeholder, multiline, rows = 3, type = 'text', 
   const [v, setV] = useState(value ?? '');
   const focused = useRef(false);
   const timer = useRef(null);
-  const last = useRef(value ?? '');
+  const last = useRef(value ?? ''), wait = useRef(null);
   useEffect(() => { if (!focused.current && (value ?? '') !== last.current) { setV(value ?? ''); last.current = value ?? ''; } }, [value]);
-  const commit = (nv) => { clearTimeout(timer.current); if (nv !== last.current) { last.current = nv; onCommit && onCommit(nv); } };
-  const onInput = (e) => { const nv = e.target.value; setV(nv); clearTimeout(timer.current); timer.current = setTimeout(() => commit(nv), delay); };
+  const commit = (nv) => { clearTimeout(timer.current); wait.current = null; if (nv !== last.current) { last.current = nv; onCommit && onCommit(nv); } };
+  const onInput = (e) => { const nv = e.target.value; setV(nv); clearTimeout(timer.current); wait.current = () => commit(nv); timer.current = setTimeout(() => commit(nv), delay); };
   const props = { id, value: v, placeholder, onInput, class: cls('inp', c), autoFocus, inputMode, step, min, max, list, 'aria-label': ariaLabel || placeholder,
     onFocus: () => (focused.current = true), onBlur: (e) => { focused.current = false; commit(e.target.value); } };
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); if (wait.current) wait.current(); }, []); // zavření okna hned po psaní: text se nesmí ztratit
   return multiline ? html`<textarea rows=${rows} ...${props}></textarea>` : html`<input type=${type} ...${props} />`;
 }
 function Field({ label, hint, children, wide, cls: c, info }) {

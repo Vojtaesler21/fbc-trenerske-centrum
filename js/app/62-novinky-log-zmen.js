@@ -1,6 +1,11 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-26', t: 'Hráč bez signálu: wellness, RPE i odcvičené série se uloží v telefonu a odešlou se samy po připojení, i když mezitím aplikaci zavřeš.', kde: 'Hráčská aplikace', p: 1 },
+  { d: '2026-12-26', t: 'Série odškrtnutá těsně před odchodem z tréninku se už neztratí. Ukazatel postupu dojde na 100 % i s rozcvičovacími sériemi.', kde: 'Trénink', p: 1 },
+  { d: '2026-12-26', t: 'Vlastní trénink: do historie se ukládají i cviky přidané během tréninku a trénink, který se po 5 h sám ukončí, už nezmizí.', kde: 'Hráč → Trénink', p: 1 },
+  { d: '2026-12-26', t: '„Nezobrazovat mě v žebříčcích“ a čas ranní připomínky wellness se teď opravdu uloží.', kde: 'Hráč → Profil', p: 1 },
+  { d: '2026-12-26', t: '„Dnes ještě necvičili“ vynechá omluvené, chybějící a zraněné. Odznak za docházku 100 % počítá jen svůj měsíc.', kde: 'Přehled' },
   { d: '2026-12-23', t: 'Po tréninku se povinně vyplní RPE 1–10 a známka trenérovi 1–5 (anonymně); dokud to není, aplikace jinam nepustí. Kdo nebyl, klepne na „Nebyl(a) jsem“.', kde: 'Hráčská aplikace po tréninku', p: 1 },
   { d: '2026-12-23', t: 'Kdo právě trénuje, je na soupisce nahoře se štítkem „teď trénuje“. Nový florbal v po, út a čt má rovnou obvyklý čas.', kde: 'Hráči · Kalendář' },
   { d: '2026-12-23', t: 'Přehled: „Návrhy úprav“, „Dnes ještě necvičili“ a „Bez zlepšení 2 týdny“ jsou jen v Silové přípravě a sbalené na jeden řádek (klepnutím rozbalíš).', kde: 'Přehled → Silová příprava' },
