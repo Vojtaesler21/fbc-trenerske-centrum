@@ -9,6 +9,19 @@ function pselfCreate(pid, id, ev) {
   S.d.sessions = { ...S.d.sessions, [id]: sess }; notify();
   pref.set('pself-sid', id); pref.set('pself-s', { id, s: sess });
 }
+/* zapsané série → px.in.f (historie hráče + karta u trenéra); false = nic zapsaného */
+function pselfExport(pid, sid, s, at) {
+  const r = S.d.results[`${sid}_${pid}`] || {}; const log = r.log || {};
+  const exsAll = [...((s && s.blocks) || []).flatMap((b) => b.exercises || []).filter((e) => !(r.hid || []).includes(e.id)), ...(r.extra || [])];
+  const exs = exsAll.map((e) => ({
+    name: e.name, track: trackForFbc(fieldsOf(e), e.effort), plan: '',
+    sets: (log[e.id] || []).filter((x) => x && (x.done || num(x.kg) != null)).map((x) => ({ kg: x.kg ?? '', reps: x.reps ?? '', rpe: x.eff ?? x.rpe ?? '', sec: x.sec ?? '', done: !!x.done })),
+  })).filter((e) => e.sets.length);
+  if (!exs.length) return false;
+  const min = r.startedAt ? Math.max(1, Math.round((at - r.startedAt) / 60000)) : null;
+  pxInWrite({ f: { [uid().replace(/-/g, '').slice(0, 16)]: { date: s.date || today(), title: (s.title || 'Vlastní trénink').slice(0, 80), exs, rpe: null, min: min || 45, note: '', done: true, at, _t: Date.now() } } });
+  return true;
+}
 function PlayerOwnFlow({ pid, onClose }) {
   const [sid, setSid] = useState(() => pref.get('pself-sid', null));
   const saved = sid ? pref.get('pself-s', null) : null;
@@ -17,18 +30,9 @@ function PlayerOwnFlow({ pid, onClose }) {
   useEffect(() => { if (sid && !S.d.sessions[sid]) { const saved = pref.get('pself-s', null); if (saved && saved.id === sid) { S.d.sessions = { ...S.d.sessions, [sid]: saved.s }; notify(); } else { setSid(null); pref.set('pself-sid', null); } } }, []);
   const create = (id, ev) => pselfCreate(pid, id, ev);
   const finish = () => {
-    const r = S.d.results[`${sid}_${pid}`] || {}; const log = r.log || {};
-    const exsAll = (s.blocks || []).flatMap((b) => b.exercises || []);
-    const exs = exsAll.map((e) => ({
-      name: e.name, track: trackForFbc(fieldsOf(e), e.effort), plan: '',
-      sets: (log[e.id] || []).filter((x) => x && (x.done || num(x.kg) != null)).map((x) => ({ kg: x.kg ?? '', reps: x.reps ?? '', rpe: x.eff ?? x.rpe ?? '', sec: x.sec ?? '', done: !!x.done })),
-    })).filter((e) => e.sets.length);
-    if (exs.length) {
-      const fid = uid().replace(/-/g, '').slice(0, 16);
-      const min = r.startedAt ? Math.max(1, Math.round((Date.now() - r.startedAt) / 60000)) : null;
-      pxInWrite({ f: { [fid]: { date: s.date || today(), title: (s.title || 'Vlastní trénink').slice(0, 80), exs, rpe: null, min: min || 45, note: '', done: true, at: Date.now(), _t: Date.now() } } });
-      toast('Trénink uložen · trenér ho uvidí ve tvé kartě', 'ok');
-    } else toast('Trénink ukončen bez zapsaných sérií');
+    if (KG_FLUSH) KG_FLUSH();
+    if (pselfExport(pid, sid, s, Date.now())) toast('Trénink uložen · trenér ho uvidí ve tvé kartě', 'ok');
+    else toast('Trénink ukončen bez zapsaných sérií');
     const n = { ...S.d.sessions }; delete n[sid]; S.d.sessions = n; notify();
     pref.set('pself-sid', null); pref.set('pself-s', null); setSid(null); onClose();
   };

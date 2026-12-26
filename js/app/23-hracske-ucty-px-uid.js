@@ -13,6 +13,7 @@ function portalWrite(col, id, data, isPatch) {
   const next = isPatch ? deepMerge(clone(prev) || {}, data) : { ...data };
   S.d[col] = { ...S.d[col], [id]: next };
   notify();
+  if (col === 'px') { if (id === S.me.id) enqueue(`px/${id}`, { type: isPatch ? 'patch' : 'set', data: clone(data) }); return next; } // vlastní nastavení (skrýt v žebříčku, čas připomínky)
   const px = myPx(); if (!px || !px.ok) return next;
   const pid = px.pid, t = Date.now();
   let inn = null;
@@ -75,7 +76,10 @@ function startPx() {
       const d = snap && snap.exists !== false && snap.data ? snap.data() : null;
       const keep = pending[`px/${S.me.id}`] || inflight[`px/${S.me.id}`];
       if (!keep) S.d.px = d ? { [S.me.id]: d } : {};
-      else if (d) S.d.px = { [S.me.id]: deepMerge(clone(d), (S.d.px[S.me.id] && { in: S.d.px[S.me.id].in }) || {}) };
+      else if (d) {
+        const op = mergeOps(inflight[`px/${S.me.id}`] && clone(inflight[`px/${S.me.id}`]), pending[`px/${S.me.id}`] && clone(pending[`px/${S.me.id}`]));
+        S.d.px = { [S.me.id]: deepMerge(deepMerge(clone(d), (S.d.px[S.me.id] && { in: S.d.px[S.me.id].in }) || {}), op.type === 'patch' ? op.data : {}) };
+      }
       S.pxReady = true; hydratePortal(); notify();
     }, () => { clearTimeout(t); S.pxReady = true; notify(); });
   } catch (e) { console.warn(e); S.pxReady = true; }

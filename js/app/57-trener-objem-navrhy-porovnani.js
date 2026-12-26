@@ -59,7 +59,7 @@ function AdjustSuggest() {
   }
   if (!items.length) return null;
   const hide = (k) => { pref.set('adj-x', { ...hid, [k]: 1 }); re((x) => x + 1); };
-  const apply = ({ s, p, k, why }) => { patch('sessions', s.id, { blocks: s.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map((e) => (exMod(e, p.id) ? e : { ...e, mods: { ...e.mods, [p.id]: { mode: 'pct', pct: adjPct(why), note: 'Sníženo: ' + why.join(', ') } } })) })) }); hide(k); toast('Upraveno: ' + p.name + ' ' + adjPct(why).replace('-', '−') + ' %'); };
+  const apply = ({ s, p, k, why }) => { patch('sessions', s.id, { blocks: s.blocks.map((b) => ({ ...b, exercises: (b.exercises || []).map((e) => (exMod(e, p.id) ? e : { ...e, mods: { ...e.mods, [p.id]: { mode: 'pct', pct: adjPct(why), note: 'Sníženo: ' + (why.filter((x) => x !== 'zdravotní omezení').join(', ') || 'domluv se s trenérem') } } })) })) }); hide(k); toast('Upraveno: ' + p.name + ' ' + adjPct(why).replace('-', '−') + ' %'); };
   return html`<${Card} fold title="Návrhy úprav" eyebrow="Stačí potvrdit · −20 %, jen spánek −10 %">
     <div class="adj-l">${items.map((x) => html`<div class="adj-i"><div class="grow"><b>${x.p.name}</b><div class="muted small">${sessionTitle(x.s)} · ${x.s.date === t ? 'dnes' : 'zítra'} · ${x.why.join(', ')}</div></div>
       <${Btn} small kind="primary" onClick=${() => apply(x)}>${adjPct(x.why).replace('-', '−')} %<//><${Btn} small onClick=${() => hide(x.k)}>Ne<//></div>`)}</div>
@@ -72,7 +72,7 @@ function MissedToday() {
   const rows = [];
   for (const s of sessionsList()) {
     if (s.date !== t || !inScope(s.cat) || !hasStrength(s) || (s.start && s.start > now && (s.playerIds || []).length !== 1)) continue; // individuál (1 hráč) je na seznamu celý den, čas se neřeší
-    for (const p of sessionPlayers(s)) if ((S.d.results[`${s.id}_${p.id}`] || {}).status !== 'done') rows.push({ s, p });
+    for (const p of sessionPlayers(s)) if (!['absent', 'excused', 'injured'].includes((s.attendance || {})[p.id]) && (S.d.results[`${s.id}_${p.id}`] || {}).status !== 'done') rows.push({ s, p });
   }
   if (!rows.length) return null;
   const remind = ({ s, p }) => { const px = pxOf(p.id); if (!px) return; patch('px', px, { cm: { [uid()]: { t: `Připomínka: dnes máš ${sessionTitle(s)}${s.start ? ' (' + s.start + ')' : ''}. Až odcvičíš, zapiš ho prosím.`, at: Date.now(), by: S.me.id, name: staffName(S.me.id) } } }); pref.set('miss-' + t, { ...pref.get('miss-' + t, {}), [s.id + p.id]: 1 }); re((x) => x + 1); };

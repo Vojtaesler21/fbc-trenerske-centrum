@@ -87,7 +87,7 @@ let outboxTimer = null;
 function outboxPaths() { return [...new Set([...Object.keys(pending), ...Object.keys(inflight)])]; }
 function saveOutbox() {
   S.outbox = outboxPaths().length;
-  if (S.mode !== 'cloud') return;
+  if (S.mode === 'local') return; // hráč i trenér: neodeslané zápisy přežijí zavření aplikace
   clearTimeout(outboxTimer);
   outboxTimer = setTimeout(() => {
     const o = {}; for (const pth of outboxPaths()) o[pth] = mergeOps(inflight[pth], pending[pth]);
@@ -137,7 +137,7 @@ async function runQueue(path) {
       await execOp(path, op);
       S.lastSaved = Date.now(); S.writeError = null; S.offline = false; retryDelay = 5000;
     } catch (e) {
-      if (S.mode === 'cloud' && isNetErr(e)) {
+      if (S.mode !== 'local' && isNetErr(e)) {
         pending[path] = mergeOps(op, pending[path]);
         S.offline = true; retry = true;
         console.warn('write deferred (offline)', path, e);
@@ -400,8 +400,11 @@ function subscribeAll(cols) {
 function startPortal() {
   S.mode = 'portal';
   try { localStorage.setItem('fbc-mode-' + S.me.id, 'portal'); } catch {}
-  loadCache(); if (S.mode === 'portal' && typeof hydratePortal === 'function') hydratePortal();
   S.offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  loadCache();
+  const waiting = restoreOutbox(); // zápisy z minula, které bez signálu neodešly
+  if (typeof hydratePortal === 'function') hydratePortal();
+  if (waiting) toast('Dokončuji uložení změn z minula…', 'warn');
   subscribeAll(['pub']);
   startPx();
   S.phase = 'ready'; notify();
@@ -567,10 +570,10 @@ function attIdx() {
   for (const [id, s] of Object.entries(S.d.sessions)) { if (!s || s.src === 'self' || !s.date || !s.attendance) continue; for (const [pid, a] of Object.entries(s.attendance)) if (a) (o[pid] = o[pid] || []).push([s.date, a]); }
   attIdxS = S.d.sessions; return (attIdxV = o);
 }
-function attendanceStats(pid, from = addDays(today(), -60)) {
-  let present = 0, total = 0; const t = today();
+function attendanceStats(pid, from = addDays(today(), -60), to = today()) {
+  let present = 0, total = 0;
   for (const [date, a] of attIdx()[pid] || []) {
-    if (date < from || date > t) continue;
+    if (date < from || date > to) continue;
     total++; if (a === 'present' || a === 'late') present++;
   }
   return { present, total, pct: total ? present / total : null };

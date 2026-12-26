@@ -59,7 +59,7 @@ function monthBadges(priv) {
     let kg = 0, done = 0;
     for (const s of sess) { const r = S.d.results[`${s.id}_${p.id}`]; if (!r) continue; if (r.status === 'done') done++; doneSets(r).forEach((x) => (kg = Math.max(kg, num(x.kg) || 0))); }
     let wd = 0; for (let x = from; x <= to; x = addDays(x, 1)) if (wellnessFor(p.id, x)) wd++;
-    const at = attendanceStats(p.id, from);
+    const at = attendanceStats(p.id, from, to);
     return { p, kg, done, wd, gain: rmGain(p.id, from, to), att: at.total >= 4 ? at.pct : null };
   });
   const top = (k, min = 0.0001) => st.filter((x) => x[k] != null && x[k] >= min).sort((a, b) => b[k] - a[k])[0];
