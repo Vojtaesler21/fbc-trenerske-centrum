@@ -11,9 +11,15 @@ const NAV_GROUPS = [
   ['Silově kondiční příprava', [['kondice', 'Kondice a fyzio', 'dumbbell'], ['knihovna-gym', 'Knihovna cviků', 'book']]],
   ['Tým', [['reporty', 'Reporty', 'flag'], ['novinky', 'Novinky', 'flag'], ['karty', 'Trenéři', 'users'], ['odkazy', 'Návody a odkazy', 'book'], ['napady', 'Nápady a chyby', 'flag'], ['chat', 'Chat', 'chat'], ['nastaveni', 'Tým a nastavení', 'gear']]],
 ];
+/* mladší kategorie: bez kondice, taktiky a reportů (71) */
+const YOUNG_NAV = [
+  [null, [['prehled', 'Přehled', 'home'], ['kalendar', 'Kalendář', 'cal'], ['soupiska', 'Hráči', 'users']]],
+  ['Cvičení', [['knihovna-cviceni', 'Florbalová cvičení', 'book'], ['pohybove-hry', 'Pohybové hry', 'pulse']]],
+  ['Tým', NAV_GROUPS[3][1].filter(([id]) => id !== 'reporty')],
+];
 const NAV = NAV_GROUPS.flatMap(([, items]) => items);
 const MOBILE_NAV = ['prehled', 'kalendar', 'kondice', 'soupiska'];
-const MOBILE_LABEL = { kondice: 'Kondice' }; /* spodní lišta na telefonu: krátké popisky na jeden řádek */
+const MOBILE_LABEL = { kondice: 'Kondice', 'knihovna-cviceni': 'Cvičení' }; /* spodní lišta na telefonu: krátké popisky na jeden řádek */
 
 function useRoute() {
   const [r, setR] = useState(location.hash.slice(1) || 'prehled');
@@ -46,7 +52,8 @@ function routeView(r) {
     case 'karty': return html`<${CoachCardsView} />`;
     case 'moje-karta': return html`<${MyCardPage} />`;
     case 'nastaveni': return html`<${SettingsView} />`;
-    default: return html`<${Dashboard} />`;
+    case 'pohybove-hry': return html`<div class="page"><${PageHead} eyebrow="Všesportovní příprava" title="Pohybové hry" sub="Zásobník her a cvičení pro pohybovku." /><${DrillLibrary} domain="pohyb" /></div>`;
+    default: return youngCat() ? html`<${YoungHome} cat=${youngCat()} key=${youngCat()} />` : html`<${Dashboard} />`;
   }
 }
 const navActive = (r, id) => r === id || (id === 'chat' && r === 'satna') || (id === 'kalendar' && r.startsWith('t-')) || (id === 'soupiska' && r.startsWith('h-')) || (id === 'knihovna-cviceni' && r.startsWith('knihovna') && r !== 'knihovna-gym') || (id === 'materialy' && r === 'knihovna-materialy') || (id === 'kondice' && r.startsWith('kondice') && r !== 'kondice-cviky' && r !== 'kondice-gymy') || (id === 'kondice' && r === 'monitoring') || (id === 'knihovna-gym' && (r === 'kondice-cviky' || r === 'kondice-gymy')) || (id === 'kalendar' && r === 'obdobi');
@@ -113,7 +120,7 @@ function App() {
       <div class="menu-q"><${Icon} n="search" size=${16} /><input type="search" placeholder="Hledat v menu…" value=${menuQ} onInput=${(e) => setMenuQ(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && mq.length >= 2) setSearch(menuQ); }} /></div>
       ${!mq && html`<div class="menu-qa">
         <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('florbal', today()); }}><${Icon} n="plus" size=${18} /><span>Nový trénink</span></button>
-        <button type="button" class="qa-b" onClick=${() => { setDrawer(false); S.ui.quick = true; notify(); }}><${Icon} n="edit" size=${18} /><span>Rychlý zápis</span></button>
+        ${!youngCat() && html`<button type="button" class="qa-b" onClick=${() => { setDrawer(false); S.ui.quick = true; notify(); }}><${Icon} n="edit" size=${18} /><span>Rychlý zápis</span></button>`}
         <button type="button" class="qa-b" onClick=${() => { setDrawer(false); newSession('zapas', today()); }}><${Icon} n="flag" size=${18} /><span>Zápas</span></button>
       </div>`}
       <nav class="nav"><${SportNav} mq=${mq} render=${(groups) => groups.map(([g, all]) => { const items = mq ? all.filter(([, label]) => label.toLowerCase().includes(mq) || (g || '').toLowerCase().includes(mq)) : all; return items.length ? html`<div class="nav-g">${g && html`<div class="nav-gl">${g}</div>`}${items.map(([id, label, icon]) => { const inj = id === 'kondice' && canMed() ? activeInjuries().filter((m) => S.d.players[m.pid] && inScope(S.d.players[m.pid].cat)).length : id === 'chat' && r !== 'chat' ? chatUnread() + allPlayerUnread() : 0; return html`<a href=${'#' + id} class=${cls('nav-i', navActive(r, id) && 'on')}><${Icon} n=${icon} />${label}${inj > 0 && html`<span class="nav-b">${inj}</span>`}</a>`; })}</div>` : null; })} />
@@ -138,7 +145,7 @@ function App() {
       <main class="content"><div class="route-anim" key=${r}><${ErrorGuard}>${routeView(r)}<//></div></main>
     </div>
     ${r !== 'muj-trenink' && pref.get('own-run', null) && S.d.sessions[pref.get('own-run', null)] && html`<${RunBar} title=${sessionTitle(S.d.sessions[pref.get('own-run', null)])} onOpen=${() => go('muj-trenink')} />`}
-    <nav class="bnav">${MOBILE_NAV.map((id) => { const n = NAV.find((x) => x[0] === id); return html`<a href=${'#' + id} class=${cls('bnav-i', navActive(r, id) && 'on')}><${Icon} n=${n[2]} size=${20} /><span>${MOBILE_LABEL[id] || n[1]}</span></a>`; })}
+    <nav class="bnav">${(youngCat() ? ['prehled', 'kalendar', 'knihovna-cviceni', 'soupiska'] : MOBILE_NAV).map((id) => { const n = NAV.find((x) => x[0] === id); return html`<a href=${'#' + id} class=${cls('bnav-i', navActive(r, id) && 'on')}><${Icon} n=${n[2]} size=${20} /><span>${MOBILE_LABEL[id] || n[1]}</span></a>`; })}
       <button type="button" class=${cls('bnav-i', drawer && 'on')} onClick=${() => setDrawer(!drawer)}><${Icon} n="menu" size=${20} /><span>Více</span></button></nav>
     <${Fab} onSearch=${() => setSearch(true)} />
     ${search && html`<${SearchModal} initial=${typeof search === 'string' ? search : ''} onClose=${() => setSearch(false)} />`}

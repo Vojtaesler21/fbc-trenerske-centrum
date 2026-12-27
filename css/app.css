@@ -445,6 +445,19 @@ button.list-i:hover { background: var(--surface2); }
 .ds-add { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: flex-start; padding: 7px 6px; border: 0; border-radius: var(--r-s); background: none; text-align: left; cursor: pointer; }
 .ds-add:hover { background: var(--surface2); } .ds-add .ic { color: var(--accent); margin-top: 3px; }
 .ds-add > span { display: flex; flex-direction: column; min-width: 0; } .ds-add b { font-weight: 600; font-size: 14.5px; line-height: 1.25; }
+/* mladší kategorie (71) */
+.dm-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; }
+.dm-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.dm-h { font-size: 18px; margin-bottom: 3px; }
+.dm-g { padding: 10px 12px; border-radius: var(--r-s); background: var(--surface2); font-size: 14.5px; }
+.yg-st { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-left: auto; }
+.yg-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 18px; }
+.yg-kids button { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line2); background: none; text-align: left; cursor: pointer; }
+.yg-att { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.yg-att button { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink2); font-weight: 600; text-align: left; cursor: pointer; }
+.yg-att button.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ink); }
+.yg-att button.on .ic { color: var(--ok); }
+.yg-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
 /* opis tréninku z papíru */
 .paper { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .paper-in { display: flex; flex-direction: column; gap: 8px; }

@@ -45,10 +45,11 @@ function NewSessionMenu({ date, cat, label = 'Nový trénink', kind = 'primary' 
     allowed.includes('florbal') && ['florbal', 'Florbal trénink', null, () => newSession('florbal', d, cat)],
     allowed.includes('gym') && ['gym', 'Týmový gym', 'povinný', () => newTeamGym(d, cat)],
     allowed.includes('gym') && ['gym', 'Týmový gym každou středu…', 'do konce sezony', () => planWednesdays(cat)],
-    ['gym', 'Dobrovolný gym', 'Po 15–17 · Pá 12:30–17:00 · rezervace', () => openGym(nextOpen())],
+    allowed.includes('gym') && ['gym', 'Dobrovolný gym', 'Po 15–17 · Pá 12:30–17:00 · rezervace', () => openGym(nextOpen())],
+    isYoung(cat || defaultCat()) && ['pohyb', 'Pohybovka', 'všesportovní příprava', () => newSession('pohyb', d, cat)],
     allowed.includes('zapas') && ['zapas', 'Zápas', 'jinak přijde automaticky', () => newSession('zapas', d, cat)],
   ].filter(Boolean);
-  const more = allowed.filter((k) => !['florbal', 'gym', 'zapas'].includes(k));
+  const more = allowed.filter((k) => !main.some(([m]) => m === k));
   return html`<div class="menu-w">
     <${Btn} kind=${kind} icon="plus" onClick=${() => setOpen(!open)} aria-expanded=${open}>${label}<//>
     ${open && html`<div class="menu" onMouseLeave=${() => setOpen(false)}>
