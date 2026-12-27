@@ -176,11 +176,12 @@ function CoachCardsView() {
   return html`<div class="page">
     <${PageHead} eyebrow="Lidé, kteří rozvíjejí klub" title="Trenéři" sub="Karty trenérů klubu. Svou si každý vyplní sám v Moje karta."
       actions=${html`<${Btn} kind="primary" icon="edit" onClick=${() => go('moje-karta')}>Moje karta${mine < 100 ? ` · ${mine} %` : ''}<//>`} />
+    ${isHead() && html`<${Meetings} />`}
     <div class="ccards">${list.map((x) => { const c = x.card || {}; const f = coachCardFill(x.id); return html`<button type="button" class="ccard" onClick=${() => setOpen(x.id)}><${Avatar} name=${staffName(x.id)} size=${40} /><div class="grow"><b>${staffName(x.id)}${x.id === S.me.id ? ' (ty)' : ''}</b>
       <div class="muted small">${[c.licence, (x.categories || []).map((k) => catById(k).short).join(', ')].filter(Boolean).join(' · ') || staffRoles(x).map((k) => roleDef(k).label).join(' · ')}</div>
       <div class="small">${f ? `Karta vyplněná z ${f} %` : 'Karta zatím nevyplněná'}</div></div></button>`; })}</div>
     ${!list.length && html`<${Empty} icon="users" title="Zatím žádní trenéři" />`}
-    ${open && html`<${Modal} title="Karta trenéra" onClose=${() => setOpen(null)} footer=${open === S.me.id ? html`<${Btn} kind="primary" icon="edit" onClick=${() => { setOpen(null); go('moje-karta'); }}>Upravit moji kartu<//>` : null}><${CoachCardView} id=${open} /><//>`}
+    ${open && html`<${Modal} title="Karta trenéra" onClose=${() => setOpen(null)} footer=${open === S.me.id ? html`<${Btn} kind="primary" icon="edit" onClick=${() => { setOpen(null); go('moje-karta'); }}>Upravit moji kartu<//>` : null}><${CoachCardView} id=${open} />${isHead() && html`<${Meetings} coach=${open} />`}<//>`}
     <${PrivateCoachNotes} />
   </div>`;
 }
@@ -202,7 +203,8 @@ function PrivateCoachNotes() {
         <${Field} label="Kategorie"><div class="chips">${categories().map((k) => html`<button type="button" class=${cls('chip', (c.categoryIds || []).includes(k.id) && 'on')} onClick=${() => upd({ categoryIds: (c.categoryIds || []).includes(k.id) ? c.categoryIds.filter((x) => x !== k.id) : [...(c.categoryIds || []), k.id] })}>${k.short}</button>`)}</div><//></div>
       <${CoachList} title="Společné cíle" items=${c.goals || []} onChange=${(g) => upd({ goals: g })} checkable placeholder="Cíl, na kterém se domlouváme" />
       <${CoachList} title="Zpětná vazba z tréninků" items=${c.feedback || []} onChange=${(g) => upd({ feedback: g })} placeholder="Co fungovalo, co zlepšit" />
-      <${CoachList} title="Schůzky" items=${c.meetings || []} onChange=${(g) => upd({ meetings: g })} placeholder="Datum a závěry schůzky" />
+      ${(!isHead() || (c.meetings || []).length > 0) && html`<${CoachList} title="Schůzky" items=${c.meetings || []} onChange=${(g) => upd({ meetings: g })} placeholder="Datum a závěry schůzky" />`}
+      ${isHead() && html`<${Meetings} coach=${open} />`}
       <${Field} label="Poznámky" wide><${TF} multiline value=${c.notes} onCommit=${(v) => upd({ notes: v })} /><//>
     <//>`}
   </div></details>`;

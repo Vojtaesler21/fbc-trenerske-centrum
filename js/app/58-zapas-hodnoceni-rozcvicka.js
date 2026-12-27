@@ -11,6 +11,7 @@ function MatchPanel({ s, id }) {
       <div class="row gap-s mt-score"><input class="inp tnum" inputMode="numeric" aria-label="Naše góly" value=${sc.us ?? ''} onChange=${(e) => patch('sessions', id, { score: { us: num(e.target.value) } })} /><b>:</b><input class="inp tnum" inputMode="numeric" aria-label="Góly soupeře" value=${sc.them ?? ''} onChange=${(e) => patch('sessions', id, { score: { them: num(e.target.value) } })} /></div>
       <${TF} multiline value=${s.mnote} placeholder="Poznámky k zápasu…" onCommit=${(v) => patch('sessions', id, { mnote: v })} />
     <//>
+    <${MatchRozbory} s=${s} id=${id} />
     <${Card} title="Hodnocení hráčů" eyebrow="Vidí jen trenéři · ukládá se do karty hráče">
       ${sessionPlayers(s).map((p) => { const e = ev[p.id] || {}, tags = e.tags || []; return html`<div class="mt-p"><b>${p.name}</b>
         <div class="chips">${MATCH_TAGS.map(([t, good]) => html`<button type="button" aria-pressed=${tags.includes(t)} class=${cls('chip', tags.includes(t) && 'on', tags.includes(t) && (good ? 'mt-g' : 'mt-b'))} onClick=${() => setEv(p.id, { tags: tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t] })}>${t}</button>`)}</div>

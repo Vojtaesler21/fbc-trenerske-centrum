@@ -372,7 +372,7 @@ function PlanEditor({ s, id }) {
     ${boardFor && (() => {
       const it = items.find((x) => x.id === boardFor); if (!it) return null;
       return html`<${Modal} full title=${'Diagram · ' + (it.title || 'cvičení')} onClose=${() => setBoardFor(null)} footer=${html`<span class="muted small">${it.drillId ? 'Změny se uloží jen do tohoto tréninku, šablona v zásobníku zůstane.' : 'Změny se ukládají průběžně.'}</span><${Btn} kind="primary" onClick=${() => setBoardFor(null)}>Hotovo<//>`}>
-        <${BoardEditor} board=${itemBoard(it)} onChange=${(b) => upd(it.id, { board: b })} />
+        <${BoardEditor} board=${itemBoard(it)} onChange=${(b) => upd(it.id, { board: b })} onDone=${() => setBoardFor(null)} />
       <//>`;
     })()}
   </div>`;
@@ -528,7 +528,7 @@ function ItemsEditor({ s, id }) {
       const it = items.find((x) => x.id === boardFor); if (!it) return null;
       let latest = itemBoard(it);
       return html`<${Modal} full title=${'Diagram · ' + (it.title || 'cvičení')} onClose=${() => setBoardFor(null)} footer=${html`<span class="muted small">${it.drillId ? 'Změny se uloží jen do tohoto tréninku, šablona v zásobníku zůstane.' : 'Změny se ukládají průběžně.'}</span><${Btn} kind="primary" onClick=${() => setBoardFor(null)}>Hotovo<//>`}>
-        <${BoardEditor} board=${latest} onChange=${(b) => upd(it.id, { board: b })} />
+        <${BoardEditor} board=${latest} onChange=${(b) => upd(it.id, { board: b })} onDone=${() => setBoardFor(null)} />
       <//>`;
     })()}
   </div>`;
@@ -688,7 +688,7 @@ function VbtCard({ pid }) {
       <${Field} label="Cílová rychlost m/s"><input class="inp inp-xs" inputMode="decimal" value=${tv} onInput=${(ev) => setTv(ev.target.value.replace(',', '.'))} /><//>
       <${Field} label="Minimální rychlost (MVT) m/s" info="mvt" hint="Rychlost posledního možného opakování"><input class="inp inp-xs" inputMode="decimal" value=${M} onChange=${(ev) => setMvt(num(ev.target.value))} /><//>
     </div>
-    <p class="muted small">Zóny: síla < 0,5 m/s · silová rychlost 0,5–0,75 · rychlostní síla 0,75–1,0 · startovní > 1,0. R² < 0,9 = nespolehlivé. Plný bod = gym, prázdný = test.</p>
+    <p class="muted small">Zóny: síla do 0,5 m/s · silová rychlost 0,5–0,75 · rychlostní síla 0,75–1,0 · startovní nad 1,0. R² pod 0,9 = nespolehlivé. Plný bod = gym, prázdný = test.</p>
   <//>`;
 }
 function LibPick({ lib, onPick }) {
