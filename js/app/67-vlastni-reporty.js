@@ -52,7 +52,7 @@ function DevPlan() {
   const pid = ps.some((p) => p.id === sel) ? sel : ps[0] && ps[0].id;
   if (!pid) return rTable('Rozvoj hráče', '', [], [], 'Žádní hráči.');
   return html`<div class="stack"><select class="inp" aria-label="Hráč" value=${pid} onChange=${(e) => setSel(e.target.value)}>${ps.map((p) => html`<option value=${p.id}>${p.name}</option>`)}</select>
-    <div class="stack" key=${pid}><${StagnationCard} pid=${pid} /><${VolumeCard} pid=${pid} /><${ReadinessCard} pid=${pid} /><${WellTrendCard} pid=${pid} /><${CoachNotes} pid=${pid} /></div></div>`;
+    <div class="stack" key=${pid}>${isReportCat(S.d.players[pid].cat) && html`<${DevSummary} p=${S.d.players[pid]} onOpen=${() => { pref.set('ptab', 'dev'); go('h-' + pid); }} />`}<${StagnationCard} pid=${pid} /><${VolumeCard} pid=${pid} /><${ReadinessCard} pid=${pid} /><${WellTrendCard} pid=${pid} /><${CoachNotes} pid=${pid} /></div></div>`;
 }
 
 /* hotové reporty z článku XPS (GPS z Catapultu aplikace nemá, denní přehled je ze zátěže z RPE) */
@@ -93,6 +93,7 @@ function ReportsPage() {
     const r = { id: edit.id || uid(), name, w: edit.w };
     store(edit.id ? list.map((x) => (x.id === r.id ? r : x)) : [...list, r]); setSel(r.id); setEdit(null);
   };
+  if (!scopeCats().length || !scopeCats().every(isReportCat)) return html`<div class="page"><${PageHead} eyebrow="Tým" title="Reporty" sub="Reporty vedeme jen pro Starší žáky a Dorostence." /><div class="row gap-s wrap">${categories().filter((c) => myCats().includes(c.id) && isReportCat(c.id)).map((c) => html`<${Btn} onClick=${() => { S.ui.cat = c.id; notify(); }}>${c.name}<//>`)}</div></div>`;
   const toggle = (k) => setEdit({ ...edit, w: edit.w.includes(k) ? edit.w.filter((x) => x !== k) : [...edit.w, k] });
   return html`<div class="page">
     <${PageHead} eyebrow="Tým" title="Reporty" sub="Poskládej si vlastní přehled z karet aplikace." />

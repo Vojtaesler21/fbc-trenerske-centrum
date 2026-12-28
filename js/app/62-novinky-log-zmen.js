@@ -1,6 +1,12 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-28', t: 'Dorostenci a Starší žáci mají akční plán: florbalové silné a slabé stránky označíš klepnutím, ze slabé uděláš bod plánu s úkolem, termínem a průběžnými záznamy. Plán jde ukázat i hráči.', kde: 'Hráči → hráč → Akční plán · Hráči → Akční plány' },
+  { d: '2026-12-27', t: 'Tabule se na telefonu otevře přes celou obrazovku: velké hřiště, dole nástroje na palec, kroky animace a Přehrát. Jde to i s telefonem na šířku.', kde: 'Trénink → cvičení → Upravit diagram · Taktika · Florbalová cvičení' },
+  { d: '2026-12-27', t: 'Hotový diagram nebo animaci ukážeš hráčům přes celou obrazovku.', kde: 'U diagramu → Celá obrazovka' },
+  { d: '2026-12-27', t: 'Šéftrenér má u trenérů záznamy schůzek po kategoriích: co se zlepšilo, co funguje, co se přenáší do zápasu, co nefunguje, co upravit a úkoly do dalšího měsíce. Přepis nahrávky rozdělí do bodů. Ostatním se schůzky neukazují.', kde: 'Trenéři → Schůzky' },
+  { d: '2026-12-27', t: 'Rozbory videí z Claude se vloží do aplikace, datum a soupeř se doplní z textu a rozbor se připojí k zápasu ze stejného dne.', kde: 'Florbal → Rozbory videí · Zápas → Hodnocení' },
+  { d: '2026-12-27', t: 'Opraveno: záložka Maximálky u hráče s naměřenou rychlostí činky padala a pak nešel otevřít profil žádného hráče.', kde: 'Hráči → hráč → Maximálky' },
   { d: '2026-12-26', t: 'Hráč bez signálu: wellness, RPE i odcvičené série se uloží v telefonu a odešlou se samy po připojení, i když mezitím aplikaci zavřeš.', kde: 'Hráčská aplikace', p: 1 },
   { d: '2026-12-26', t: 'Série odškrtnutá těsně před odchodem z tréninku se už neztratí. Ukazatel postupu dojde na 100 % i s rozcvičovacími sériemi.', kde: 'Trénink', p: 1 },
   { d: '2026-12-26', t: 'Vlastní trénink: do historie se ukládají i cviky přidané během tréninku a trénink, který se po 5 h sám ukončí, už nezmizí.', kde: 'Hráč → Trénink', p: 1 },
@@ -19,6 +25,11 @@ const CHANGELOG = [
   { d: '2026-12-23', t: 'Když v tréninku vybereš jediného hráče (individuální trénink), výchozí čas 16:00 / 17:30 se sám smaže – trénink je bez přesného času. Ručně zadaný čas zůstane.', kde: 'Trénink → Hráči' },
   { d: '2026-12-23', t: 'Rozdělaný trénink se po 5 h bez zápisu sám odevzdá (dřív 3 h); hráč se k němu může vrátit a upravit ho. Individuální trénink na dnes vyskočí hned po otevření aplikace (po ranním wellness) a v Dnes je nahoře se značkou „Pro tebe“.', kde: 'Hráč → Dnes', p: 1 },
   { d: '2026-12-23', t: 'Trénink v hráčské aplikaci je přehlednější: každý cvik je samostatná karta s odstupem, štítek metody (HE, RE, GPP…) už na telefonu nemizí v tečku, hlavička tabulky se nepřekrývá (série = #).', kde: 'Hráč → Dnes → trénink', p: 1 },
+  { d: '2026-12-26', t: 'Přípravka, Elévové a Mladší žáci mají jednoduchý režim: přehled s dvouměsíčním zaměřením, evidenci všech tréninků (florbal i pohybovka) a docházku na jedno klepnutí. Bez kondice, zátěže a reportů.', kde: 'Vyber kategorii nahoře → Přehled' },
+  { d: '2026-12-26', t: 'Trénink, který trenér pošle přes WhatsApp, zkopíruješ a vložíš. Datum, čas, kategorie, trenér a cvičení se z textu doplní samy.', kde: 'Mladší kategorie → Přehled → Vložit z WhatsAppu' },
+  { d: '2026-12-26', t: 'Reporty jsou jen pro Starší žáky a Dorostence.', kde: 'Reporty' },
+  { d: '2026-12-26', t: 'Florbalový trénink je přehlednější: nahoře krátký souhrn s hlavním a vedlejším fokusem a trenérskými poznámkami, plán má zobrazení Přehled a Podrobně, klepnutím na cvičení ho ukážeš přes celé okno a listuješ dál, minuty jdou měnit rovnou a na počítači je vedle plánu zásobník, ze kterého přidáš cvičení jedním klepnutím.', kde: 'Kalendář → trénink' },
+  { d: '2026-12-26', t: 'Florbalový trénink napsaný na papíře opíšeš najednou: co řádek, to cvičení i s minutami („Střelba 15“). Před vložením vidíš, jak to aplikace přečetla. Jednotlivé cvičení přidáš řádkem dole pod plánem.', kde: 'Kalendář → trénink → Přepsat z papíru' },
   { d: '2026-12-21', t: 'Zdravotní záznamy (zranění, nemoci) čtou i v databázi jen role se zdravotním oprávněním (podle Nastavení → role); ostatním trenérům je databáze nepustí.', kde: 'Nastavení → role' },
   { d: '2026-12-21', t: 'Telefon: dlouhé názvy a jména se zalamují a nepřetékají ani na nejužším displeji, větší klikací plochy (Vše, řazení tabulek, barva vzhledu), ikonová tlačítka mají popisky, pomalý signál nezdržuje start (po 7 s se použije uložená kopie).', kde: 'celá aplikace' },
   { d: '2026-12-21', t: 'Opraven přihlašovací formulář „Kdo jsi? – hráč / trenér“ pro nové uživatele: přepisovala ho úvodní prohlídka hráče, takže se nový trenér nemusel dostat k registraci.', kde: 'První přihlášení' },

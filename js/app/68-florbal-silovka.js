@@ -13,7 +13,7 @@ function useSport(pid) {
   useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 60000); return () => clearInterval(i); }, []);
   const pick = pref.get('sport-pick', null);
   const d = today(), now = new Date();
-  const team = sessionsList().filter((s) => s.date === d && s.start && SPORT_GYM.includes(s.type) && (pid ? s.ind !== 1 || (s.playerIds || []).includes(pid) : s.ind !== 1 && inScope(s.cat)))
+  const team = sessionsList().filter((s) => s.date === d && s.start && SPORT_GYM.includes(s.type) && !isYoung(s.cat) && (pid ? s.ind !== 1 || (s.playerIds || []).includes(pid) : s.ind !== 1 && inScope(s.cat)))
     .map((s) => [sportMin(s.start) - 120, sportMin(s.start) + (num(s.duration) || 90)]);
   const mine = ogDay(d).slots.filter((x) => grList(d, x).some((r) => r.uid === S.me.id)).map((x) => [sportMin(x) - 30, sportMin(slotEnd(x))]);
   const auto = sportAt(now.getDay(), now.getHours() * 60 + now.getMinutes(), [...team, ...mine]);
@@ -29,6 +29,7 @@ function GymAlerts() {
 }
 function SportNav({ mq, render }) {
   const [sport, setSport] = useSport();
+  if (youngCat()) return render(mq ? [...YOUNG_NAV] : YOUNG_NAV);
   const own = sport === 'florbal' ? 'Florbal' : 'Silově kondiční příprava';
   const groups = mq ? NAV_GROUPS : NAV_GROUPS.filter(([g]) => !g || g === 'Tým' || g === own);
   return html`${!mq && html`<${SportSwitch} value=${sport} onChange=${setSport} />`}${render(groups)}`;

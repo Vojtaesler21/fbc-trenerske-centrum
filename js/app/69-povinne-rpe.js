@@ -28,9 +28,9 @@ function RpeGate({ pid, s }) {
   useEffect(() => { fbFlush(); }, []);
   return html`<div class="stack">
     <h2 class="pa-h">${sessionTitle(s)} · ${relDay(s.date)}</h2>
-    <p class="alert alert-info">Než budeš pokračovat, vyplň, jak těžký trénink byl a jakou známku dáváš trenérovi.</p>
+    <p class="alert alert-info">${s.type === 'zapas' ? 'Než budeš pokračovat, vyplň, jak náročný zápas byl a jak se ti hrálo.' : 'Než budeš pokračovat, vyplň, jak těžký trénink byl a jakou známku dáváš trenérovi.'}</p>
     <${KioskRpe} pid=${pid} s=${s} sid=${s.id} onSaved=${() => patch('sessions', s.id, { attendance: { [pid]: 'present' } })} />
-    <${Btn} full onClick=${() => { if (window.confirm('Opravdu jsi na tomhle tréninku nebyl(a)?')) patch('sessions', s.id, { attendance: { [pid]: 'absent' } }); }}>Nebyl(a) jsem na tréninku<//>
+    <${Btn} full onClick=${() => { if (window.confirm(s.type === 'zapas' ? 'Opravdu jsi na tomhle zápase nebyl(a)?' : 'Opravdu jsi na tomhle tréninku nebyl(a)?')) patch('sessions', s.id, { attendance: { [pid]: 'absent' } }); }}>${s.type === 'zapas' ? 'Nebyl(a) jsem na zápase' : 'Nebyl(a) jsem na tréninku'}<//>
   </div>`;
 }
 /* kdo právě teď trénuje: trénink v kalendáři nebo rezervovaná hodina v gymu */

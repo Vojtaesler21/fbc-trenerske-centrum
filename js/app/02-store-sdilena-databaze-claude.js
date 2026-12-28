@@ -2,7 +2,7 @@
 /* ============================================================
    02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
    ============================================================ */
-const COLS = ['px', 'chat', 'cfg', 'staff', 'players', 'sessions', 'drills', 'tactics', 'programs', 'gymex', 'periods', 'lineups', 'wellness', 'results', 'loads', 'med', 'cards', 'tests', 'threads', 'materials', 'pub', 'events', 'gyms'];
+const COLS = ['px', 'chat', 'cfg', 'staff', 'players', 'sessions', 'drills', 'tactics', 'programs', 'gymex', 'periods', 'lineups', 'wellness', 'results', 'loads', 'med', 'cards', 'tests', 'threads', 'materials', 'pub', 'events', 'gyms', 'rozbory'];
 const LOCAL_KEY = 'fbc-trenerske-centrum-local-v1';
 
 const S = {
@@ -463,7 +463,7 @@ function painRecent(pid, days = 7) {
   return false;
 }
 const medExtra = (p) => S.ui.cat === 'all' && medOnly() && !myCats().includes(p.cat) && (activeInjuries(p.id).length > 0 || painRecent(p.id));
-const scopeCats = () => (S.ui.cat === 'all' ? myCats() : [S.ui.cat]);
+const scopeCats = () => (S.ui.cat !== 'all' ? [S.ui.cat] : location.hash === '#reporty' ? myCats().filter(isReportCat) : myCats()); // reporty jen pro starší (71)
 const inScope = (cat) => !cat || scopeCats().includes(cat);
 
 const playersList = (cat, includeInactive) => Object.entries(S.d.players)
@@ -629,6 +629,10 @@ function seedDemo() {
     { id: uid(), title: 'Zahřátí a aktivace', exercises: [{ id: uid(), name: 'CARs – kyčel', sets: [{ id: uid(), reps: '5' }] }] },
     { id: uid(), title: 'Hlavní část', exercises: [{ id: 'demo-ex1', name: 'Trap Bar Deadlift', sets: [1, 2, 3, 4].map(() => ({ id: uid(), reps: '5', pct: '75' })), targetRpe: 7 }] },
   ] };
+  Object.assign(S.d.players[pids[0]], { strengths: [{ id: 's1', text: 'Vedení míčku', date: t }, { id: 's2', text: 'Čtení hry', date: t }], weaknesses: [{ id: 'w1', text: 'Přihrávka v pohybu', date: t }, { id: 'w2', text: 'Přechod do obrany', date: t }],
+    goals: [{ id: 'g1', wid: 'w1', text: 'Přihrávka v pohybu', area: 'Florbal', date: addDays(t, -14), st: 1, due: addDays(t, 42), how: 'Na začátku tréninku 5 minut přihrávky ve dvojici v běhu', sign: 'Dvakrát za zápas přihraje v běhu na první dotek', log: [{ id: 'l1', d: addDays(t, -3), t: 'V tréninku už bez zastavení, v zápase ještě váhá.' }] }] });
+  S.d.rozbory['demo-r1'] = { title: 'Rozbor: Ligové utkání · ukázka', date: addDays(ws, 5), cat: 'dor', opponent: 'Ukázkový soupeř', sid: 'demo-s3', createdAt: 1, text: '## Co fungovalo\n- **Presink** v útočné třetině\n- Rychlé založení po zisku\n\n## Co nefungovalo\n- Vzdálenosti mezi řadami při bránění\n\n## Klíčové situace\n| Čas | Situace |\n|---|---|\n| 12:30 | Ztráta na modré, protiútok 2 na 1 |\n\n## Co z toho plyne pro trénink\n- Přechod do obrany po ztrátě, hra 3 na 3' };
+  S.mine['mt_demo'] = { date: addDays(t, -31), cat: 'sele', coachIds: [], createdAt: 1, improved: 'Vedení míčku pod tlakem', works: 'Pohybovka na začátku tréninku', transfer: 'Uvolnění 1 na 1 už děti zkouší i v zápase', bad: 'Přihrávka v pohybu', fix: 'Víc her 3 na 3 na malém prostoru', next: [{ id: 'd1', text: 'Přihrávka v pohybu v každém tréninku' }, { id: 'd2', text: 'Každý trenér pošle trénink den předem', done: true }], transcript: '' };
   S.d.sessions['demo-s3'] = { type: 'zapas', cat: 'dor', date: addDays(ws, 5), start: '10:00', duration: 90, title: 'Ligové utkání · ukázka', location: 'Strakonice', status: 'planned', published: true };
   pids.forEach((pid, i) => {
     S.d.tests[pid] = { entries: [{ id: uid(), date: addDays(t, -20), mode: 'strength', body: 'lower', exercise: 'Trap Bar Deadlift', loadKg: 100 + i * 7.5, reps: 1, bodyWeightKg: 68 + i }, { id: uid(), date: addDays(t, -20), testId: 'cmj', value: 38 + i * 1.3 }, { id: uid(), date: addDays(t, -20), testId: 'sp10', value: round(1.92 - i * 0.02, 2) }] };
@@ -646,7 +650,16 @@ function seedDemo() {
     S.d.wellness[`${d}_dor`] = doc;
   }
   S.d.med['demo-m1'] = { pid: pids[5], date: addDays(t, -9), area: 'Stehno – zadní', side: 'L', type: 'Svalové', mechanism: 'Sprint v zápase', severity: 'Střední', status: 'active', stage: 3, expectedReturn: addDays(t, 10), diagnosis: 'Natažení hamstringu 1. stupně', plan: 'Nordic hamstring progresivně, běžecká ABC bez maxima.', notes: [] };
+  /* starší elévové: jednoduchý režim mladších kategorií (71) */
+  const kids = ['Ála', 'Bedřich', 'Cyril', 'Dita', 'Emil', 'Filip', 'Hugo', 'Ivo', 'Jáchym', 'Kuba'].map((n, i) => { S.d.players['demo-k' + i] = { name: 'Dítě ' + n, cat: 'sele', year: '2016', active: true }; return 'demo-k' + i; });
+  [[-2, 'florbal', 'Vedení míčku a hra', 'Trenér Novák', 8], [-5, 'pohyb', 'Opičí dráha a vybíjená', 'Trenér Malý', 7], [-9, 'florbal', 'Střelba', 'Trenér Novák', 0], [3, 'florbal', 'Hra 3 na 3', 'Trenér Malý', 0]].forEach(([d, type, title, coach, n], i) => {
+    S.d.sessions['demo-e' + i] = { type, cat: 'sele', date: addDays(t, d), start: '16:30', duration: 60, title, coach, focus: '', status: d < 0 ? 'done' : 'planned', items: type === 'pohyb' ? YOUNG_POHYB.map((x) => ({ ...x, id: uid() })) : [{ id: uid(), title: 'Honička s míčkem', mode: 'warmup', minutes: 10 }, { id: uid(), title: 'Hra 3 na 3', mode: 'game', minutes: 25, dev: 'Bez obránce', hob: 'Hra na čtyři branky' }],
+      ...(n ? { attendance: Object.fromEntries(kids.map((k, j) => [k, j < n ? 'present' : 'absent'])) } : {}) };
+  });
+  const dm = dmBlock(t); S.d.periods[dmId('sele', dm)] = { cat: 'sele', title: dm.title, start: dm.start, end: dm.end, principles: 'Vedení míčku se zvednutou hlavou\nHledání volného prostoru', pohyb: 'Kotouly a rovnováha\nRychlé starty', groups: { vyk: 'Rozhodování 2 na 1', roz: 'Jistota s míčkem', hob: 'Radost ze hry' }, successCriteria: '', evaluations: [] };
   S.d.drills['demo-d1'] = { title: 'Rozehrávka 2–1–2', folder: 'Rozehrávka', focus: 'Šířka, načasování a podpora hráče s míčkem', duration: 10, mode: 'game', scope: 'club', board: demoBoard(), description: 'Obránci rozehrávají přes střed, křídla drží šířku.' };
+  [['Rozcvička ve dvojicích', 'prucv', 'warmup', 10, 'Přihrávka a pohyb', 'Dvojice přes šířku hřiště, přihrávka a náběh.'], ['Střelba z první', 'prucv', 'skill', 15, 'Rychlé zakončení', 'Dvě řady, přihrávka zpoza brány, střelba bez zpracování.\nPo 5 střelách vyměnit strany.'], ['Uvolnění 1 na 1', 'dovednosti', 'skill', 12, 'Krytí míčku tělem', ''], ['Hra 3 na 3 na malé branky', 'pruhry', 'game', 15, 'Rychlý přechod po zisku', 'Hřiště 20 × 14 m, střídat po 45 s.']]
+    .forEach(([title, section, mode, duration, focus, description], i) => { S.d.drills['demo-d' + (i + 2)] = { title, section, mode, duration, focus, description, scope: 'club', board: null, ...(i === 1 ? { coachingPoints: 'Hokejka na zemi před střelou\nOči na bránu' } : {}) }; });
   S.d.med['demo-m1'] = { ...S.d.med['demo-m1'], context: 'match', contact: 'non', onset: 'acute', recurrence: 'new', osiics: 'TMM', criteria: { 3: { str: { ok: false, healthy: 120, injured: 92, value: 76.7 }, loadpain: { ok: true, value: 1, date: addDays(t, -1), by: 'demo-coach' } } }, notes: [{ id: 'n1', date: addDays(t, -8), text: 'Vstupní vyšetření, bolest při extenzi kolena.', pain: 5, uid: 'demo-coach' }, { id: 'n2', date: addDays(t, -4), text: 'Izometrie bez bolesti.', pain: 3, uid: 'demo-coach' }, { id: 'n3', date: addDays(t, -1), text: 'Běh v přímém směru OK.', pain: 1, uid: 'demo-coach' }] };
   S.d.med['demo-m0'] = { pid: pids[3], date: addDays(t, -70), area: 'Kotník', side: 'P', type: 'Vazivové/kloubní', severity: 'Lehká', status: 'closed', stage: 6, closedAt: addDays(t, -58), context: 'training', contact: 'indirect', onset: 'acute', recurrence: 'new', diagnosis: 'Distorze hlezna', notes: [] };
   pids.forEach((pid, i) => {
@@ -670,9 +683,9 @@ function demoBoard() {
 }
 const hasStrength = (s) => !!s && (s.blocks || []).some((b) => (b.exercises || []).length > 0);
 const defaultCat = () => (S.ui.cat !== 'all' ? S.ui.cat : (categories().find((c) => myCats().includes(c.id) && playersList(c.id).length) || { id: myCats()[0] }).id);
-/* mladší kategorie (elévové až mladší žáci): pohybovka místo gymu, bez fyzia */
-const YOUNG_CATS = ['mele', 'sele', 'mz', 'mzky'];
-const isYoung = (cat) => !!cat && (YOUNG_CATS.includes(cat) || !!(categories().find((c) => c.id === cat) || {}).young);
+/* mladší kategorie (přípravka až mladší žáci): pohybovka místo gymu, bez fyzia; pozná se i podle názvu (kategorie přidané v Nastavení) */
+const YOUNG_CATS = ['prip', 'mele', 'sele', 'mz', 'mzky'];
+const isYoung = (cat) => { if (!cat) return false; const c = categories().find((x) => x.id === cat) || {}; return YOUNG_CATS.includes(cat) || !!c.young || /pripravk|elev|mladsi za[ck]/.test(normTxt(c.name)); };
 const YOUNG_TYPES = ['florbal', 'pohyb', 'zapas', 'regen', 'jine'];
 const typesFor = (cat) => Object.entries(SESSION_TYPES).filter(([k]) => !isYoung(cat) || YOUNG_TYPES.includes(k));
 const olderInScope = () => playersInScope().filter((p) => !isYoung(p.cat));

@@ -105,7 +105,7 @@ function buildCard(pid) {
     team: { lower: avg(0), upper: avg(1), n: mates.length },
     prs: recentPRs(60).filter((r) => r.pid === pid).slice(0, 6),
     att: at.pct != null ? Math.round(at.pct * 100) : null,
-    acwr: ls.acwr != null ? round(ls.acwr, 2) : null, week: Math.round(ls.acute || 0), perf: perfCard(pid), deload: p.deloadUntil && p.deloadUntil >= today() ? p.deloadUntil : null });
+    acwr: ls.acwr != null ? round(ls.acwr, 2) : null, week: Math.round(ls.acute || 0), perf: perfCard(pid), deload: p.deloadUntil && p.deloadUntil >= today() ? p.deloadUntil : null, plan: devPublic(p) });
 }
 function syncPx() {
   if (!S.loaded.px || !(S.mode === 'cloud' || S.mode === 'local')) return;

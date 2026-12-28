@@ -33,11 +33,19 @@ const r1 = (v) => Math.round(v * 10) / 10;
 /* Telefon na výšku: hřiště se otočí podélně (svisle), aby bylo velké a dalo se s ním pohodlně pracovat prstem.
    Data zůstávají ve stejných souřadnicích 1000 × 500 — otáčí se jen zobrazení. */
 const VERT_MQ = '(max-width: 600px) and (orientation: portrait)';
-function useVertBoard() {
-  const mq = useMemo(() => window.matchMedia ? matchMedia(VERT_MQ) : null, []);
+function useVertBoard(q = VERT_MQ) {
+  const mq = useMemo(() => window.matchMedia ? matchMedia(q) : null, []);
   const [v, setV] = useState(() => !!(mq && mq.matches));
   useEffect(() => { if (!mq) return; const f = () => setV(mq.matches); mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f); return () => { mq.removeEventListener ? mq.removeEventListener('change', f) : mq.removeListener(f); }; }, [mq]);
   return v;
+}
+/* celá obrazovka: telefon a tablet s dotykem; na výšku se hřiště otočí */
+const TOUCH_MQ = '(pointer: coarse), (max-width: 760px)';
+const isTouchBoard = () => !!(window.matchMedia && matchMedia(TOUCH_MQ).matches);
+function useBoardFs(init) {
+  const [fs, setFs] = useState(init);
+  useEffect(() => { if (!fs) return; const c = document.body.classList; c.add('bfs-on'); return () => c.remove('bfs-on'); }, [fs]);
+  return [fs, setFs];
 }
 /* text v otočeném hřišti vrátit zpět, aby se dal číst */
 const upright = (vert, x = 0, y = 0) => (vert ? `rotate(-90 ${x} ${y})` : null);
@@ -147,7 +155,7 @@ function BoardSVG({ step, prev, idp, sel, faded, children, svgRef, onPointerDown
 }
 
 /* Náhled se přehráváním kroků */
-function BoardView({ board, compact, startStep = 0, autoplay, noVert }) {
+function BoardView({ board, compact, startStep = 0, autoplay, noVert, inFs }) {
   const steps = (board && board.steps) || [];
   const [i, setI] = useState(Math.min(startStep, Math.max(0, steps.length - 1)));
   const [anim, setAnim] = useState(null); // interpolovaný krok
@@ -158,7 +166,9 @@ function BoardView({ board, compact, startStep = 0, autoplay, noVert }) {
   const speedRef = useRef(1); speedRef.current = speed;
   const iRef = useRef(i); iRef.current = i;
   const idp = useMemo(() => 'b' + uid().slice(0, 6), []);
-  const vertMq = useVertBoard(); const vert = vertMq && !compact && !noVert;
+  const [fs, setFs] = useBoardFs(false);
+  const vertMq = useVertBoard(), portrait = useVertBoard('(orientation: portrait)');
+  const vert = fs || inFs ? portrait : vertMq && !compact && !noVert;
   const raf = useRef(null);
   const tmo = useRef(null);
   useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(tmo.current); }, []);
@@ -194,7 +204,8 @@ function BoardView({ board, compact, startStep = 0, autoplay, noVert }) {
     if (iRef.current >= steps.length - 1) { setI(0); iRef.current = 0; setAnim(null); tmo.current = setTimeout(() => goTo(1, true, 0), 350); } else goTo(iRef.current + 1, true);
   };
   const step = anim || steps[i];
-  return html`<div class=${cls('board', compact && 'board-compact')}>
+  return html`<div class=${cls('board', compact && 'board-compact', fs && 'bfs bfs-view')}>
+    ${!compact && !inFs && html`<button type="button" class=${cls('btn btn-ghost btn-sm bfs-open', fs && 'on')} onClick=${() => setFs(!fs)}><${Icon} n=${fs ? 'x' : 'expand'} size=${16} /><span>${fs ? 'Zavřít' : 'Celá obrazovka'}</span></button>`}
     <${BoardSVG} step=${step} prev=${!compact && !anim && i > 0 ? steps[i - 1] : null} idp=${idp} faded=${!!anim} half=${board.half} vert=${vert} />
     ${steps.length > 1 && !compact && html`<div class="board-play">
       <${Btn} small kind=${playing ? 'ghost' : 'primary'} icon=${playing ? 'pause' : 'play'} onClick=${play}>${playing ? 'Pauza' : 'Přehrát'}<//>
@@ -208,7 +219,8 @@ function BoardView({ board, compact, startStep = 0, autoplay, noVert }) {
 }
 
 /* Editor */
-function BoardEditor({ board: initial, onChange }) {
+/* onDone: tabule se na dotykovém zařízení otevře rovnou přes celou obrazovku a „Hotovo“ ji zavře i s oknem */
+function BoardEditor({ board: initial, onChange, onDone }) {
   const [board, setBoard] = useState(() => (initial && initial.steps && initial.steps.length ? clone(initial) : emptyBoard()));
   const [si, setSi] = useState(0);
   const [tool, setTool] = useState('select');
@@ -219,7 +231,10 @@ function BoardEditor({ board: initial, onChange }) {
   const svgRef = useRef(null);
   const drag = useRef(null);
   const idp = useMemo(() => 'e' + uid().slice(0, 6), []);
-  const vert = useVertBoard();
+  const [fs, setFs] = useBoardFs(() => !!onDone && isTouchBoard());
+  const [tray, setTray] = useState(null);
+  const vertMq = useVertBoard(), portrait = useVertBoard('(orientation: portrait)');
+  const vert = fs ? portrait : vertMq;
   const step = board.steps[si] || board.steps[0];
 
   const hist = useRef([]);
@@ -238,17 +253,25 @@ function BoardEditor({ board: initial, onChange }) {
     if (vert) r = { x: r.y, y: 500 - r.x }; // svislé hřiště → zpět do souřadnic 1000 × 500
     return { x: r1(clamp(r.x, 0, 1000)), y: r1(clamp(r.y, 0, 500)) };
   };
+  /* prst je větší než hráč: vezmi nejbližší prvek v okolí dotyku (cca 26 px na displeji) */
+  const near = (p, touch) => {
+    const m = svgRef.current.getScreenCTM(); const lim = Math.min(60, Math.max(20, (touch ? 26 : 12) / (Math.hypot(m.a, m.b) || 1)));
+    return [...step.players.map((o) => ['player', o]), ...step.equipment.map((o) => ['equipment', o])]
+      .map(([kind, o]) => ({ kind, id: o.id, d: Math.hypot(o.x - p.x, o.y - p.y) })).filter((o) => o.d <= lim).sort((a, b) => a.d - b.d)[0] || null;
+  };
   const nextNumber = (team) => {
     const used = step.players.filter((p) => p.team === team && !p.goalkeeper).map((p) => Number(p.number) || 0);
     let n = 1; while (used.includes(n)) n++; return String(n);
   };
   const onDown = (ev) => {
     if (ev.button !== undefined && ev.button !== 0) return;
-    const target = ev.target.closest('[data-kind]');
+    if (ev.isPrimary === false) return; // druhý prst nesmí přerušit tažení
     const p = pt(ev);
     if (tool === 'select') {
+      const el = ev.target.closest('[data-kind]');
+      const target = near(p, ev.pointerType === 'touch') || (el && { kind: el.dataset.kind, id: el.dataset.id });
       if (target) {
-        const kind = target.dataset.kind, id = target.dataset.id;
+        const { kind, id } = target;
         setSel(id);
         const list = kind === 'player' ? step.players : kind === 'equipment' ? step.equipment : step.drawings;
         const obj = list.find((o) => o.id === id);
@@ -324,13 +347,15 @@ function BoardEditor({ board: initial, onChange }) {
   const selKind = selObj ? (step.players.includes(selObj) ? 'player' : step.equipment.includes(selObj) ? 'equipment' : 'drawing') : null;
   const updSel = (fn) => mutStep((s) => { const o = s.players.find((x) => x.id === sel) || s.equipment.find((x) => x.id === sel) || s.drawings.find((x) => x.id === sel); if (o) fn(o); });
 
+  /* výchozí názvy „Krok N“ drží pořadí i po vložení, smazání nebo přesunu */
+  const renum = (nb) => nb.steps.forEach((x, k) => { if (/^Krok \d+$/.test(x.name || '')) x.name = `Krok ${k + 1}`; });
   const addStep = () => {
     const nb = clone(board); const cur = nb.steps[si];
     const ns = { id: uid(), name: `Krok ${nb.steps.length + 1}`, players: clone(cur.players), equipment: clone(cur.equipment), drawings: [] };
-    nb.steps.splice(si + 1, 0, ns); commit(nb); setSi(si + 1); setSel(null);
+    nb.steps.splice(si + 1, 0, ns); renum(nb); commit(nb); setSi(si + 1); setSel(null);
   };
-  const delStep = () => { if (board.steps.length < 2) return; const nb = clone(board); nb.steps.splice(si, 1); commit(nb); setSi(Math.max(0, si - 1)); setSel(null); };
-  const moveStep = (dir) => { const j = si + dir; if (j < 0 || j >= board.steps.length) return; const nb = clone(board); [nb.steps[si], nb.steps[j]] = [nb.steps[j], nb.steps[si]]; commit(nb); setSi(j); };
+  const delStep = () => { if (board.steps.length < 2) return; const nb = clone(board); nb.steps.splice(si, 1); renum(nb); commit(nb); setSi(Math.max(0, si - 1)); setSel(null); };
+  const moveStep = (dir) => { const j = si + dir; if (j < 0 || j >= board.steps.length) return; const nb = clone(board); [nb.steps[si], nb.steps[j]] = [nb.steps[j], nb.steps[si]]; renum(nb); commit(nb); setSi(j); };
 
   const TOOLS = [
     ['select', 'Vybrat a posunout', 'M4 4l7 17 2.5-7.5L21 11z'],
@@ -340,7 +365,55 @@ function BoardEditor({ board: initial, onChange }) {
     ['arrow', 'Vedení míčku', 'M3 12h.01M7 12h.01M11 12h.01M15 12h.01M17 8l4 4-4 4'], ['shot', 'Střela', 'M3 10h14M3 14h14M15 6l6 6-6 6'],
     ['line', 'Čára', 'M4 20L20 4'], ['area', 'Zóna', 'M4 6h16v12H4z'], ['text', 'Text', 'M5 6h14M12 6v13'],
   ];
+  useEffect(() => { const el = fs && document.querySelector('.bfs-sl .on'); if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [si, fs, board.steps.length]);
+  if (fs) {
+    const pick = (id) => { setTool(id); setSel(null); };
+    const close = () => { setFs(false); setPreview(false); setTray(null); if (onDone) onDone(); };
+    const grp = { add: ['a', 'b', 'd', 'e', 'agk', 'bgk', 'coach'].map((x) => 'add-' + x), draw: ['pass', 'movement', 'arrow', 'shot', 'line', 'area', 'text'] };
+    const inGrp = (g) => (g === 'equip' ? tool === 'add-equipment' : (grp[g] || []).includes(tool));
+    const open = (g) => { setSel(null); if (tray === g) { setTray(null); return; } setTray(g); if (g === 'add' && !inGrp(g)) pick('add-a'); if (g === 'draw' && !inGrp(g)) pick('pass'); if (g === 'equip') pick('add-equipment'); };
+    const main = [['select', 'Posunout', 'M4 4l7 17 2.5-7.5L21 11z'], ['add', 'Hráči', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'], ['add-ball', 'Míček', 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z'], ['draw', 'Šipky', 'M4 19 19 5M10 5h9v9'], ['equip', 'Pomůcky', 'M12 4l6 14H6zM4 21h16'], ['more', 'Více', 'M5 12h.01M12 12h.01M19 12h.01']];
+    const ic = (d) => html`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d=${d} /></svg>`;
+    const opt = (on, label, click, mark) => html`<button type="button" class=${cls('bfs-o', on && 'on')} aria-pressed=${!!on} onClick=${click}>${mark}<span>${label}</span></button>`;
+    const act = (label, click, dis) => html`<button type="button" class="bfs-o" disabled=${dis} onClick=${click}><span>${label}</span></button>`;
+    const TEAMS = [['A', 'a', 'Červení'], ['B', 'b', 'Bílí'], ['D', 'd', 'Modří'], ['E', 'e', 'Zelení'], ['C', 'c', 'Trenér']];
+    const dot = (t) => html`<svg width="22" height="22" viewBox="-24 -24 48 48" class=${'tt-' + t}><circle r="20" class="tok-c" /></svg>`;
+    const row = selObj ? html`
+      ${selKind === 'player' && selObj.team !== 'ball' && html`
+        <input class="inp bfs-num" aria-label="Číslo" inputMode="numeric" placeholder="Č." value=${selObj.number} onChange=${(e) => updAll(sel, (o) => (o.number = e.target.value.slice(0, 3)))} />
+        <input class="inp bfs-name" aria-label="Popisek" placeholder="Jméno" value=${selObj.name} onChange=${(e) => updAll(sel, (o) => (o.name = e.target.value.slice(0, 24)))} />
+        ${TEAMS.map(([k, t, l]) => html`<button type="button" class=${cls('bfs-team', selObj.team === k && 'on')} aria-label=${l} aria-pressed=${selObj.team === k} onClick=${() => updAll(sel, (o) => (o.team = k))}>${dot(t)}</button>`)}`}
+      ${selKind === 'equipment' && html`${act('Otočit', () => updSel((o) => (o.rotation = ((o.rotation || 0) + 45) % 360)))}${act('Větší', () => updSel((o) => (o.scale = Math.min(2, r1((o.scale || 1) + 0.2)))))}${act('Menší', () => updSel((o) => (o.scale = Math.max(0.5, r1((o.scale || 1) - 0.2)))))}`}
+      ${selKind === 'drawing' && selObj.type === 'text' && html`<input class="inp bfs-name" aria-label="Text" value=${selObj.text} onChange=${(e) => updSel((o) => (o.text = e.target.value.slice(0, 60)))} />`}
+      <button type="button" class="bfs-o bfs-del" onClick=${removeSel}><${Icon} n="trash" size=${18} /><span>Smazat</span></button>`
+      : tray === 'add' ? [['add-a', 'a', 'Červený'], ['add-b', 'b', 'Bílý'], ['add-d', 'd', 'Modrý'], ['add-e', 'e', 'Zelený'], ['add-agk', 'a', 'Brankář Č'], ['add-bgk', 'b', 'Brankář B'], ['add-coach', 'c', 'Trenér']].map(([id, t, l]) => opt(tool === id, l, () => pick(id), dot(t)))
+      : tray === 'draw' ? grp.draw.map((id) => { const t = TOOLS.find((x) => x[0] === id); return opt(tool === id, t[1], () => pick(id), ic(t[2])); })
+      : tray === 'equip' ? Object.entries(EQUIPMENT).map(([k, v]) => opt(tool === 'add-equipment' && eqType === k, v.label, () => { setEqType(k); pick('add-equipment'); }, html`<i class="bfs-sw" style=${'background:' + v.color}></i>`))
+      : tray === 'more' ? html`${act(board.half ? 'Celé hřiště' : 'Půlka hřiště', toggleHalf)}${act('Zrcadlit strany', mirror)}${act('Krok dříve', () => moveStep(-1), si === 0)}${act('Krok později', () => moveStep(1), si === board.steps.length - 1)}${act('Smazat krok', delStep, board.steps.length < 2)}
+        <input class="inp bfs-name" aria-label="Název kroku" value=${step.name} onChange=${(e) => { const nb = clone(board); nb.steps[si].name = e.target.value; commit(nb); }} />`
+      : null;
+    const hint = selObj ? null : tool === 'select' ? (si > 0 ? `Krok ${si + 1}: přetáhni hráče a míček tam, kam mají jít.` : board.steps.length < 2 && step.players.length ? 'Rozestaveno? Klepni na „+ Krok“ a posuň hráče.' : !step.players.length ? 'Vyber Hráči a klepni na hřiště.' : 'Prvek přetáhni prstem, klepnutím ho upravíš.')
+      : DRAW_TOOLS[tool] && tool !== 'text' ? 'Táhni prstem po hřišti.' : 'Klepni na hřiště, kam to patří.';
+    return html`<div class="bfs bfs-edit">
+      <div class="bfs-top">
+        <button type="button" class="bfs-i" aria-label="Zpět o krok" disabled=${!hist.current.length || preview} onClick=${undo}>${ic('M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3')}</button>
+        <span class="bfs-t">${preview ? 'Přehrávání' : board.steps.length > 1 ? html`<b>${si + 1}/${board.steps.length}</b> ${step.name}` : 'Diagram'}</span>
+        <button type="button" class="btn btn-primary bfs-done" onClick=${close}>Hotovo</button>
+      </div>
+      ${preview ? html`<${BoardView} board=${board} autoplay inFs />` : html`<div class="bfs-c"><${BoardSVG} svgRef=${svgRef} half=${board.half} vert=${vert} step=${step} prev=${si > 0 ? board.steps[si - 1] : null} idp=${idp} sel=${sel} interactive onPointerDown=${onDown} onPointerMove=${onMove} onPointerUp=${onUp}>${draft && html`<${Drawing} d=${draft} idp=${idp} />`}<//></div>`}
+      <div class="bfs-b">
+        <div class="bfs-steps">
+          ${!preview && html`<div class="bfs-sl">${board.steps.map((s, k) => html`<button type="button" class=${cls('bfs-s', k === si && !preview && 'on')} aria-label=${'Krok ' + (k + 1)} onClick=${() => { setPreview(false); setSi(k); setSel(null); }}>${k + 1}</button>`)}</div>
+          <button type="button" class="bfs-s bfs-add" onClick=${() => { setPreview(false); addStep(); pick('select'); setTray(null); }}>+ Krok</button>`}
+          <button type="button" class=${cls('bfs-s bfs-play', preview && 'on')} disabled=${board.steps.length < 2} onClick=${() => { setSel(null); setPreview(!preview); }}><${Icon} n=${preview ? 'edit' : 'play'} size=${18} />${preview ? 'Zpět k úpravám' : 'Přehrát'}</button>
+        </div>
+        ${!preview && html`<div class="bfs-tray">${row || html`<span class="bfs-hint">${hint}</span>`}</div>`}
+        ${!preview && html`<div class="bfs-main" role="toolbar" aria-label="Nástroje tabule">${main.map(([id, l, d]) => { const g = ['add', 'draw', 'equip', 'more'].includes(id); const on = !selObj && (g ? (id === 'more' ? tray === 'more' : inGrp(id)) : tool === id && tray !== 'more'); return html`<button type="button" class=${cls('bfs-m', on && 'on')} aria-pressed=${on} onClick=${() => { if (g) open(id); else { pick(id); setTray(null); } }}>${ic(d)}<span>${l}</span></button>`; })}</div>`}
+      </div>
+    </div>`;
+  }
   return html`<div class="beditor">
+    <button type="button" class="btn btn-ghost bfs-open2" onClick=${() => { setPreview(false); setTool('select'); setFs(true); }}><${Icon} n="expand" size=${18} /><span>Kreslit přes celou obrazovku</span></button>
     <div class="btool" role="toolbar" aria-label="Nástroje tabule">
       ${TOOLS.map(([id, label, path, txt]) => html`<button type="button" class=${cls('btool-b', tool === id && 'on', txt && 'btool-txt', id === 'add-a' && 'tb-a', id === 'add-b' && 'tb-b')} title=${label} aria-label=${label} aria-pressed=${tool === id} onClick=${() => { setTool(id); if (id !== 'select') setSel(null); }}>
         ${path ? html`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=${path} /></svg>` : html`<b>${txt}</b>`}
