@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2026-12-28', t: 'Dorostenci a Starší žáci mají akční plán: florbalové silné a slabé stránky označíš klepnutím, ze slabé uděláš bod plánu s úkolem, termínem a průběžnými záznamy. Plán jde ukázat i hráči.', kde: 'Hráči → hráč → Akční plán · Hráči → Akční plány' },
   { d: '2026-12-27', t: 'Tabule se na telefonu otevře přes celou obrazovku: velké hřiště, dole nástroje na palec, kroky animace a Přehrát. Jde to i s telefonem na šířku.', kde: 'Trénink → cvičení → Upravit diagram · Taktika · Florbalová cvičení' },
   { d: '2026-12-27', t: 'Hotový diagram nebo animaci ukážeš hráčům přes celou obrazovku.', kde: 'U diagramu → Celá obrazovka' },
   { d: '2026-12-27', t: 'Šéftrenér má u trenérů záznamy schůzek po kategoriích: co se zlepšilo, co funguje, co se přenáší do zápasu, co nefunguje, co upravit a úkoly do dalšího měsíce. Přepis nahrávky rozdělí do bodů. Ostatním se schůzky neukazují.', kde: 'Trenéři → Schůzky' },

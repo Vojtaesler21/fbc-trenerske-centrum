@@ -1427,3 +1427,13 @@ body .bfs-play.on { flex: 1; }
 .sch-b { padding: 2px 14px 14px; }
 .rz-text { font-size: 16px; line-height: 1.55; max-width: 72ch; } .rz-text p { margin: 0 0 10px; } .rz-text .dm-h { margin: 18px 0 6px; } .rz-text .bul { margin: 0 0 12px; }
 .rz-tw { overflow-x: auto; margin-bottom: 12px; } .rz-t { border-collapse: collapse; font-size: 14.5px; } .rz-t th, .rz-t td { padding: 7px 10px; border-bottom: 1px solid var(--line2); text-align: left; vertical-align: top; }
+
+/* akční plán hráče (73) */
+.dv-r { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line2); }
+.dv-b { min-width: 64px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.dv-b.dv-ok { background: var(--ok); border-color: var(--ok); color: #fff; } .dv-b.dv-bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+.dv-g { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-s); }
+.dv-t { font-size: 17px; }
+.dv-add { min-height: 32px; white-space: nowrap; }
+.dv-now { margin: 12px 0; }
+.dv-done summary { cursor: pointer; min-height: 40px; padding: 8px 0; font-weight: 600; }
