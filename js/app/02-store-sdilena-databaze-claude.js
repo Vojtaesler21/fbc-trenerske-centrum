@@ -2,7 +2,7 @@
 /* ============================================================
    02 · STORE — sdílená databáze (claude db), lokální režim, zápisy
    ============================================================ */
-const COLS = ['px', 'chat', 'cfg', 'staff', 'players', 'sessions', 'drills', 'tactics', 'programs', 'gymex', 'periods', 'lineups', 'wellness', 'results', 'loads', 'med', 'cards', 'tests', 'threads', 'materials', 'pub', 'events', 'gyms'];
+const COLS = ['px', 'chat', 'cfg', 'staff', 'players', 'sessions', 'drills', 'tactics', 'programs', 'gymex', 'periods', 'lineups', 'wellness', 'results', 'loads', 'med', 'cards', 'tests', 'threads', 'materials', 'pub', 'events', 'gyms', 'rozbory'];
 const LOCAL_KEY = 'fbc-trenerske-centrum-local-v1';
 
 const S = {
@@ -626,6 +626,10 @@ function seedDemo() {
     { id: uid(), title: 'Zahřátí a aktivace', exercises: [{ id: uid(), name: 'CARs – kyčel', sets: [{ id: uid(), reps: '5' }] }] },
     { id: uid(), title: 'Hlavní část', exercises: [{ id: 'demo-ex1', name: 'Trap Bar Deadlift', sets: [1, 2, 3, 4].map(() => ({ id: uid(), reps: '5', pct: '75' })), targetRpe: 7 }] },
   ] };
+  Object.assign(S.d.players[pids[0]], { strengths: [{ id: 's1', text: 'Vedení míčku', date: t }, { id: 's2', text: 'Čtení hry', date: t }], weaknesses: [{ id: 'w1', text: 'Přihrávka v pohybu', date: t }, { id: 'w2', text: 'Přechod do obrany', date: t }],
+    goals: [{ id: 'g1', wid: 'w1', text: 'Přihrávka v pohybu', area: 'Florbal', date: addDays(t, -14), st: 1, due: addDays(t, 42), how: 'Na začátku tréninku 5 minut přihrávky ve dvojici v běhu', sign: 'Dvakrát za zápas přihraje v běhu na první dotek', log: [{ id: 'l1', d: addDays(t, -3), t: 'V tréninku už bez zastavení, v zápase ještě váhá.' }] }] });
+  S.d.rozbory['demo-r1'] = { title: 'Rozbor: Ligové utkání · ukázka', date: addDays(ws, 5), cat: 'dor', opponent: 'Ukázkový soupeř', sid: 'demo-s3', createdAt: 1, text: '## Co fungovalo\n- **Presink** v útočné třetině\n- Rychlé založení po zisku\n\n## Co nefungovalo\n- Vzdálenosti mezi řadami při bránění\n\n## Klíčové situace\n| Čas | Situace |\n|---|---|\n| 12:30 | Ztráta na modré, protiútok 2 na 1 |\n\n## Co z toho plyne pro trénink\n- Přechod do obrany po ztrátě, hra 3 na 3' };
+  S.mine['mt_demo'] = { date: addDays(t, -31), cat: 'sele', coachIds: [], createdAt: 1, improved: 'Vedení míčku pod tlakem', works: 'Pohybovka na začátku tréninku', transfer: 'Uvolnění 1 na 1 už děti zkouší i v zápase', bad: 'Přihrávka v pohybu', fix: 'Víc her 3 na 3 na malém prostoru', next: [{ id: 'd1', text: 'Přihrávka v pohybu v každém tréninku' }, { id: 'd2', text: 'Každý trenér pošle trénink den předem', done: true }], transcript: '' };
   S.d.sessions['demo-s3'] = { type: 'zapas', cat: 'dor', date: addDays(ws, 5), start: '10:00', duration: 90, title: 'Ligové utkání · ukázka', location: 'Strakonice', status: 'planned', published: true };
   pids.forEach((pid, i) => {
     S.d.tests[pid] = { entries: [{ id: uid(), date: addDays(t, -20), mode: 'strength', body: 'lower', exercise: 'Trap Bar Deadlift', loadKg: 100 + i * 7.5, reps: 1, bodyWeightKg: 68 + i }, { id: uid(), date: addDays(t, -20), testId: 'cmj', value: 38 + i * 1.3 }, { id: uid(), date: addDays(t, -20), testId: 'sp10', value: round(1.92 - i * 0.02, 2) }] };

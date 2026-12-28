@@ -52,7 +52,7 @@ function DevPlan() {
   const pid = ps.some((p) => p.id === sel) ? sel : ps[0] && ps[0].id;
   if (!pid) return rTable('Rozvoj hráče', '', [], [], 'Žádní hráči.');
   return html`<div class="stack"><select class="inp" aria-label="Hráč" value=${pid} onChange=${(e) => setSel(e.target.value)}>${ps.map((p) => html`<option value=${p.id}>${p.name}</option>`)}</select>
-    <div class="stack" key=${pid}><${StagnationCard} pid=${pid} /><${VolumeCard} pid=${pid} /><${ReadinessCard} pid=${pid} /><${WellTrendCard} pid=${pid} /><${CoachNotes} pid=${pid} /></div></div>`;
+    <div class="stack" key=${pid}>${isReportCat(S.d.players[pid].cat) && html`<${DevSummary} p=${S.d.players[pid]} onOpen=${() => { pref.set('ptab', 'dev'); go('h-' + pid); }} />`}<${StagnationCard} pid=${pid} /><${VolumeCard} pid=${pid} /><${ReadinessCard} pid=${pid} /><${WellTrendCard} pid=${pid} /><${CoachNotes} pid=${pid} /></div></div>`;
 }
 
 /* hotové reporty z článku XPS (GPS z Catapultu aplikace nemá, denní přehled je ze zátěže z RPE) */

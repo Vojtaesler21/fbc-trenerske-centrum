@@ -107,7 +107,7 @@ PlayerProfile = function ({ pid, c }) {
   return html`<div class="stack">
     <div class="pp-tabs" role="tablist">${[['diag', 'Diagnostika', actInj], ['karta', 'Karta'], ['treninky', 'Tréninky'], ['udaje', 'Údaje']].map(([k, l, n]) => html`<button type="button" role="tab" aria-selected=${sec === k} class=${cls('pp-tab', sec === k && 'on')} onClick=${() => set(k)}>${l}${n ? html`<b>${n}</b>` : ''}</button>`)}</div>
     ${sec === 'diag' && html`<${PlayerHealthView} c=${c} /><${PlayerScreenView} c=${c} />`}
-    ${sec === 'karta' && html`<${PlayerCardView} pid=${pid} c=${c} />`}
+    ${sec === 'karta' && html`<${PlayerDevView} plan=${c.plan} /><${PlayerCardView} pid=${pid} c=${c} />`}
     ${sec === 'treninky' && html`<${PlayerHistoryView} c=${c} /><${PlayerTestsView} c=${c} />`}
     ${sec === 'udaje' && html`<${__PlayerProfileBase} pid=${pid} c=${c} />`}
   </div>`;

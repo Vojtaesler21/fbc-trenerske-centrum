@@ -15,6 +15,8 @@ function RosterView() {
   const [bulk, setBulk] = useState(false);
   const [bulkText, setBulkText] = useState('');
   const [showInactive, setShowInactive] = useState(false);
+  const [view, setView] = useState(() => pref.get('roster-view', 'list'));
+  const plans = isReportCat(cat) && view === 'plan';
   useEffect(() => { if (S.ui.cat !== 'all') setCat(S.ui.cat); }, [S.ui.cat]);
   const act = useActiveNow();
   const ps = [...playersList(cat, showInactive)].sort((a, b) => act.has(b.id) - act.has(a.id)); // kdo právě trénuje, je nahoře
@@ -27,7 +29,8 @@ function RosterView() {
       <div class="chips">${categories().filter((c) => myCats().includes(c.id)).map((c) => html`<button type="button" class=${cls('chip', cat === c.id && 'on')} onClick=${() => setCat(c.id)}>${c.name}<span class="chip-n">${playersList(c.id).length}</span></button>`)}</div>
       <label class="switch"><input type="checkbox" checked=${showInactive} onChange=${(e) => setShowInactive(e.target.checked)} /><span class="switch-t"></span><span>Zobrazit neaktivní</span></label>
     </div>
-    <${Card} title=${catById(cat).name} eyebrow=${`${ps.filter((p) => p.active !== false).length} aktivních hráčů · ${gk} brankářů · ${ps.filter((p) => pxStatus(p.id) === 'ok').length} s vlastním účtem`} actions=${html`${canManage() && html`<${Btn} small icon="tablet" onClick=${() => { pref.set('settab', 'lide'); go('nastaveni'); }}>Pozvat do aplikace<//>`}<${Btn} small icon="users" onClick=${() => setBulk(!bulk)}>Vložit seznam<//>`}>
+    ${isReportCat(cat) && html`<${Seg} value=${view} options=${[['list', 'Soupiska'], ['plan', 'Akční plány']]} onChange=${(v) => { setView(v); pref.set('roster-view', v); }} />`}
+    ${plans ? html`<${DevTeam} cat=${cat} />` : html`<${Card} title=${catById(cat).name} eyebrow=${`${ps.filter((p) => p.active !== false).length} aktivních hráčů · ${gk} brankářů · ${ps.filter((p) => pxStatus(p.id) === 'ok').length} s vlastním účtem`} actions=${html`${canManage() && html`<${Btn} small icon="tablet" onClick=${() => { pref.set('settab', 'lide'); go('nastaveni'); }}>Pozvat do aplikace<//>`}<${Btn} small icon="users" onClick=${() => setBulk(!bulk)}>Vložit seznam<//>`}>
       <div class="row gap-s"><input class="inp grow" placeholder="Jméno a příjmení nového hráče" value=${newName} onInput=${(e) => setNewName(e.target.value)} onKeyDown=${(e) => e.key === 'Enter' && add()} aria-label="Jméno nového hráče" /><${Btn} kind="primary" icon="plus" onClick=${add} disabled=${!newName.trim()}>Přidat<//></div>
       ${bulk && html`<div class="stack-s"><textarea class="inp" rows="6" placeholder="Jeden hráč na řádek" value=${bulkText} onInput=${(e) => setBulkText(e.target.value)} aria-label="Seznam hráčů"></textarea><${Btn} kind="primary" onClick=${addBulk} disabled=${!bulkText.trim()}>Přidat všechny<//></div>`}
       <div class="roster">${ps.map((p) => {
@@ -44,7 +47,7 @@ function RosterView() {
       })}</div>
       ${!ps.length && html`<${Empty} icon="users" title="Soupiska čeká na první jméno">Přidej hráče – soupiska platí pro tréninky, gym i monitoring.<//>`}
     <//>
-    ${!isYoung(cat) && html`<${CompareCard} />`}
+    ${!isYoung(cat) && html`<${CompareCard} />`}`}
   </div>`;
 }
 
@@ -65,14 +68,14 @@ function PlayerView({ id }) {
       </div>
       ${!isYoung(p.cat) && html`<div class="row gap-s wrap"><${Btn} kind="primary" icon="plus" onClick=${() => newSession('gym', today(), p.cat, { playerIds: [id], start: '', title: 'Individuální · ' + p.name })}>Trénink<//><${Btn} icon="download" onClick=${() => exportPlayerPdf(id, 'parents')}>PDF zpráva<//><${Btn} small onClick=${() => exportSeasonPdf(id)}>Sezóna po týdnech<//><${Btn} small onClick=${() => exportTrainingsPdf(id)}>Tréninky<//></div>`}
     </header>
-    <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], ['cal', 'Kalendář'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Maximálky'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
-    ${tab === 'overview' && (isYoung(p.cat) ? html`<${YoungPlayer} id=${id} p=${p} />` : html`<${LigaStatCard} pid=${id} /><${StrengthsCard} pid=${id} /><${PlayerOverview} id=${id} p=${p} /><${StagnationCard} pid=${id} /><${GoalsCard} pid=${id} /><${WellTrendCard} pid=${id} /><${WeightCard} pid=${id} /><${InjurySeason} pid=${id} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`)}
+    <${Tabs} value=${tab} onChange=${setT} tabs=${[['overview', 'Přehled'], isReportCat(p.cat) && ['dev', 'Akční plán'], ['cal', 'Kalendář'], !isYoung(p.cat) && ['card', 'Kondiční karta'], ['tests', isYoung(p.cat) ? 'Pohybové testy' : 'Maximálky'], !isYoung(p.cat) && ['hist', 'Historie cviků'], canMed() && !isYoung(p.cat) && ['physio', 'Fyzio', activeInjuries(id).length || null], !isReportCat(p.cat) && ['dev', 'Rozvoj'], pxOf(id) && ['msg', 'Zprávy', coachPlayerUnread(pxOf(id)) || null], ['info', 'Údaje']]} />
+    ${tab === 'overview' && (isYoung(p.cat) ? html`<${YoungPlayer} id=${id} p=${p} />` : html`<${LigaStatCard} pid=${id} />${isReportCat(p.cat) ? html`<${DevSummary} p=${p} onOpen=${() => { setT('dev'); window.scrollTo(0, 0); }} />` : html`<${StrengthsCard} pid=${id} />`}<${PlayerOverview} id=${id} p=${p} /><${StagnationCard} pid=${id} /><${GoalsCard} pid=${id} /><${WellTrendCard} pid=${id} /><${WeightCard} pid=${id} /><${InjurySeason} pid=${id} /><${MatchEvalCard} pid=${id} /><${VolumeCard} pid=${id} /><${CoachNotes} pid=${id} />`)}
     ${tab === 'card' && html`<${StrengthsCard} pid=${id} compact /><${ConditionCard} id=${id} p=${p} />`}
     ${tab === 'cal' && typeof PlayerCalendar === 'function' && html`<${PlayerCalendar} pid=${id} />`}
     ${tab === 'tests' && html`<${PlayerTests} id=${id} p=${p} />`}
     ${tab === 'hist' && html`<${ExerciseHistory} pid=${id} key=${id} />`}
     ${tab === 'physio' && canMed() && html`<${PlayerPhysio} id=${id} p=${p} />`}
-    ${tab === 'dev' && html`<${PlayerDev} id=${id} p=${p} />`}
+    ${tab === 'dev' && (isReportCat(p.cat) ? html`<${ActionPlan} id=${id} p=${p} key=${id} />` : html`<${PlayerDev} id=${id} p=${p} />`)}
     ${tab === 'growth' && html`<${PlayerGrowth} id=${id} p=${p} />`}
     ${tab === 'msg' && pxOf(id) && html`<${Card} title="Zprávy s hráčem" eyebrow="Hráč je vidí ve své aplikaci · vidí je všichni trenéři"><${CoachPlayerChat} uidv=${pxOf(id)} /><//>`}
     ${tab === 'info' && html`<${Card} title="Základní údaje">
