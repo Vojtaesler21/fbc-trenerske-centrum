@@ -302,6 +302,7 @@
 .bb-x td { background: rgba(127,127,127,.06); }
 .bb-xl { display: flex; flex-direction: column; gap: 6px; font-size: 13px; align-items: flex-start; }
 .bb-xl .bb-c { min-width: 0; text-align: left; display: flex; align-items: center; gap: 6px; }
+.bb-xl .bb-c > b, .ccx-bb .bb-c > b, .mbar-n b { flex: none; white-space: nowrap; } /* „Silově“, „DNES“ se na telefonu nelámou uprostřed slova */
 .bb-xl .bb-i { float: none; margin: 0; }
 
 /* ---- 52 · Nemoc + Bod B na kartách ---- */
