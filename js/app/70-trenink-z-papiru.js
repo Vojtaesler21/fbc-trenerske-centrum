@@ -119,7 +119,7 @@ function paperItem(x, useDrill = true) {
   const own = { id: uid(), title: x.title, mode: x.mode || 'game', minutes: x.minutes, focus: x.focus || '', description: x.description || '', ...Object.fromEntries(ITEM_NOTES.map(([k]) => [k, x[k]]).filter(([, v]) => v)) };
   return d ? itemFromDrill(d, d.id, { mode: own.mode, ...(own.minutes != null ? { minutes: own.minutes } : {}), ...(own.focus ? { focus: own.focus } : {}), ...Object.fromEntries(ITEM_NOTES.map(([k]) => [k, own[k]]).filter(([, v]) => v)), ...(own.description ? { description: [own.description, d.description].filter(Boolean).join('\n') } : {}) }) : own;
 }
-const drillsFor = (cat, domain) => Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => (!domain || drillDomain(d) === domain) && (!d.scope || d.scope === 'club' || d.scope === cat || myCats().includes(d.scope)));
+const drillsFor = (cat, domain) => Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillLive(d) && (!domain || drillDomain(d) === domain) && (!d.scope || d.scope === 'club' || d.scope === cat || myCats().includes(d.scope)));
 const paperBase = (type) => ({ pohyb: 'pohyb', kondice: 'kondice', regen: 'other', fyzio: 'other', jine: 'other' }[type] || 'game');
 
 /* ---------- rychlé přidání jedním řádkem ---------- */
@@ -193,9 +193,13 @@ function DrillSide({ cat, domain, used = [], onPick }) {
   const all = drillsFor(cat, domain).filter((d) => !fav || fv.includes(d.id));
   const nq = normTxt(q);
   const list = all.filter((d) => !nq || normTxt(`${d.title} ${d.focus} ${d.topic} ${d.folder} ${d.team || ''}`).includes(nq)).sort((a, b) => czSort(a.title || '', b.title || ''));
-  const groups = [...Object.entries(secs).map(([k, x]) => [k, x.label, x.color]), ['nezarazene', 'Nezařazené', 'var(--t-jin)']].map(([k, l, c]) => ({ k, l, c, ds: list.filter((d) => { const y = drillSection(d); return y === k || (k === 'nezarazene' && !secs[y]); }) })).filter((g) => g.ds.length);
+  /* dorost: nejdřív jeho složky (74), pak zbytek klubu po kartách */
+  const dor = cat === 'dor' && domain === 'florbal';
+  const inFld = (d) => dor && !!fldGet(d.fid);
+  const fgs = dor ? fldTree().map((f) => ({ k: 'f-' + f.id, l: f.path, c: 'var(--accent)', ds: list.filter((d) => d.fid === f.id) })) : [];
+  const groups = [...fgs, ...[...Object.entries(secs).map(([k, x]) => [k, x.label, x.color]), ['nezarazene', 'Nezařazené', 'var(--t-jin)']].map(([k, l, c]) => ({ k, l, c, ds: list.filter((d) => { if (inFld(d)) return false; const y = drillSection(d); return y === k || (k === 'nezarazene' && !secs[y]); }) }))].filter((g) => g.ds.length);
   const row = (d) => html`<div class="ds-r" key=${d.id}>
-    <button type="button" class="ds-add" title="Přidat do tréninku" onClick=${() => onPick(d, d.id)}><${Icon} n=${used.includes(d.id) ? 'check' : 'plus'} size=${15} /><span><b>${d.title || 'Bez názvu'}</b><span class="muted small">${[drillTopic(d), d.duration && d.duration + ' min', d.board && 'diagram'].filter(Boolean).join(' · ')}</span></span></button>
+    <button type="button" class="ds-add" title="Přidat do tréninku" onClick=${() => onPick(d, d.id)}><${Icon} n=${used.includes(d.id) ? 'check' : 'plus'} size=${15} /><span><b>${d.title || 'Bez názvu'}</b><span class="muted small">${[drillTopic(d), d.duration && d.duration + ' min', d.board ? 'diagram' : drillVideo(d) && 'video'].filter(Boolean).join(' · ')}</span></span></button>
     <${Btn} small icon="eye" title=${'Ukázat ' + (d.title || 'cvičení')} onClick=${() => setView(d.id)} />
   </div>`;
   return html`<aside class="ds" aria-label="Zásobník cvičení">

@@ -40,7 +40,7 @@ function DrillCard({ d, onOpen, fv }) {
   const sec = sectionsFor(drillDomain(d))[drillSection(d)];
   return html`<div class="dcard" key=${d.id}>
     <button type="button" class="dcard-open" onClick=${onOpen} aria-label=${'Otevřít ' + (d.title || 'cvičení')}>
-      ${d.board && d.board.steps && d.board.steps.length ? html`<${BoardView} board=${d.board} compact />` : html`<div class="board-empty">${d.hasXpsImage ? 'Diagram zatím jen v XPS' : drillDomain(d) === 'pohyb' ? 'Popis bez diagramu' : 'Bez diagramu'}</div>`}
+      <${DrillThumb} d=${d} />
       <div class="dcard-b"><span class="eyebrow" style=${sec ? `color:${sec.color}` : ''}>${drillTopic(d) || (sec ? sec.label : 'Nezařazené')}${d.duration ? ' · ' + d.duration + ' min' : ''}${d.board && d.board.steps && d.board.steps.length > 1 ? ' · ▶ ' + d.board.steps.length + ' kroků' : ''}</span><b>${d.title || 'Bez názvu'}</b><span class="muted small">${d.focus || (d.description || '').slice(0, 90) || 'Zaměření zatím není vyplněné.'}</span>
         <span class="dtags">${d.team && html`<span class="dtag dtag-team">${d.team}</span>`}${d.players && html`<span class="dtag">${d.players}</span>`}${d.intensity && html`<span class=${'dtag int-' + d.intensity}>${(INTENSITY.find((x) => x[0] === d.intensity) || [])[1]}</span>`}${d.scope && d.scope !== 'club' && html`<span class="dtag dtag-muted">${catById(d.scope).short}</span>`}</span></div>
     </button>
@@ -59,7 +59,7 @@ function DrillLibrary({ domain = 'florbal' }) {
   const setSec = (v) => { setSecS(v); pref.set('dl-sec-' + domain, v); setTopicS(null); pref.set('dl-top-' + domain, null); };
   const setTopic = (v) => { setTopicS(v); pref.set('dl-top-' + domain, v); };
   const fv = favs();
-  const all0 = Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillDomain(d) === domain && (!d.scope || d.scope === 'club' || inScope(d.scope)) && (!onlyFav || fv.includes(d.id)));
+  const all0 = Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillLive(d) && drillDomain(d) === domain && (!d.scope || d.scope === 'club' || inScope(d.scope)) && (!onlyFav || fv.includes(d.id)));
   const teams = [...new Set(all0.map((d) => d.team || (d.imported === 'xps' ? 'Knihovna XPS' : 'Klub')))].sort(czSort);
   const teamOf = (d) => d.team || (d.imported === 'xps' ? 'Knihovna XPS' : 'Klub');
   const all = all0.filter((d) => !team || teamOf(d) === team);
@@ -132,23 +132,26 @@ function DrillSectionFields({ id, d }) {
   return html`
     <${Field} label="Oblast"><${Sel} value=${domain} onChange=${(v) => patch('drills', id, { domain: v, section: v === 'pohyb' ? 'pohybove' : 'dovednosti' })} options=${[['florbal', 'Florbal'], ['pohyb', 'Pohybovka (ME–MŽ)']]} /><//>
     <${Field} label="Karta"><${Sel} value=${sec === 'nezarazene' ? '' : sec} placeholder="Nezařazené" onChange=${P('section')} options=${Object.entries(secs).map(([k, s]) => [k, s.label])} /><//>
-    <${Field} label=${sec === 'dovednosti' ? 'Konkrétní zaměření' : 'Zaměření / podskupina'} cls="span2"><${TF} value=${d.topic} list=${'topics-' + id} placeholder=${sec === 'dovednosti' ? 'Např. Práce s hloubkou hřiště' : 'Volitelné'} onCommit=${P('topic')} /><datalist id=${'topics-' + id}>${known.map((t) => html`<option value=${t} />`)}</datalist><//>`;
+    <${Field} label=${sec === 'dovednosti' ? 'Konkrétní zaměření' : 'Zaměření / podskupina'} cls="span2"><${TF} value=${d.topic} list=${'topics-' + id} placeholder=${sec === 'dovednosti' ? 'Např. Práce s hloubkou hřiště' : 'Volitelné'} onCommit=${P('topic')} /><datalist id=${'topics-' + id}>${known.map((t) => html`<option value=${t} />`)}</datalist><//>
+    ${domain === 'florbal' && html`<${Field} label="Složka dorostu" cls="span2"><${Sel} value=${fldGet(d.fid) ? d.fid : ''} placeholder="—" onChange=${(v) => P('fid')(v || null)} options=${fldOptions()} /><//>`}`;
 }
 
 /* výběr cvičení do tréninku — po kartách */
 function DrillPicker({ cat, onClose, onPick, domain: dom0 = 'florbal' }) {
   const [domain, setDomain] = useState(dom0);
   const [sec, setSec] = useState('');
+  const [fid, setFid] = useState('');
   const [q, setQ] = useState('');
+  const under = fid && domain === 'florbal' ? fldUnder(fid) : null; // složky dorostu (74)
   const secs = sectionsFor(domain);
-  const all = Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillDomain(d) === domain && (!d.scope || d.scope === 'club' || d.scope === cat || myCats().includes(d.scope)));
-  const list = all.filter((d) => (!sec || drillSection(d) === sec) && (!q || `${d.title} ${d.focus} ${d.topic} ${d.folder}`.toLowerCase().includes(q.toLowerCase())))
+  const all = Object.entries(S.d.drills).map(([id, d]) => ({ ...d, id })).filter((d) => drillLive(d) && drillDomain(d) === domain && (!d.scope || d.scope === 'club' || d.scope === cat || myCats().includes(d.scope)));
+  const list = all.filter((d) => (!under || under.includes(d.fid)) && (!sec || drillSection(d) === sec) && (!q || `${d.title} ${d.focus} ${d.topic} ${d.folder}`.toLowerCase().includes(q.toLowerCase())))
     .sort((a, b) => czSort(drillTopic(a), drillTopic(b)) || czSort(a.title || '', b.title || ''));
   return html`<${Modal} wide title="Vybrat ze zásobníku" onClose=${onClose} footer=${html`<span class="muted small">Klepnutím přidáš do tréninku. Můžeš vybrat víc.</span><span class="grow"></span><${Btn} kind="primary" onClick=${onClose}>Hotovo<//>`}>
-    <div class="row gap-s wrap"><${Seg} small value=${domain} onChange=${(v) => { setDomain(v); setSec(''); }} options=${[['florbal', 'Florbal'], ['pohyb', 'Pohybovka']]} /><input class="inp grow" placeholder="Hledat…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat" /></div>
+    <div class="row gap-s wrap"><${Seg} small value=${domain} onChange=${(v) => { setDomain(v); setSec(''); }} options=${[['florbal', 'Florbal'], ['pohyb', 'Pohybovka']]} />${cat === 'dor' && domain === 'florbal' && html`<${Sel} value=${fid} placeholder="Všechny složky" ariaLabel="Složka dorostu" onChange=${setFid} options=${fldOptions()} />`}<input class="inp grow" placeholder="Hledat…" value=${q} onInput=${(e) => setQ(e.target.value)} aria-label="Hledat" /></div>
     <div class="chips"><button type="button" class=${cls('chip', !sec && 'on')} onClick=${() => setSec('')}>Vše</button>${Object.entries(secs).map(([k, s]) => html`<button type="button" class=${cls('chip chip-type', sec === k && 'on')} style=${`--tc:${s.color}`} onClick=${() => setSec(sec === k ? '' : k)}><span class="ttag-dot"></span>${s.label} · ${all.filter((d) => drillSection(d) === k).length}</button>`)}</div>
     <div class="dgrid">${list.map((d) => html`<button type="button" class="dcard dcard-pick" onClick=${() => onPick(d, d.id)}>
-      ${d.board && d.board.steps && d.board.steps.length ? html`<${BoardView} board=${d.board} compact />` : html`<div class="board-empty">Bez diagramu</div>`}
+      <${DrillThumb} d=${d} />
       <div class="dcard-b"><span class="eyebrow">${drillTopic(d) || (secs[drillSection(d)] || {}).label || 'Nezařazené'}${d.duration ? ' · ' + d.duration + ' min' : ''}</span><b>${d.title || 'Bez názvu'}</b><span class="muted small">${d.focus || ''}</span></div>
     </button>`)}</div>
     ${!list.length && html`<${Empty} icon="book" title="Nic nenalezeno">Zkus jinou kartu nebo výraz.<//>`}

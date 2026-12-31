@@ -107,10 +107,10 @@ function DrillEditor({ id, onClose, onOpen }) {
   const P = (k) => (v) => patch('drills', id, { [k]: v });
   const upcoming = sessionsList().filter((s) => s.date >= today() && inScope(s.cat) && !hasStrength(s)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)).slice(0, 12);
   const addTo = (sid) => { const s = S.d.sessions[sid]; patch('sessions', sid, { items: [...(s.items || []), { id: uid(), title: d.title, mode: d.mode || 'game', minutes: num(d.duration), focus: d.focus || '', description: d.description || '', drillId: id }] }); toast('Přidáno do tréninku ' + fmtShort(s.date)); setToSess(false); };
-  const dup = () => { const nid = uid(); const c = clone(d); delete c.updatedAt; delete c.updatedBy; put('drills', nid, { ...c, title: (d.title || 'Cvičení') + ' (kopie)', createdBy: S.me.id, createdAt: Date.now() }); onOpen(nid); toast('Vytvořena kopie'); };
+  const dup = () => { const nid = uid(); const c = clone(d); delete c.updatedAt; delete c.updatedBy; delete c.trash; put('drills', nid, { ...c, title: (d.title || 'Cvičení') + ' (kopie)', createdBy: S.me.id, createdAt: Date.now() }); onOpen(nid); toast('Vytvořena kopie'); };
   const bullets = (txt) => (txt || '').split('\n').map((l) => l.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
   return html`<${Modal} full title=${d.title || 'Nové cvičení'} onClose=${onClose} footer=${html`
-    <${ConfirmBtn} onConfirm=${() => { del('drills', id); onClose(); }}>Smazat<//>
+    ${d.trash ? html`<${ConfirmBtn} confirm="Smazat natrvalo?" onConfirm=${() => { onClose(); del('drills', id); }}>Smazat<//>` : html`<${ConfirmBtn} confirm="Přesunout do koše?" onConfirm=${() => { onClose(); trashDrill(id); }}>Smazat<//>`}
     <${Btn} icon="copy" onClick=${dup}>Duplikovat<//>
     <${Btn} icon="download" onClick=${() => offerDownload(`cviceni-${(d.title || 'bez-nazvu').replace(/[^\w-]+/g, '-')}.json`, JSON.stringify({ kind: 'fbc-drill', drill: d }, null, 2))}>Export<//>
     <span class="grow"></span>
@@ -118,7 +118,7 @@ function DrillEditor({ id, onClose, onOpen }) {
     <div class="menu-w"><${Btn} icon="cal" onClick=${() => setToSess(!toSess)}>Do tréninku<//>${toSess && html`<div class="menu menu-up">${upcoming.map((s) => html`<button type="button" class="menu-i" onClick=${() => addTo(s.id)}>${relDay(s.date)} · ${catById(s.cat).short} · ${sessionTitle(s)}</button>`)}${!upcoming.length && html`<span class="menu-i muted">Žádný naplánovaný trénink</span>`}</div>`}</div>
     <${Btn} kind="primary" onClick=${onClose}>Hotovo<//>`}>
     ${!edit ? html`<div class="tview">
-      <div class="tview-board">${d.board ? html`<${BoardView} board=${d.board} />` : html`<div class="board-empty board-empty-big">${d.hasXpsImage ? html`<span><b>Diagram je zatím jen v XPS jako obrázek.</b><br />Upravit → nakresli rozestavení a přidej kroky.</span>` : 'Bez diagramu'}</div>`}</div>
+      <div class="tview-board">${hasDiagram(d) ? html`<${BoardView} board=${d.board} />${drillVideo(d) && html`<${DrillVideo} d=${d} />`}` : drillVideo(d) ? html`<${DrillVideo} d=${d} />` : html`<div class="board-empty board-empty-big">${d.hasXpsImage ? html`<span><b>Diagram je zatím jen v XPS jako obrázek.</b><br />Upravit → nakresli rozestavení a přidej kroky.</span>` : 'Bez diagramu'}</div>`}</div>
       <aside class="tview-side">
         <span class="eyebrow">${(sectionsFor(drillDomain(d))[drillSection(d)] || { label: 'Nezařazené' }).label}${drillTopic(d) ? ' · ' + drillTopic(d) : ''}${d.duration ? ' · ' + d.duration + ' min' : ''}</span>
         <span class="dtags">${d.phase && html`<span class="dtag">${d.phase}</span>`}${d.players && html`<span class="dtag">${d.players}</span>`}${d.intensity && html`<span class=${'dtag int-' + d.intensity}>${(INTENSITY.find((x) => x[0] === d.intensity) || [])[1]} intenzita</span>`}${d.area && html`<span class="dtag">${d.area}</span>`}</span>
