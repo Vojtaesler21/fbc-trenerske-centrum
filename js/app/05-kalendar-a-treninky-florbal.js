@@ -439,10 +439,10 @@ function PlanViewer({ s, items, from, at, onAt, onClose, onEdit }) {
     document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f);
   });
   if (k < 0) return null;
-  const it = items[k]; const b = itemBoard(it); const start = s.start ? clockAdd(s.start, from[k]) : '';
+  const it = items[k]; const b = itemBoard(it); const vd = !b && it.drillId && S.d.drills[it.drillId]; const v = vd && drillVideo(vd); const start = s.start ? clockAdd(s.start, from[k]) : '';
   const notes = itemNotes(s.cat).filter(([key]) => it[key]);
   return html`<${Modal} full title=${it.title || 'Cvičení bez názvu'} onClose=${onClose} footer=${html`<${Btn} icon="edit" onClick=${onEdit}>Upravit<//><span class="grow"></span><span class="muted small tnum">${k + 1} / ${items.length}</span><${Btn} icon="chevL" disabled=${k === 0} onClick=${() => step(-1)}>Předchozí<//><${Btn} kind="primary" disabled=${k === items.length - 1} onClick=${() => step(1)}>Další<//>`}>
-    <div class=${cls('pv', !b && 'pv-nob')} key=${it.id}>
+    <div class=${cls('pv', !b && !v && 'pv-nob')} key=${it.id}>
       <div class="pv-x">
         <p class="pv-t"><span class=${'legend lg-' + (it.mode || 'other')}>${ITEM_MODES[it.mode] || 'Jiné'}</span>${num(it.minutes) > 0 && html`<b class="tnum">${start ? `${start}–${clockAdd(start, it.minutes)} · ` : ''}${it.minutes} min</b>`}</p>
         ${it.focus && html`<p class="lead">${it.focus}</p>`}
@@ -450,7 +450,7 @@ function PlanViewer({ s, items, from, at, onAt, onClose, onEdit }) {
         ${notes.map(([key, l, , rows]) => html`<section key=${key}><h3>${l}</h3>${rows > 1 && txtLines(it[key]).length > 1 && key === 'points' ? html`<ul class="bul">${txtLines(it[key]).map((x) => html`<li>${x}</li>`)}</ul>` : html`<div class="pre-l">${it[key]}</div>`}</section>`)}
         ${!it.focus && !it.description && !notes.length && html`<p class="muted">Cvičení zatím nemá popis. Doplníš ho tlačítkem Upravit.</p>`}
       </div>
-      ${b && html`<div class="pv-b"><${BoardView} board=${b} /></div>`}
+      ${b ? html`<div class="pv-b"><${BoardView} board=${b} /></div>` : v && html`<div class="pv-b"><${DrillVideo} d=${vd} /></div>`}
     </div>
   <//>`;
 }

@@ -6,8 +6,8 @@ function LibraryView({ sub }) {
   const tab = sub || 'cviceni';
   return html`<div class="page">
     <${PageHead} eyebrow="Společné know-how klubu" title="Knihovna" sub="Cvičení s diagramy a materiály klubu." />
-    <${Tabs} value=${tab} onChange=${(t) => go('knihovna-' + t)} tabs=${[['cviceni', 'Florbalová cvičení', Object.values(S.d.drills).filter((d) => drillDomain(d) === 'florbal').length], ['materialy', 'Materiály', Object.keys(S.d.materials).length]]} />
-    ${tab === 'cviceni' && html`<${DrillLibrary} />`}
+    <${Tabs} value=${tab} onChange=${(t) => go('knihovna-' + t)} tabs=${[['cviceni', 'Florbalová cvičení', Object.values(S.d.drills).filter((d) => drillDomain(d) === 'florbal' && drillLive(d)).length], ['materialy', 'Materiály', Object.keys(S.d.materials).length]]} />
+    ${tab === 'cviceni' && html`<${DrillHome} />`}
     ${tab === 'materialy' && html`<${Materials} />`}
   </div>`;
 }

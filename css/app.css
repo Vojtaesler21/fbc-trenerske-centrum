@@ -1437,3 +1437,15 @@ body .bfs-play.on { flex: 1; }
 .dv-add { min-height: 32px; white-space: nowrap; }
 .dv-now { margin: 12px 0; }
 .dv-done summary { cursor: pointer; min-height: 40px; padding: 8px 0; font-weight: 600; }
+
+/* 74 · složky cvičení dorostu, videa v zásobníku */
+.fld-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fld-cell .dcard { flex: 1; }
+.fld-cell-b { display: flex; justify-content: space-between; gap: 6px; }
+.fld-picks { display: flex; flex-direction: column; gap: 2px; }
+.fld-pick { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fld-pick:hover { background: var(--surface2); }
+.fld-pick.on { background: var(--surface2); color: var(--accent); font-weight: 700; }
+.dv-thumb { grid-auto-flow: column; justify-content: center; gap: 10px; background: #14273f; color: #fff; font-weight: 700; }
+.dv-play { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); }
+.tview-board .vid-f { margin-top: 10px; }

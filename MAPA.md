@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (105 ř.)
+## `index.html` (110 ř.)
 
 _(bez globálních jmen)_
 
@@ -94,9 +94,9 @@ cloneSessionTo:8 RepeatBox:16 WEEK_TEMPLATES:50 WeekTemplateBtn:62 EX_JOINTS:90 
 18 · ZJEDNODUŠENÍ — sestava v zápase, dnes udělat, tlačítko +,
 MatchLineup:8 repeatLast:17 SearchModal:27 Fab:47 applyTheme:62 ThemeSwitch:67
 
-## `js/app/19-zasobnik-cviceni-po-kartach.js` (157 ř.)
+## `js/app/19-zasobnik-cviceni-po-kartach.js` (160 ř.)
 19 · ZÁSOBNÍK CVIČENÍ PO KARTÁCH
-DRILL_SECTIONS:8 POHYB_SECTIONS:20 sectionsFor:25 drillDomain:26 drillSection:27 drillTopic:37 DrillCard:39 DrillLibrary:51 DrillSectionFields:126 DrillPicker:139
+DRILL_SECTIONS:8 POHYB_SECTIONS:20 sectionsFor:25 drillDomain:26 drillSection:27 drillTopic:37 DrillCard:39 DrillLibrary:51 DrillSectionFields:126 DrillPicker:140
 
 ## `js/app/20-rust-a-biologicke-dospivani.js` (90 ř.)
 20 · RŮST A BIOLOGICKÉ DOSPÍVÁNÍ (PHV)
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (135 ř.)
+## `js/app/62-novinky-log-zmen.js` (137 ř.)
 
-CHANGELOG:3 newsList:111 newsUnseen:112 NewsPage:113 NewsNudge:126
+CHANGELOG:3 newsList:113 newsUnseen:114 NewsPage:115 NewsNudge:128
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -298,7 +298,7 @@ SPORT_GYM:3 sportMin:4 sportAt:5 useSport:10 SportSwitch:24 GymAlerts:26 SportNa
 
 RPE_FROM:3 RPE_TYPES:4 GRADES:5 sessionSpan:6 wasAbsent:7 rpeOwed:9 rpeDue:16 fbFlush:18 fbSend:26 RpeGate:27 activeNow:37 useActiveNow:48
 
-## `js/app/70-trenink-z-papiru.js` (210 ř.)
+## `js/app/70-trenink-z-papiru.js` (214 ř.)
 70 · TRÉNINK Z PAPÍRU + ZÁSOBNÍK VEDLE PLÁNU
 PAPER_MODES:10 paperMode:19 PAPER_TIME:20 RE_RANGE:21 RE_START:22 RE_MIN:23 RE_LEAD:25 RE_TAIL:26 RE_TAIL_NO:27 minOf:28 trimSep:29 isDetail:31 paperLine:34 PAPER_LABELS:63 paperLabel:73 paperXps:79 paperEnds:81 paperDrill:82 paperParse:88 paperItem:117 drillsFor:122 paperBase:123 QuickItem:126 PAPER_HINT:141 usePaperText:143 PaperModal:148 PaperItems:159 DrillSide:188
 
@@ -311,8 +311,12 @@ youngCat:10 YOUNG_GROUPS:15 hasGroups:17 YOUNG_POHYB:18 dmBlock:27 dmId:32 dmSav
 isHead:7 MT_FIELDS:8 mtId:15 meetings:16 mtCoaches:18 mtNames:20 copyTxt:21 mtParse:24 mtPrompt:39 mtFacts:52 MtFacts:58 MtTasks:68 MT_DRAFT:70 MeetingEdit:71 mtText:105 MeetingCard:106 Meetings:118 mdInline:132 MdText:133 rzParse:146 RZ_PROMPT:157 rzList:168 matchFor:169 RozborEdit:170 RozborView:193 RozboryList:202 RozboryPage:211 MatchRozbory:218
 
 ## `js/app/73-akcni-plan-hrace.js` (121 ř.)
-73 · AKČNÍ PLÁN HRÁČE (Starší žáci, Dorostenci)
+73 · AKČNÍ PLÁN HRÁČE (Starší žáci, Dorostenci): florbalové silné a slabé stránky, 1–3 body, na kterých pracuje
 DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 DevRate:23 DevGoal:45 DevCols:63 ActionPlan:67 DevSummary:92 DevTeam:99 PlayerDevView:113
+
+## `js/app/74-slozky-cviceni.js` (173 ř.)
+74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
+FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -379,19 +383,19 @@ gym_reserve:6 gym_approve:24
 is_med:7 can_read_doc:27
 
 ## `supabase/22-pripominky-trenink-rpe.sql`
-push_start_reminder:5 push_rpe_reminder:37
+push_start_reminder:5 push_rpe_reminder:41
 
 ## `supabase/23-soukrome-dokumenty.sql`
-can_read_doc:6 can_write_doc:22
+can_read_doc:6 can_write_doc:23
 
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
 
-## `css/animace.css` (1003 ř.)
-posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:307 · 54 · ME/DE, doporučení, bulharská metoda:325 · 55 · cyklus maxka, kalendář hráče, karta trenéra:338 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):347 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:472 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:595 · dotyk a hover:605 · čísla a ukazatele:619 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):623 · rozbalovací náhled, detaily:629 · lišta běžícího vlastního tréninku:860
+## `css/animace.css` (1004 ř.)
+posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:308 · 54 · ME/DE, doporučení, bulharská metoda:326 · 55 · cyklus maxka, kalendář hráče, karta trenéra:339 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):348 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:473 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:596 · dotyk a hover:606 · čísla a ukazatele:620 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):624 · rozbalovací náhled, detaily:630 · lišta běžícího vlastního tréninku:861
 
-## `css/app.css` (1257 ř.)
-eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:433 · roster / player:500 · monitoring:540 · physio:567 · periods / lineups / room:595 · kiosk:637 · portal:708 · boot / onboarding:722
+## `css/app.css` (1452 ř.)
+eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:536 · roster / player:603 · monitoring:643 · physio:670 · periods / lineups / room:698 · kiosk:740 · portal:811 · boot / onboarding:825
 
 ## `css/btp-trenink.css` (280 ř.)
 rekordy v hlavních cvicích (45):247
