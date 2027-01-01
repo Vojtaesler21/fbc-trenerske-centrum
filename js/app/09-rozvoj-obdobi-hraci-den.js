@@ -58,7 +58,7 @@ function LineupsView() {
   const [sel, setSel] = useState(null);
   const list = Object.entries(S.d.lineups).map(([id, l]) => ({ ...l, id })).filter((l) => inScope(l.cat)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const cur = sel && S.d.lineups[sel] ? sel : list[0] && list[0].id;
-  const create = () => { const id = uid(); put('lineups', id, { cat: defaultCat(), date: today(), opponent: '', title: 'Hrací den', lines: [1, 2, 3].map((n) => ({ id: uid(), name: n + '. lajna', slots: {} })), goalie: '', reserveGoalie: '', pp: [], pk: [], notes: '', attackPrinciple: '', defensePrinciple: '' }); setSel(id); };
+  const create = () => { const id = uid(); put('lineups', id, { cat: defaultCat(), date: today(), opponent: '', title: 'Hrací den', lines: newLineNos(defaultCat()).map((n) => ({ id: uid(), name: n + '. lajna', slots: {} })), goalie: '', reserveGoalie: '', pp: [], pk: [], notes: '', attackPrinciple: '', defensePrinciple: '' }); setSel(id); };
   return html`<div class="page">
     <${PageHead} eyebrow="Lidé a hrací den" title="Sestavy" sub="Každý hráč má své místo. Každá lajna jasný úkol." actions=${html`<${Btn} kind="primary" icon="plus" onClick=${create}>Nový hrací den<//>`} />
     <div class="chips">${list.map((l) => html`<button type="button" class=${cls('chip', cur === l.id && 'on')} onClick=${() => setSel(l.id)}>${fmtShort(l.date)} · ${catById(l.cat).short}${l.opponent ? ' · ' + l.opponent : ''}</button>`)}</div>
@@ -71,10 +71,11 @@ function LineupEditor({ id }) {
   if (!l) return null;
   const P = (k) => (v) => patch('lineups', id, { [k]: v });
   const ps = playersList(l.cat);
-  const used = new Set([l.goalie, l.reserveGoalie, ...l.lines.flatMap((x) => Object.values(x.slots || {}))].filter(Boolean));
+  const lines = linesOf(l); // dorost: prázdná 3. lajna se neukazuje (75)
+  const used = new Set([l.goalie, l.reserveGoalie, ...lines.flatMap((x) => Object.values(x.slots || {}))].filter(Boolean));
   const setSlot = (pid) => {
     if (pick === 'goalie' || pick === 'reserveGoalie') P(pick)(pid);
-    else { const lines = clone(l.lines); const ln = lines.find((x) => x.id === pick.line); ln.slots = { ...(ln.slots || {}), [pick.slot]: pid }; P('lines')(lines); }
+    else P('lines')(lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)));
     setPick(null);
   };
   const slotBtn = (pid, onClick, label) => html`<button type="button" class=${cls('slot', pid && 'filled')} onClick=${onClick}><span class="slot-l">${label}</span><span class="slot-n">${pid ? playerName(pid) : '+'}</span>${pid && html`<${AvailDot} pid=${pid} />`}</button>`;
@@ -88,9 +89,9 @@ function LineupEditor({ id }) {
     <//>
     <div class="lines">
       <div class="line line-g"><div class="line-h">Brankáři</div><div class="line-s">${slotBtn(l.goalie, () => setPick('goalie'), 'B1')}${slotBtn(l.reserveGoalie, () => setPick('reserveGoalie'), 'B2')}</div></div>
-      ${l.lines.map((ln) => html`<div class="line"><div class="line-h"><input class="inp inp-plain" value=${ln.name} aria-label="Název lajny" onChange=${(e) => P('lines')(l.lines.map((x) => (x.id === ln.id ? { ...x, name: e.target.value } : x)))} /><${Btn} small icon="x" title="Odebrat lajnu" onClick=${() => P('lines')(l.lines.filter((x) => x.id !== ln.id))} /></div>
+      ${lines.map((ln) => html`<div class="line"><div class="line-h"><input class="inp inp-plain" value=${ln.name} aria-label="Název lajny" onChange=${(e) => P('lines')(lines.map((x) => (x.id === ln.id ? { ...x, name: e.target.value } : x)))} /><${Btn} small icon="x" title="Odebrat lajnu" onClick=${() => P('lines')(lines.filter((x) => x.id !== ln.id))} /></div>
         <div class="line-s">${LINE_SLOTS.map(([k, lab]) => slotBtn((ln.slots || {})[k], () => setPick({ line: ln.id, slot: k }), lab))}</div></div>`)}
-      <${Btn} icon="plus" onClick=${() => P('lines')([...l.lines, { id: uid(), name: l.lines.length + 1 + '. lajna', slots: {} }])}>Lajna<//>
+      <${Btn} icon="plus" onClick=${() => P('lines')([...lines, { id: uid(), name: lines.length + 1 + '. lajna', slots: {}, add: 1 }])}>${hasFormations(l.cat) ? `Přidat ${lines.length + 1}. lajnu` : 'Lajna'}<//>
     </div>
     ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} />`}
     <div class="grid2">
