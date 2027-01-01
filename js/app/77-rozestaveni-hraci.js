@@ -63,14 +63,14 @@ function LineupShare({ l, id }) {
   const ping = (first) => { const t = Date.now(); patch('lineups', id, { share: first ? { at: t, ping: t } : { ping: t } }); toast(first ? 'Zpřístupněno hráčům' : 'Upozornění odesláno znovu'); };
   return html`<${Card} title="Hráči" eyebrow=${on ? `Zpřístupněno ${fmtTs(l.share.at)}` : 'Rozestavení zatím vidí jen trenéři'}>
     <div class="stack">
-      ${!on ? html`<p class="small">Hráčům přijde oznámení a rozestavení uvidí hned na obrazovce Dnes: svůj post, úkoly a animace. Účet v aplikaci má ${acc.length} z ${plural(rows.length, 'hráče', 'hráčů', 'hráčů')}.</p>
-          <div class="row"><${ConfirmBtn} kind="primary" icon="users" confirm="Opravdu zpřístupnit a upozornit?" onConfirm=${() => ping(true)}>Zpřístupnit hráčům<//></div>`
+      ${!on ? html`<p class="small">${LIN_PUSH ? 'Hráčům přijde oznámení a rozestavení' : 'Hráči rozestavení'} uvidí hned na obrazovce Dnes: svůj post, úkoly a animace.${LIN_PUSH ? '' : ' Oznámení do telefonu zatím nechodí, dej jim vědět.'} Účet v aplikaci má ${acc.length} z ${plural(rows.length, 'hráče', 'hráčů', 'hráčů')}.</p>
+          <div class="row"><${ConfirmBtn} kind="primary" icon="users" confirm=${LIN_PUSH ? 'Opravdu zpřístupnit a upozornit?' : 'Opravdu zpřístupnit?'} onConfirm=${() => ping(true)}>Zpřístupnit hráčům<//></div>`
       : html`<p><b>Otevřelo ${seen.length} z ${acc.length}</b> <span class="muted small">hráčů s účtem</span></p>
           ${seen.length > 0 && html`<div class="list">${seen.map((r) => html`<div class="list-row" key=${r.pid}><${Icon} n="check" cls="tone-ok" /><div class="grow"><b>${playerName(r.pid)}</b><div class="muted small">naposledy ${fmtTs(r.f.last)}${r.f.n > 1 ? ` · otevřeno ${r.f.n}×` : ''}</div></div><b class="tnum">${fmtSpent(r.f.sec)}</b></div>`)}</div>`}
           ${not.length > 0 && html`<p class="small"><b>Ještě neotevřeli:</b> ${names(not)}</p>`}
           ${none.length > 0 && html`<p class="muted small"><b>Nemají účet v aplikaci:</b> ${names(none)}</p>`}
-          <p class="muted small">Čas se počítá, jen když má hráč rozestavení opravdu na obrazovce. Úpravy sestavy se hráčům propíšou samy, bez nového oznámení.</p>
-          <div class="row gap-s wrap"><${ConfirmBtn} small kind="ghost" icon="bell" confirm="Poslat všem znovu?" onConfirm=${() => ping(false)}>Upozornit znovu<//><${ConfirmBtn} small kind="ghost" icon="lock" confirm="Opravdu skrýt?" onConfirm=${() => { patch('lineups', id, { share: { at: null, ping: null } }); toast('Hráči rozestavení už nevidí'); }}>Skrýt hráčům<//></div>`}
+          <p class="muted small">Čas se počítá, jen když má hráč rozestavení opravdu na obrazovce. Úpravy sestavy se hráčům propíšou samy${LIN_PUSH ? ', bez nového oznámení' : ''}.</p>
+          <div class="row gap-s wrap">${LIN_PUSH && html`<${ConfirmBtn} small kind="ghost" icon="bell" confirm="Poslat všem znovu?" onConfirm=${() => ping(false)}>Upozornit znovu<//>`}<${ConfirmBtn} small kind="ghost" icon="lock" confirm="Opravdu skrýt?" onConfirm=${() => { patch('lineups', id, { share: { at: null, ping: null } }); toast('Hráči rozestavení už nevidí'); }}>Skrýt hráčům<//></div>`}
     </div>
   <//>`;
 }

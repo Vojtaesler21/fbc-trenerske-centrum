@@ -1,7 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
-  { d: '2027-01-01', t: 'Rozestavení na zápas zpřístupníš hráčům jedním tlačítkem. Přijde jim oznámení, na obrazovce Dnes uvidí svůj post a úkoly a ty vidíš, kdo si to otevřel a kolik času na tom strávil.', kde: 'Zápas → Sestava na zápas → Hráči · Hráč → Dnes', p: 1 },
+  { d: '2027-01-01', t: 'Rozestavení na zápas zpřístupníš hráčům jedním tlačítkem. Na obrazovce Dnes uvidí svůj post a úkoly a ty vidíš, kdo si to otevřel a kolik času na tom strávil.', kde: 'Zápas → Sestava na zápas → Hráči · Hráč → Dnes', p: 1 },
   { d: '2027-01-01', t: 'Zápas dorostu ukazuje rozestavení podle hráčského playbooku: útok 1-3-1 se shozením a proběhem, hrou od tlaku do kapsy (jen 1. lajna) a s repressingem, obranu 1-2-2 pro 1. lajnu a W pro 2. lajnu, na polovině soupeře i na naší. Každý post má svůj úkol a ke každému hráči napíšeš individuální zaměření na zápas, hráče na postu vyměníš klepnutím. 3. lajnu přidáš, až ji budeš mít.', kde: 'Kalendář → zápas → Obsah → Sestava na zápas → Rozestavení' },
   { d: '2027-01-01', t: 'Rekordy jsou jen v silové přípravě. Když máš přepnuto na Florbal, na Přehledu ani na hráčské obrazovce Dnes se neukazují.', kde: 'Menu → Silová příprava → Přehled · Kondice a fyzio → Výkon → Rekordy', p: 1 },
   { d: '2026-12-31', t: 'Cvičení dorostu jsou ve složkách podle bloků tréninku, herního rozestavění, dovedností a zápasů. Složky si vytvoříš, přejmenuješ i přesuneš a cvičení mezi nimi přehodíš jedním klepnutím. Stejné složky uvidíš i při skládání tréninku.', kde: 'Knihovna → Florbalová cvičení → Složky dorostu' },

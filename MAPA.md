@@ -206,9 +206,9 @@ REC_SKIP:9 REC_LIFTS:10 recLiftOf:15 recBests:18 recTables:40 recRank:51 REC_TIM
 46 · DATABÁZE CVIKŮ — 876 cviků z free-exercise-db (github.com/yuhonas/free-exercise-db, licence Unlicense = volné dílo)
 EX_MODS:9 canonEx:10 DB_MUS:22 DB_EX:24
 
-## `js/app/47-oznameni-do-telefonu.js` (173 ř.)
+## `js/app/47-oznameni-do-telefonu.js` (174 ř.)
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
-PUSH_TYPES:7 pushSb:14 pushOk:15 pushIOS:16 pushStandalone:17 pushKeyBytes:18 pushB64:19 pushReg:21 pushSub:25 pushRpc:26 pushPublicKey:27 pushSave:35 pushDefaults:39 pushEnable:41 pushDisable:54 pushRefresh:61 pushGo:77 usePushGo:106 usePushState:116 PushCard:130
+LIN_PUSH:7 PUSH_TYPES:8 pushSb:15 pushOk:16 pushIOS:17 pushStandalone:18 pushKeyBytes:19 pushB64:20 pushReg:22 pushSub:26 pushRpc:27 pushPublicKey:28 pushSave:36 pushDefaults:40 pushEnable:42 pushDisable:55 pushRefresh:62 pushGo:78 usePushGo:107 usePushState:117 PushCard:131
 
 ## `js/app/48-prehled-zapasy-liga.js` (170 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,

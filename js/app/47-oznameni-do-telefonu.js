@@ -4,11 +4,12 @@
    Zapnutí na zařízení, výběr typů, zkušební oznámení a skok na správné místo po klepnutí.
    Komu co přijde, rozhoduje databáze (supabase/07-oznameni-push.sql) – aplikace jen přihlásí toto zařízení.
    ============================================================ */
+const LIN_PUSH = false; // oznámení o rozestavení na zápas: zapni (true), až v databázi poběží supabase/24-rozestaveni-hracum.sql
 const PUSH_TYPES = {
   chat: { label: 'Zprávy', desc: 'Nová zpráva od trenéra, od hráče nebo v chatu týmu, kde jsi' },
   train: { label: 'Nový trénink', desc: 'Když trenér naplánuje trénink tobě nebo tvému týmu', player: true },
   note: { label: 'Vzkaz od trenéra', desc: 'Když trenér napíše nebo změní vzkaz k tvému tréninku', player: true },
-  form: { label: 'Rozestavení na zápas', desc: 'Když ti trenér zpřístupní rozestavení na zápas', player: true },
+  ...(LIN_PUSH ? { form: { label: 'Rozestavení na zápas', desc: 'Když ti trenér zpřístupní rozestavení na zápas', player: true } } : {}),
   well: { label: 'Připomínka wellness', desc: 'V 7:30, jen když ho ten den ještě nemáš vyplněné', player: true },
 };
 const pushSb = () => window.fbcSupabase || null;
