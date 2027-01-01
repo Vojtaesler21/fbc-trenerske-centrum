@@ -75,7 +75,7 @@ function LineupEditor({ id }) {
   const used = new Set([l.goalie, l.reserveGoalie, ...lines.flatMap((x) => Object.values(x.slots || {}))].filter(Boolean));
   const setSlot = (pid) => {
     if (pick === 'goalie' || pick === 'reserveGoalie') P(pick)(pid);
-    else P('lines')(lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)));
+    else patch('lineups', id, { lines: lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)), ...(hasFormations(l.cat) ? { forms: { [pick.line]: { u: null, o: null } } } : {}) }); // rozestavení (75) jde podle lajny
     setPick(null);
   };
   const slotBtn = (pid, onClick, label) => html`<button type="button" class=${cls('slot', pid && 'filled')} onClick=${onClick}><span class="slot-l">${label}</span><span class="slot-n">${pid ? playerName(pid) : '+'}</span>${pid && html`<${AvailDot} pid=${pid} />`}</button>`;
