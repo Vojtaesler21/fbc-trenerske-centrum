@@ -84,7 +84,7 @@ function LineFormations({ l, id, pid: viewer }) {
     else saveForm({ [phase]: next });
     setSwap(null);
   };
-  const step = fi > 0 ? sit.f[fi - 1][0] : -1;
+  const step = (sit.f[fi - 1] || [-1])[0]; // po přepnutí lajny může mít nová situace míň kroků
   const roles = ROLE_GROUPS.includes(sit.g) ? FORM_ROLES[sys] : null;
   const shown = FORM_SLOTS.map((k, j) => [k, j]).filter(([k]) => !me || me === k);
   const inLine = FORM_SLOTS.map((k) => who[k]).filter(Boolean);
