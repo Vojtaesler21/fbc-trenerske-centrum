@@ -198,7 +198,7 @@ KAT_FIELDS:10 KAT_SETS:15 KAT_NOTES:20 katEx:25 KATALOG:27 katAdd:28
 44 · TRÉNINK VE DVOU (a víc) — pozvánka přímo v aplikaci, společné cviky,
 PAIR_TTL:11 pairOk:12 hhmm:13 pairSetTxt:14 pairPlanEx:15 pairRegister:19 pairStart:26 pairAddEx:31 pairInvite:36 pairEvent:40 PairInvites:46 PairInviteSheet:79 PairPanel:107 PairMateSets:138
 
-## `js/app/45-rekordy-hlavni-cviky.js` (126 ř.)
+## `js/app/45-rekordy-hlavni-cviky.js` (128 ř.)
 45 · REKORDY — Lower body a Upper body
 REC_SKIP:9 REC_LIFTS:10 recLiftOf:15 recBests:18 recTables:40 recRank:51 REC_TIMER:59 scheduleRecSync:60 syncRec:61 recFromPub:70 LiftRecords:76 RecordsTab:116 DashRecords:121
 
@@ -210,9 +210,9 @@ EX_MODS:9 canonEx:10 DB_MUS:22 DB_EX:24
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
 PUSH_TYPES:7 pushSb:13 pushOk:14 pushIOS:15 pushStandalone:16 pushKeyBytes:17 pushB64:18 pushReg:20 pushSub:24 pushRpc:25 pushPublicKey:26 pushSave:34 pushDefaults:38 pushEnable:40 pushDisable:53 pushRefresh:60 pushGo:76 usePushGo:105 usePushState:115 PushCard:129
 
-## `js/app/48-prehled-zapasy-liga.js` (169 ř.)
+## `js/app/48-prehled-zapasy-liga.js` (170 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
-LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 LigaStatCard:62 weekReport:71 WeekReport:81 shortName:89 PlayerStats:90 MatchBanner:110 Dashboard:126
+LIGA_DEMO:9 ligyDoc:18 ligaCat:20 ligaData:24 LeagueTable:33 statsData:49 LigaStatCard:62 weekReport:71 WeekReport:81 shortName:90 PlayerStats:91 MatchBanner:111 Dashboard:127
 
 ## `js/app/49-kalendar-gym-rezervace.js` (183 ř.)
 49 · KALENDÁŘ — přidání (florbal, týmový gym, zápas), povinný gym každou středu,
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (137 ř.)
+## `js/app/62-novinky-log-zmen.js` (138 ř.)
 
-CHANGELOG:3 newsList:113 newsUnseen:114 NewsPage:115 NewsNudge:128
+CHANGELOG:3 newsList:114 newsUnseen:115 NewsPage:116 NewsNudge:129
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -278,9 +278,9 @@ stagnation:4 StagnationCard:14 WellTrendCard:25 bwHist:38 bwDrop:39 WeightCard:4
 
 coachPlayers:2 CoachSuccess:7 _CoachCardsView:21 CoachCardsView:22 ONB:25 PlayerTour:32 _PlayerApp:41 PlayerApp:42 AnonFeedback:45
 
-## `js/app/65-kotouce-graf-cviku.js` (207 ř.)
+## `js/app/65-kotouce-graf-cviku.js` (208 ř.)
 [partie, cx, cy, rx, ry] – vlevo zepředu, vpravo zezadu
-PLATES:4 PLATE_CLR:5 platesFor:7 PlateCalc:12 ExMaxSpark:34 LIVE:48 liveJoin:49 livePR:57 prNow:62 WeekRecap:70 altWords:87 altFor:88 MUSCLES:100 musclesOf:114 MM_SHAPES:116 MuscleMap:122 sharePR:144 HealthCard:163
+PLATES:4 PLATE_CLR:5 platesFor:7 PlateCalc:12 ExMaxSpark:34 LIVE:48 liveJoin:49 livePR:57 prNow:62 WeekRecap:70 altWords:88 altFor:89 MUSCLES:101 musclesOf:115 MM_SHAPES:117 MuscleMap:123 sharePR:145 HealthCard:164
 
 ## `js/app/66-sjednoceni-nazvu-cviku.js` (44 ř.)
 66 · SJEDNOCENÍ NÁZVŮ CVIKŮ — „Bench Press (Close Grip)“, „DB Bench Press“ (pravidla: canonEx v 46).

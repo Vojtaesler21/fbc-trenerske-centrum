@@ -67,7 +67,8 @@ function prNow(b, today, x) {
 }
 
 /* ---------- týdenní souhrn hráče: v neděli za tento týden, v pondělí za minulý ---------- */
-function WeekRecap({ pid }) {
+function WeekRecap({ pid, sport }) {
+  const rec = sport !== 'florbal'; // rekordy jen v silové přípravě
   const dow = new Date().getDay(), ws = dow === 1 ? addDays(weekStart(today()), -7) : weekStart(today()), we = addDays(ws, 6);
   const [hid, setHid] = useState(() => pref.get('recap-x', '') === ws);
   if (!pid || (dow !== 0 && dow !== 1) || hid) return null;
@@ -79,8 +80,8 @@ function WeekRecap({ pid }) {
   if (!n && !all && !wd) return null;
   const T = (ic, val, l) => html`<div class=${cls('wr-t', ic === '🏅' && val > 0 && 'wr-hot')}><span class="wr-ic">${ic}</span><b>${val}</b><span class="muted small">${l}</span></div>`;
   return html`<div class="card wr"><div class="row between"><b>Tvůj týden · ${fmtShort(ws)}–${fmtShort(we)}</b><button type="button" class="icon-btn" aria-label="Skrýt" onClick=${() => { pref.set('recap-x', ws); setHid(true); }}><${Icon} n="x" size=${16} /></button></div>
-    <div class="wr-g">${T('🏋️', n, plural(n, 'trénink', 'tréninky', 'tréninků').slice(String(n).length + 1))}${T('📦', fmtNum(v.kg / 1000, 1) + ' t', dv == null ? 'objem' : `objem · ${dv > 0 ? '+' : ''}${dv} %`)}${T('🏅', prs, plural(prs, 'rekord', 'rekordy', 'rekordů').slice(String(prs).length + 1))}${all ? T('✅', Math.round((100 * at) / all) + ' %', 'docházka') : ''}${T('🌙', wd + '/7', 'wellness')}</div>
-    <div class="muted small">${prs ? 'Rekordy padají – jen tak dál! 💪' : n >= 2 ? 'Dobrá práce, drž tempo.' : 'Příští týden přidej trénink navíc.'}</div></div>`;
+    <div class="wr-g">${T('🏋️', n, plural(n, 'trénink', 'tréninky', 'tréninků').slice(String(n).length + 1))}${T('📦', fmtNum(v.kg / 1000, 1) + ' t', dv == null ? 'objem' : `objem · ${dv > 0 ? '+' : ''}${dv} %`)}${rec ? T('🏅', prs, plural(prs, 'rekord', 'rekordy', 'rekordů').slice(String(prs).length + 1)) : ''}${all ? T('✅', Math.round((100 * at) / all) + ' %', 'docházka') : ''}${T('🌙', wd + '/7', 'wellness')}</div>
+    <div class="muted small">${rec && prs ? 'Rekordy padají – jen tak dál! 💪' : n >= 2 ? 'Dobrá práce, drž tempo.' : 'Příští týden přidej trénink navíc.'}</div></div>`;
 }
 
 /* obsazený stroj: 2–3 podobné cviky (podobný název / kategorie, stejná partie, jiné vybavení, které gym má) */

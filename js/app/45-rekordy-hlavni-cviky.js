@@ -117,9 +117,11 @@ function RecordsTab() {
   return html`<div class="stack"><${LiftRecords} /><${WeekBoard} b=${weekBoard()} /><${ClubPrs} /></div>`;
 };
 
-/* Přehled: všechny rekordy v hlavních cvicích + žebříček týdne */
+/* Přehled: všechny rekordy v hlavních cvicích + žebříček týdne — jen v silové přípravě (68), ve florbalu nic */
 function DashRecords() {
-  return html`<div class="dash-rec stack"><${LiftRecords} /><${WeekBoard} b=${weekBoard()} /><div class="row end"><${Btn} small icon="trophy" onClick=${() => go('kondice-rekordy')}>Všechny rekordy<//></div></div>`;
+  const [sport] = useSport();
+  if (sport !== 'silovka') return null;
+  return html`<${Card} title="Rekordy" eyebrow="Lower body · Upper body"><div class="dash-rec stack"><${LiftRecords} /><${WeekBoard} b=${weekBoard()} /><div class="row end"><${Btn} small icon="trophy" onClick=${() => go('kondice-rekordy')}>Všechny rekordy<//></div></div><//>`;
 };
 recTables = memo(recTables);
 recBests = memoPid(recBests);
