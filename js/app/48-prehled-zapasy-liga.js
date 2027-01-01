@@ -79,9 +79,10 @@ function weekReport(from) {
     inj: ps.reduce((a, p) => a + activeInjuries(p.id).length, 0), prs: recentPRs(7 + (new Date().getDay() + 6) % 7).filter((r) => r.date >= from && r.date <= to).length };
 }
 function WeekReport() {
+  const [sport] = useSport();
   const from = addDays(weekStart(today()), -7), r = weekReport(from), pc = (v) => (v == null ? '—' : v + ' %'), f1 = (v) => (v == null ? '—' : fmtNum(v, 1));
   return html`<${Card} title="Týdenní report" eyebrow=${`Minulý týden · ${fmtShort(from)} – ${fmtShort(r.to)}`}>
-    <div class="stats stats-c">${[['Tréninky', r.n], ['Docházka', pc(r.att)], ['Wellness vyplněno', pc(r.fill)], ['Wellness průměr', f1(r.well) + ' / 5'], ['Průměr RPE', f1(r.rpe)], ['Aktivní zranění', r.inj], ['Nové rekordy', r.prs]].map(([l, v]) => html`<${Stat} label=${l} value=${v} />`)}</div>
+    <div class="stats stats-c">${[['Tréninky', r.n], ['Docházka', pc(r.att)], ['Wellness vyplněno', pc(r.fill)], ['Wellness průměr', f1(r.well) + ' / 5'], ['Průměr RPE', f1(r.rpe)], ['Aktivní zranění', r.inj], ...(sport === 'silovka' ? [['Nové rekordy', r.prs]] : [])].map(([l, v]) => html`<${Stat} label=${l} value=${v} />`)}</div>
     ${typeof exportPhysioPdf === 'function' && html`<div class="row end"><${Btn} small icon="download" onClick=${() => exportPhysioPdf(from, r.to)}>PDF zpráva<//></div>`}
   <//>`;
 }
@@ -158,7 +159,7 @@ function Dashboard() {
       <${LeagueTable} />
       <${PlayerStats} />
     </div>
-    <${Card} title="Rekordy" eyebrow="Lower body · Upper body"><${DashRecords} /><//>
+    <${DashRecords} />
     <${BadgesCard} priv />
     <${Leaderboards} />
   </div>`;

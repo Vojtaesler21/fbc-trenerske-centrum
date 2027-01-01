@@ -291,7 +291,7 @@ function PlayerApp() {
         <${SportSwitch} value=${sport} onChange=${setSport} />
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
-        ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} />`}
+        ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} sport=${sport} />`}
         ${typeof PushCard === 'function' && html`<${PushCard} compact />`}
         ${deloadActive() && html`<div class="alert alert-info"><${Icon} n="pulse" /><div><b>Máš lehčí týden</b> (do ${fmtShort(c.deload)}). Méně váhy, víc kvality — tělo se zregeneruje a pak poroste. <${Info} k="deload" /></div></div>`}
         <h2 class="pa-h">Tréninky</h2>

@@ -85,7 +85,7 @@ function pushGo(goTo) {
   if (goTo === 'plan') { go('kalendar'); return; }
   if (goTo === 'wellness') { go('moje-karta'); return; } // trenér: Moje wellness
   if (/^([ht]-|kondice)/.test(goTo)) { go(goTo); return; } // hráč / trénink
-  if (goTo === 'rekordy') { go('prehled'); return; }
+  if (goTo === 'rekordy') { go('kondice-rekordy'); return; } // na Přehledu jsou jen v silové přípravě
 }
 (() => {
   const q = new URLSearchParams(location.search).get('go');
