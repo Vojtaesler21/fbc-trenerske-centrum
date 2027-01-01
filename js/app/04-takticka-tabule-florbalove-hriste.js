@@ -48,7 +48,8 @@ function useBoardFs(init) {
   return [fs, setFs];
 }
 /* text v otočeném hřišti vrátit zpět, aby se dal číst */
-const upright = (vert, x = 0, y = 0) => (vert ? `rotate(-90 ${x} ${y})` : null);
+/* vert: true = na výšku, útok dolů; 'up' = na výšku, naše brána dole (board.up) */
+const upright = (vert, x = 0, y = 0) => (vert ? `rotate(${vert === 'up' ? 90 : -90} ${x} ${y})` : null);
 
 function Rink({ idp }) {
   const gl = 3.5 * M; // brankové čáry
@@ -136,14 +137,15 @@ function Trails({ from, to, idp }) {
   })}</g>`;
 }
 function BoardSVG({ step, prev, idp, sel, faded, children, svgRef, onPointerDown, onPointerMove, onPointerUp, interactive, half, vert }) {
-  const vb = vert ? (half ? '0 500 500 500' : '0 0 500 1000') : (half ? '500 0 500 500' : '0 0 1000 500');
+  const own = half === 'def'; // vlastní polovina, jinak útočná
+  const vb = vert ? (half ? ((vert === 'up') === own ? '0 500 500 500' : '0 0 500 500') : '0 0 500 1000') : (half ? (own ? '0 0 500 500' : '500 0 500 500') : '0 0 1000 500');
   return html`<svg ref=${svgRef} viewBox=${vb} class=${cls('board-svg', interactive && 'is-edit', half && 'board-half', vert && 'board-vert')} onPointerDown=${onPointerDown} onPointerMove=${onPointerMove} onPointerUp=${onPointerUp} onPointerCancel=${onPointerUp} role="img" aria-label=${'Taktická tabule' + (step && step.name ? ': ' + step.name : '')}>
     <defs>
       <marker id=${idp + 'ah'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker>
       <marker id=${idp + 'ah2'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker>
       <marker id=${idp + 'tr'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="tr-ah" /></marker>
     </defs>
-    <g transform=${vert ? 'matrix(0 1 -1 0 500 0)' : null}>
+    <g transform=${vert === 'up' ? 'matrix(0 -1 1 0 0 1000)' : vert ? 'matrix(0 1 -1 0 500 0)' : null}>
     <${Rink} idp=${idp} />
     ${step && (step.equipment || []).map((e) => html`<${Equip} key=${e.id} e=${e} sel=${sel === e.id} />`)}
     ${step && (step.drawings || []).map((d) => html`<${Drawing} key=${d.id} d=${d} idp=${idp} sel=${sel === d.id} faded=${faded} vert=${vert} />`)}
@@ -155,7 +157,7 @@ function BoardSVG({ step, prev, idp, sel, faded, children, svgRef, onPointerDown
 }
 
 /* Náhled se přehráváním kroků */
-function BoardView({ board, compact, startStep = 0, autoplay, noVert, inFs }) {
+function BoardView({ board, compact, startStep = 0, autoplay, noVert, inFs, onStep }) {
   const steps = (board && board.steps) || [];
   const [i, setI] = useState(Math.min(startStep, Math.max(0, steps.length - 1)));
   const [anim, setAnim] = useState(null); // interpolovaný krok
@@ -168,7 +170,8 @@ function BoardView({ board, compact, startStep = 0, autoplay, noVert, inFs }) {
   const idp = useMemo(() => 'b' + uid().slice(0, 6), []);
   const [fs, setFs] = useBoardFs(false);
   const vertMq = useVertBoard(), portrait = useVertBoard('(orientation: portrait)');
-  const vert = fs || inFs ? portrait : vertMq && !compact && !noVert;
+  const vert = board && board.up ? (fs || inFs ? portrait : true) && 'up' : fs || inFs ? portrait : vertMq && !compact && !noVert;
+  useEffect(() => { if (onStep) onStep(i); }, [i]);
   const raf = useRef(null);
   const tmo = useRef(null);
   useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(tmo.current); }, []);

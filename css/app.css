@@ -1451,11 +1451,17 @@ body .bfs-play.on { flex: 1; }
 .tview-board .vid-f { margin-top: 10px; }
 
 /* rozestavení v zápase (75) */
-.form-slogan { margin: 0; font-weight: 700; }
-.form-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.form-roles { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.form-roles li { display: flex; gap: 10px; align-items: flex-start; }
-.form-roles p { margin: 2px 0 0; font-size: 14px; }
-.form-roles .inp { width: 100%; margin-top: 6px; }
-.form-p { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
-@media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); } }
+.form-slogan { margin: 0; font-family: var(--f-display); font-size: 22px; line-height: 1.2; font-weight: 700; }
+.form-wrap { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.form-wrap .board-svg.board-vert { aspect-ratio: 1 / 2; width: 100%; height: auto; max-height: none; }
+.form-wrap .board-svg.board-vert.board-half { aspect-ratio: 1 / 1 !important; }
+.form-wrap .board-vert .tok-name { font-size: 16px; }
+.form-posts { display: grid; gap: 8px; }
+.form-post { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
+.form-post.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.form-p { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
+.form-task { margin: 2px 0 0; font-size: 16px; line-height: 1.35; font-weight: 600; }
+.form-post .inp { width: 100%; margin-top: 6px; }
+.form-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
+.form-steps .on { color: var(--ink); font-weight: 700; }
+@media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); } .form-wrap .board { max-width: 420px; width: 100%; margin: 0 auto; } }

@@ -8,7 +8,7 @@
 function MatchLineup({ s, id }) {
   const lid = Object.keys(S.d.lineups).find((k) => S.d.lineups[k].sessionId === id);
   if (lid) return html`<${Card} title="Sestava na zápas" eyebrow="Lajny, brankáři, principy"><${LineupEditor} id=${lid} /><//>`;
-  const create = () => put('lineups', uid(), { sessionId: id, cat: s.cat, date: s.date || today(), opponent: s.title || '', title: 'Hrací den', lines: [1, 2, 3].map((n) => ({ id: uid(), name: n + '. lajna', slots: {} })), goalie: '', reserveGoalie: '', pp: [], pk: [], notes: '', attackPrinciple: '', defensePrinciple: '' });
+  const create = () => put('lineups', uid(), { sessionId: id, cat: s.cat, date: s.date || today(), opponent: s.title || '', title: 'Hrací den', lines: newLineNos(s.cat).map((n) => ({ id: uid(), name: n + '. lajna', slots: {} })), goalie: '', reserveGoalie: '', pp: [], pk: [], notes: '', attackPrinciple: '', defensePrinciple: '' });
   return html`<${Card} title="Sestava na zápas"><p class="muted small">Rozestav lajny a brankáře přímo k tomuto zápasu.</p><${Btn} kind="primary" icon="users" onClick=${create}>Vytvořit sestavu<//><//>`;
 }
 
