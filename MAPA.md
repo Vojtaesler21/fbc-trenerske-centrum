@@ -318,17 +318,17 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
-## `js/app/75-rozestaveni-v-zapase.js` (133 ř.)
+## `js/app/75-rozestaveni-v-zapase.js` (135 ř.)
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
-FORM_SLOTS:8 FORM_DEF:9 FORM_ROLES:10 ROLE_GROUPS:15 hasFormations:16 newLineNos:18 linesOf:19 formOf:20 defOfLine:21 formOver:22 formPlayers:23 formTask:24 saveFormTask:25 slotLabel:29 formSurname:30 formBoard:31 LineFormations:48
+FORM_SLOTS:9 FORM_DEF:10 FORM_ROLES:11 ROLE_GROUPS:16 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 slotLabel:30 formSurname:31 formBoard:32 LineFormations:49
 
-## `js/app/76-playbook-dorost.js` (36 ř.)
+## `js/app/76-playbook-dorost.js` (17 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
 
-## `js/app/77-rozestaveni-hraci.js` (111 ř.)
+## `js/app/77-rozestaveni-hraci.js` (124 ř.)
 77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
-linPub:9 lineupPids:11 lineupView:17 syncLineupPub:27 _afterWrite77:34 fmtSpent:42 LineupShare:45 myLineups:67 myPost:68 linWhen:76 FormationTiles:77 useFormTime:84 PlayerFormations:101
+linPub:10 lineupPids:12 lineupView:18 syncLineupPub:28 _afterWrite77:35 _buildCard77:45 myFocus:53 fmtSpent:54 LineupShare:57 myLineups:79 myPost:80 linWhen:88 FormationTiles:89 useFormTime:96 PlayerFormations:113
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -409,7 +409,7 @@ app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner writ
 ## `css/animace.css` (1004 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:308 · 54 · ME/DE, doporučení, bulharská metoda:326 · 55 · cyklus maxka, kalendář hráče, karta trenéra:339 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):348 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:473 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:596 · dotyk a hover:606 · čísla a ukazatele:620 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):624 · rozbalovací náhled, detaily:630 · lišta běžícího vlastního tréninku:861
 
-## `css/app.css` (1468 ř.)
+## `css/app.css` (1469 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:536 · roster / player:603 · monitoring:643 · physio:670 · periods / lineups / room:698 · kiosk:740 · portal:811 · boot / onboarding:825
 
 ## `css/btp-trenink.css` (280 ř.)

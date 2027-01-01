@@ -3,6 +3,7 @@
    77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
    trenér vidí, kdo ho otevřel a kolik času na něm strávil
    lineups/<id>.share = { at: zpřístupněno, ping: naposledy oznámeno } (null = skryté) → kopie pro hráče pub/_lin_<id>
+   Individuální zaměření (lineups.focus) jde každému hráči zvlášť do px/<uid>.card.lin[<id>], spoluhráči ho nevidí.
    Oznámení posílá databáze při změně ping (supabase/24-rozestaveni-hracum.sql).
    Hráč zapisuje do px/<uid>.in.form[<id>] = { first, last, n: počet otevření, sec: čas s otevřenou obrazovkou }.
    ============================================================ */
@@ -35,10 +36,21 @@ const _afterWrite77 = afterWrite;
 afterWrite = function (col, id, deleted, prev) {
   _afterWrite77(col, id, deleted, prev);
   if (S.mode === 'portal') return;
+  if (col === 'lineups' || col === 'sessions') schedulePx();
   const ids = col === 'lineups' ? [id] : col === 'sessions' ? Object.keys(S.d.lineups).filter((k) => S.d.lineups[k].sessionId === id && S.d.pub[linPub(k)])
     : col === 'cfg' && id === 'rozestaveni' ? Object.keys(S.d.lineups).filter((k) => S.d.pub[linPub(k)]) : [];
   for (const k of ids) { clearTimeout(pubTimers[linPub(k)]); pubTimers[linPub(k)] = setTimeout(() => syncLineupPub(k), 800); }
 };
+/* zaměření na zápas v kartě hráče: jen zpřístupněné zápasy od minulého týdne, jinak se smaže (null) */
+const _buildCard77 = buildCard;
+buildCard = function (pid) {
+  const card = _buildCard77(pid);
+  if (!S.loaded.lineups || !S.loaded.sessions) return card;
+  const old = ((S.d.px[pxOf(pid)] || {}).card || {}).lin || {}, lin = Object.fromEntries(Object.keys(old).map((k) => [k, null]));
+  for (const [k, l] of Object.entries(S.d.lineups)) { const t = l && l.share && l.share.at && (l.focus || {})[pid]; if (!t) continue; const v = lineupView(k); if (v && v.date >= addDays(today(), -7)) lin[k] = t; }
+  return Object.keys(lin).length ? { ...card, lin } : card;
+};
+const myFocus = (id) => (((myPx() || {}).card || {}).lin || {})[id.slice(5)] || '';
 const fmtSpent = (sec) => { const s = Math.round(sec || 0); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; };
 
 /* ---------- trenér: zpřístupnit a kdo si to otevřel ---------- */
@@ -77,7 +89,7 @@ const linWhen = (v) => `${[...new Set([relDay(v.date), fmtShort(v.date)])].join(
 function FormationTiles({ pid, onOpen }) {
   const seen = (((myPx() || {}).in || {}).form) || {};
   return myLineups(pid).map((v) => { const f = seen[v.id.slice(5)], post = myPost(v, pid); return html`<button type="button" key=${v.id} class=${cls('pa-tile', f ? 'done' : 'pa-mine')} onClick=${() => onOpen(v.id)}>
-    <${Icon} n="board" /><div class="grow"><b>Rozestavení na zápas${v.opponent ? ' · ' + v.opponent : ''}</b><span class="muted small">${linWhen(v)}</span>${post && html`<span class="small"><b>${post}</b></span>`}</div>
+    <${Icon} n="board" /><div class="grow"><b>Rozestavení na zápas${v.opponent ? ' · ' + v.opponent : ''}</b><span class="muted small">${linWhen(v)}</span>${post && html`<span class="small"><b>${post}</b></span>`}${myFocus(v.id) && html`<span class="small">Máš tu individuální zaměření</span>`}</div>
     <span class="btn btn-primary btn-sm">${f ? 'Otevřít' : 'Podívat se'}</span></button>`; });
 }
 /* čas se počítá, jen když je obrazovka vidět a hráč na ni za poslední 2 minuty sáhl; ukládá se po 30 s a při odchodu */
@@ -104,6 +116,7 @@ function PlayerFormations({ id, pid }) {
   const post = myPost(v, pid);
   return html`<div class="stack">
     <div><h2 class="pa-h">Zápas${v.opponent ? ' · ' + v.opponent : ''}</h2><p class="muted small">${linWhen(v)}</p>${post ? html`<p><b>${post}</b></p>` : html`<p class="muted small">V lajnách zatím nejsi, projdi si všechny posty.</p>`}</div>
+    ${myFocus(id) && html`<div class="alert alert-info"><${Icon} n="flag" /><div><b>Tvoje zaměření na zápas</b><div style="white-space:pre-line">${myFocus(id)}</div></div></div>`}
     <${LineFormations} l=${v} id=${id} pid=${pid} />
     <p class="muted small">Trenér uvidí, že sis rozestavení otevřel(a) a kolik času sis ho prohlížel(a).</p>
   </div>`;

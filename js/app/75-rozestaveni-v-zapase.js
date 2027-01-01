@@ -3,6 +3,7 @@
    75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
    Situace, pozice a úkoly jsou v 76 (PLAYBOOK_DOR). Post = místo v lajně (LINE_SLOTS).
    Sestava: lineups/<id>.forms[<id lajny>] = { def: '122' | 'w212', u | o: { místo: hráč } } — u/o jen když je v útoku/obraně někdo jinde než v lajně (null = podle lajny).
+   Individuální zaměření hráče v zápase: lineups/<id>.focus[hráč] (hráč dostane jen své, viz 77).
    Upravené texty úkolů platí pro všechny zápasy: cfg/rozestaveni.t[situace][místo].
    ============================================================ */
 const FORM_SLOTS = ['lw', 'c', 'rw', 'ld', 'rd']; // pořadí postů v 76
@@ -12,7 +13,7 @@ const FORM_ROLES = {
   122: ['Levý hrot', 'Levý podhrot', 'Pravý hrot', 'Safety', 'Pravý podhrot'],
   w212: ['Druhé křídlo', 'Centr', 'Top', 'Vystupuje u mantinelu', 'Poslední, u branky'],
 };
-const ROLE_GROUPS = ['1-3-1', 'Rotace', 'Šance', '']; // jinde se role v akci mění, ukazuje se jen post
+const ROLE_GROUPS = ['Základní postavení', '']; // jinde se role v akci mění, ukazuje se jen post
 const hasFormations = (cat) => cat === 'dor' || /\bdorost/.test(normTxt(catById(cat).name));
 /* dorost hraje na dvě lajny; 3. se ukáže, až když ji trenér přidá nebo v ní někdo je */
 const newLineNos = (cat) => (hasFormations(cat) ? [1, 2] : [1, 2, 3]);
@@ -95,6 +96,7 @@ function LineFormations({ l, id, pid: viewer }) {
             <div class="grow"><b>${who[k] ? playerName(who[k]) : 'Neobsazeno'}</b>${roles && html`<span class="muted">${' · ' + roles[j]}</span>`}
               ${edit ? html`<${TF} multiline rows=${2} ariaLabel=${'Úkol: ' + slotLabel(k)} value=${task(j)} onCommit=${(v) => saveFormTask(sit, j, v)} />` : html`<p class="form-task">${task(j)}</p>`}</div>
             ${!ro && html`<${Btn} small onClick=${() => { setOnly(Object.keys(over).length ? 'phase' : 'line'); setSwap(k); }}>${who[k] ? 'Změnit' : 'Vybrat'}<//>`}
+            ${!ro && sit.id === 's1' && who[k] && html`<${TF} key=${who[k]} multiline rows=${2} ariaLabel=${'Individuální zaměření: ' + playerName(who[k])} placeholder="Individuální zaměření v tomhle zápase" value=${(l.focus || {})[who[k]] || ''} onCommit=${(v) => patch('lineups', id, { focus: { [who[k]]: v.trim() } })} />`}
           </div>`)}</div>`;
   return html`<${Card} title="Rozestavení" eyebrow="Kdo kde hraje a co má dělat" actions=${!ro && html`<${Btn} small icon=${edit ? 'check' : 'edit'} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit úkoly'}<//>`}>
     <div class="stack">
@@ -108,7 +110,7 @@ function LineFormations({ l, id, pid: viewer }) {
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
       ${ro && posts}
       <div class="form-wrap">
-        <div><${BoardView} key=${sit.id} startStep=${sit.id === 's1' ? 1 : 0} board=${formBoard(sit, who, me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
+        <div><${BoardView} key=${sit.id} board=${formBoard(sit, who, me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
         <div class="stack">
           ${!ro && posts}
           ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě.</span><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
