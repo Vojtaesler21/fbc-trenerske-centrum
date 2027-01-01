@@ -1,6 +1,7 @@
 /* 62 · Novinky: log změn aplikace. Každá nová verze sem přidá řádky (datum, co, kde to najdeš);
    ukazují se jen posledních 7 dní, starší zmizí samy. p: 1 = týká se i hráčů. */
 const CHANGELOG = [
+  { d: '2027-01-01', t: 'Zápas dorostu ukazuje rozestavení s hráči z tvé sestavy: útok 1-3-1, obrana 1-2-2 pro 1. lajnu a W 2-1-2 pro 2. lajnu. U každého je, kde má být a co má dělat. Obsazení i texty jdou upravit.', kde: 'Kalendář → zápas → Obsah → Sestava na zápas → Rozestavení' },
   { d: '2027-01-01', t: 'Rekordy jsou jen v silové přípravě. Když máš přepnuto na Florbal, na Přehledu ani na hráčské obrazovce Dnes se neukazují.', kde: 'Menu → Silová příprava → Přehled · Kondice a fyzio → Výkon → Rekordy', p: 1 },
   { d: '2026-12-31', t: 'Cvičení dorostu jsou ve složkách podle bloků tréninku, herního rozestavění, dovedností a zápasů. Složky si vytvoříš, přejmenuješ i přesuneš a cvičení mezi nimi přehodíš jedním klepnutím. Stejné složky uvidíš i při skládání tréninku.', kde: 'Knihovna → Florbalová cvičení → Složky dorostu' },
   { d: '2026-12-31', t: 'Videa z XPS se přehrají přímo u cvičení. Smazané cvičení jde nejdřív do koše, odkud ho obnovíš.', kde: 'Florbalová cvičení → cvičení · Složky dorostu → Koš' },
