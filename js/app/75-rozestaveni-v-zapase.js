@@ -62,7 +62,7 @@ function LineFormations({ l, id, pid: viewer }) {
   if (!ln) return null;
   const def = defOfLine(l, ln, i);
   const sys = phase === 'u' ? '131' : def;
-  const sits = PLAYBOOK_DOR.filter((x) => x.ph === sys);
+  const sits = PLAYBOOK_DOR.filter((x) => x.ph === sys && (!x.line || x.line === i + 1));
   const sit = sits.find((x) => x.id === pickSit[sys]) || sits[0];
   const choose = (x) => { setSit({ ...pickSit, [sys]: x.id }); setFi(0); };
   const groups = [...new Set(sits.map((x) => x.g))];
