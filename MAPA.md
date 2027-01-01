@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (110 ř.)
+## `index.html` (111 ř.)
 
 _(bez globálních jmen)_
 
@@ -54,9 +54,9 @@ DayStrip:6 ReadinessBoard:18 LoadTable:47 LoadForm:82 AttendanceTable:98 TeamTes
 08 · KNIHOVNA — zásobník cvičení, gym cviky, materiály
 LibraryView:5 GymLibrary:15 MAT_FOLDERS:63 Materials:64
 
-## `js/app/09-rozvoj-obdobi-hraci-den.js` (219 ř.)
+## `js/app/09-rozvoj-obdobi-hraci-den.js` (220 ř.)
 09 · ROZVOJ (období), HRACÍ DEN (sestavy), ŠATNA, KARTY TRENÉRŮ
-EVAL_SCALE:5 PeriodsView:8 PeriodEditor:24 LINE_SLOTS:56 LineupsView:57 LineupEditor:68 COACH_SPEC:114 COACH_FIELDS:115 coachCard:119 filledVal:120 coachCardFill:121 saveMyCard:122 CoachInfoForm:130 CoachCardView:152 CoachCardNudge:164 CoachCardsView:172 PrivateCoachNotes:188 CoachList:212
+EVAL_SCALE:5 PeriodsView:8 PeriodEditor:24 LINE_SLOTS:56 LineupsView:57 LineupEditor:68 COACH_SPEC:115 COACH_FIELDS:116 coachCard:120 filledVal:121 coachCardFill:122 saveMyCard:123 CoachInfoForm:131 CoachCardView:153 CoachCardNudge:165 CoachCardsView:173 PrivateCoachNotes:189 CoachList:213
 
 ## `js/app/10-zapis-hrace-hracska-aplikace.js` (36 ř.)
 10 · ZÁPIS HRÁČE (hráčská aplikace) — wellness, gym, RPE
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (138 ř.)
+## `js/app/62-novinky-log-zmen.js` (139 ř.)
 
-CHANGELOG:3 newsList:114 newsUnseen:115 NewsPage:116 NewsNudge:129
+CHANGELOG:3 newsList:115 newsUnseen:116 NewsPage:117 NewsNudge:130
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -317,6 +317,10 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 ## `js/app/74-slozky-cviceni.js` (173 ř.)
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
+
+## `js/app/75-rozestaveni-v-zapase.js` (121 ř.)
+75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde má být
+FORMATIONS:10 hasFormations:59 defOfLine:60 formMap:62 formTask:63 saveFormTask:64 slotLabel:68 formSurname:69 formBoard:70 LineFormations:82
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -394,7 +398,7 @@ app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner writ
 ## `css/animace.css` (1004 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:308 · 54 · ME/DE, doporučení, bulharská metoda:326 · 55 · cyklus maxka, kalendář hráče, karta trenéra:339 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):348 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:473 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:596 · dotyk a hover:606 · čísla a ukazatele:620 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):624 · rozbalovací náhled, detaily:630 · lišta běžícího vlastního tréninku:861
 
-## `css/app.css` (1452 ř.)
+## `css/app.css` (1462 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:536 · roster / player:603 · monitoring:643 · physio:670 · periods / lineups / room:698 · kiosk:740 · portal:811 · boot / onboarding:825
 
 ## `css/btp-trenink.css` (280 ř.)

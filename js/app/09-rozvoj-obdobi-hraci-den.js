@@ -92,6 +92,7 @@ function LineupEditor({ id }) {
         <div class="line-s">${LINE_SLOTS.map(([k, lab]) => slotBtn((ln.slots || {})[k], () => setPick({ line: ln.id, slot: k }), lab))}</div></div>`)}
       <${Btn} icon="plus" onClick=${() => P('lines')([...l.lines, { id: uid(), name: l.lines.length + 1 + '. lajna', slots: {} }])}>Lajna<//>
     </div>
+    ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} />`}
     <div class="grid2">
       <${Card} title="Útočný princip"><${TF} multiline value=${l.attackPrinciple} onCommit=${P('attackPrinciple')} /><//>
       <${Card} title="Obranný princip"><${TF} multiline value=${l.defensePrinciple} onCommit=${P('defensePrinciple')} /><//>
