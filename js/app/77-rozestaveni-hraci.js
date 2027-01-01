@@ -1,0 +1,110 @@
+"use strict";
+/* ============================================================
+   77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
+   trenér vidí, kdo ho otevřel a kolik času na něm strávil
+   lineups/<id>.share = { at: zpřístupněno, ping: naposledy oznámeno } (null = skryté) → kopie pro hráče pub/_lin_<id>
+   Oznámení posílá databáze při změně ping (supabase/24-rozestaveni-hracum.sql).
+   Hráč zapisuje do px/<uid>.in.form[<id>] = { first, last, n: počet otevření, sec: čas s otevřenou obrazovkou }.
+   ============================================================ */
+const linPub = (id) => '_lin_' + id;
+/* komu je určené: hráči zápasu (nominovaní, jinak celý tým) a všichni, kdo jsou v sestavě */
+function lineupPids(l) {
+  const s = S.d.sessions[l.sessionId];
+  const base = s ? sessionPlayers(s).map((p) => p.id) : playersList(l.cat).map((p) => p.id);
+  const inL = linesOf(l).flatMap((x) => ['u', 'o'].flatMap((ph) => Object.values(formPlayers(l, x, ph))));
+  return [...new Set([...base, ...inL, l.goalie, l.reserveGoalie])].filter((p) => p && S.d.players[p]);
+}
+function lineupView(id) {
+  const l = S.d.lineups[id]; if (!l || !l.share || !l.share.at || !hasFormations(l.cat)) return null;
+  const s = S.d.sessions[l.sessionId];
+  if (l.sessionId && (!s || s.status === 'cancelled')) return null;
+  const lines = linesOf(l);
+  return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: l.share.at, ping: l.share.ping || l.share.at,
+    playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', t: (S.d.cfg.rozestaveni || {}).t || {},
+    lines: lines.map((x) => ({ id: x.id, name: x.name || '', slots: x.slots || {}, add: 1 })),
+    forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formOver(l, x, 'u'), o: formOver(l, x, 'o') }])) });
+}
+function syncLineupPub(id) {
+  const v = lineupView(id), prev = S.d.pub[linPub(id)];
+  if (!v) { if (prev) del('pub', linPub(id)); return; }
+  if (prev) { const { updatedAt, updatedBy, ...r } = prev; if (stableStr(r) === stableStr(v)) return; }
+  put('pub', linPub(id), v);
+}
+/* úprava sestavy, zápasu nebo textů úkolů se k hráčům propíše sama (bez nového oznámení) */
+const _afterWrite77 = afterWrite;
+afterWrite = function (col, id, deleted, prev) {
+  _afterWrite77(col, id, deleted, prev);
+  if (S.mode === 'portal') return;
+  const ids = col === 'lineups' ? [id] : col === 'sessions' ? Object.keys(S.d.lineups).filter((k) => S.d.lineups[k].sessionId === id && S.d.pub[linPub(k)])
+    : col === 'cfg' && id === 'rozestaveni' ? Object.keys(S.d.lineups).filter((k) => S.d.pub[linPub(k)]) : [];
+  for (const k of ids) { clearTimeout(pubTimers[linPub(k)]); pubTimers[linPub(k)] = setTimeout(() => syncLineupPub(k), 800); }
+};
+const fmtSpent = (sec) => { const s = Math.round(sec || 0); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; };
+
+/* ---------- trenér: zpřístupnit a kdo si to otevřel ---------- */
+function LineupShare({ l, id }) {
+  const on = !!(l.share && l.share.at);
+  const rows = lineupPids(l).map((pid) => { const u = pxOf(pid); return { pid, u, f: u && (((S.d.px[u].in || {}).form || {})[id] || null) }; });
+  const acc = rows.filter((r) => r.u), seen = acc.filter((r) => r.f).sort((a, b) => (b.f.sec || 0) - (a.f.sec || 0));
+  const not = acc.filter((r) => !r.f), none = rows.filter((r) => !r.u);
+  const names = (rs) => rs.map((r) => playerName(r.pid)).sort(czSort).join(', ');
+  const ping = (first) => { const t = Date.now(); patch('lineups', id, { share: first ? { at: t, ping: t } : { ping: t } }); toast(first ? 'Zpřístupněno hráčům' : 'Upozornění odesláno znovu'); };
+  return html`<${Card} title="Hráči" eyebrow=${on ? `Zpřístupněno ${fmtTs(l.share.at)}` : 'Rozestavení zatím vidí jen trenéři'}>
+    <div class="stack">
+      ${!on ? html`<p class="small">Hráčům přijde oznámení a rozestavení uvidí hned na obrazovce Dnes: svůj post, úkoly a animace. Účet v aplikaci má ${acc.length} z ${plural(rows.length, 'hráče', 'hráčů', 'hráčů')}.</p>
+          <div class="row"><${ConfirmBtn} kind="primary" icon="users" confirm="Opravdu zpřístupnit a upozornit?" onConfirm=${() => ping(true)}>Zpřístupnit hráčům<//></div>`
+      : html`<p><b>Otevřelo ${seen.length} z ${acc.length}</b> <span class="muted small">hráčů s účtem</span></p>
+          ${seen.length > 0 && html`<div class="list">${seen.map((r) => html`<div class="list-row" key=${r.pid}><${Icon} n="check" cls="tone-ok" /><div class="grow"><b>${playerName(r.pid)}</b><div class="muted small">naposledy ${fmtTs(r.f.last)}${r.f.n > 1 ? ` · otevřeno ${r.f.n}×` : ''}</div></div><b class="tnum">${fmtSpent(r.f.sec)}</b></div>`)}</div>`}
+          ${not.length > 0 && html`<p class="small"><b>Ještě neotevřeli:</b> ${names(not)}</p>`}
+          ${none.length > 0 && html`<p class="muted small"><b>Nemají účet v aplikaci:</b> ${names(none)}</p>`}
+          <p class="muted small">Čas se počítá, jen když má hráč rozestavení opravdu na obrazovce. Úpravy sestavy se hráčům propíšou samy, bez nového oznámení.</p>
+          <div class="row gap-s wrap"><${ConfirmBtn} small kind="ghost" icon="bell" confirm="Poslat všem znovu?" onConfirm=${() => ping(false)}>Upozornit znovu<//><${ConfirmBtn} small kind="ghost" icon="lock" confirm="Opravdu skrýt?" onConfirm=${() => { patch('lineups', id, { share: { at: null, ping: null } }); toast('Hráči rozestavení už nevidí'); }}>Skrýt hráčům<//></div>`}
+    </div>
+  <//>`;
+}
+
+/* ---------- hráč ---------- */
+const myLineups = (pid) => Object.entries(S.d.pub).filter(([k, v]) => k.startsWith('_lin_') && v && v.date >= today() && (v.playerIds || []).includes(pid)).map(([k, v]) => ({ ...v, id: k })).sort(byKey('date'));
+function myPost(v, pid) {
+  if (v.goalie === pid || v.reserveGoalie === pid) return v.goalie === pid ? 'Chytáš' : 'Druhý brankář';
+  for (const ln of v.lines || []) {
+    const [u, o] = ['u', 'o'].map((ph) => { const w = formPlayers(v, ln, ph); return FORM_SLOTS.find((k) => w[k] === pid); });
+    if (u || o) return `${ln.name || 'Lajna'} · ${u === o ? slotLabel(u) : [u && 'v útoku ' + slotLabel(u), o && 'v obraně ' + slotLabel(o)].filter(Boolean).join(', ')}`;
+  }
+  return '';
+}
+const linWhen = (v) => `${[...new Set([relDay(v.date), fmtShort(v.date)])].join(' ')}${v.start ? ' · ' + v.start : ''}`;
+function FormationTiles({ pid, onOpen }) {
+  const seen = (((myPx() || {}).in || {}).form) || {};
+  return myLineups(pid).map((v) => { const f = seen[v.id.slice(5)], post = myPost(v, pid); return html`<button type="button" key=${v.id} class=${cls('pa-tile', f ? 'done' : 'pa-mine')} onClick=${() => onOpen(v.id)}>
+    <${Icon} n="board" /><div class="grow"><b>Rozestavení na zápas${v.opponent ? ' · ' + v.opponent : ''}</b><span class="muted small">${linWhen(v)}</span>${post && html`<span class="small"><b>${post}</b></span>`}</div>
+    <span class="btn btn-primary btn-sm">${f ? 'Otevřít' : 'Podívat se'}</span></button>`; });
+}
+/* čas se počítá, jen když je obrazovka vidět a hráč na ni za poslední 2 minuty sáhl; ukládá se po 30 s a při odchodu */
+function useFormTime(id) {
+  useEffect(() => {
+    const key = id.slice(5); const rec = () => (((myPx() || {}).in || {}).form || {})[key] || {};
+    let sec = 0, touch = Date.now(), t0 = Date.now();
+    const r0 = rec();
+    pxInWrite({ form: { [key]: { first: r0.first || t0, last: t0, n: (r0.n || 0) + 1, sec: r0.sec || 0 } } });
+    const save = () => { const s = Math.round(sec); if (s < 1) return; sec -= s; pxInWrite({ form: { [key]: { last: Date.now(), sec: (rec().sec || 0) + s } } }); };
+    const tick = () => { const n = Date.now(); if (!document.hidden && n - touch < 120000) sec += Math.min(2, (n - t0) / 1000); t0 = n; if (sec >= 30) save(); };
+    const timer = setInterval(tick, 1000);
+    const act = () => { touch = Date.now(); };
+    const hide = () => { if (document.hidden) save(); else { t0 = Date.now(); act(); } };
+    const evs = ['pointerdown', 'scroll', 'keydown'];
+    evs.forEach((e) => window.addEventListener(e, act, { passive: true, capture: true }));
+    document.addEventListener('visibilitychange', hide); window.addEventListener('pagehide', save);
+    return () => { clearInterval(timer); evs.forEach((e) => window.removeEventListener(e, act, { capture: true })); document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', save); save(); };
+  }, [id]);
+}
+function PlayerFormations({ id, pid }) {
+  useFormTime(id);
+  const v = S.d.pub[id]; if (!v) return null;
+  const post = myPost(v, pid);
+  return html`<div class="stack">
+    <div><h2 class="pa-h">Zápas${v.opponent ? ' · ' + v.opponent : ''}</h2><p class="muted small">${linWhen(v)}</p>${post ? html`<p><b>${post}</b></p>` : html`<p class="muted small">V lajnách zatím nejsi, projdi si všechny posty.</p>`}</div>
+    <${LineFormations} l=${v} id=${id} pid=${pid} />
+    <p class="muted small">Trenér uvidí, že sis rozestavení otevřel(a) a kolik času sis ho prohlížel(a).</p>
+  </div>`;
+}

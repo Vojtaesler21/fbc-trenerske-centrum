@@ -93,7 +93,7 @@ function LineupEditor({ id }) {
         <div class="line-s">${LINE_SLOTS.map(([k, lab]) => slotBtn((ln.slots || {})[k], () => setPick({ line: ln.id, slot: k }), lab))}</div></div>`)}
       <${Btn} icon="plus" onClick=${() => P('lines')([...lines, { id: uid(), name: lines.length + 1 + '. lajna', slots: {}, add: 1 }])}>${hasFormations(l.cat) ? `Přidat ${lines.length + 1}. lajnu` : 'Lajna'}<//>
     </div>
-    ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} />`}
+    ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} /><${LineupShare} l=${l} id=${id} />`}
     <div class="grid2">
       <${Card} title="Útočný princip"><${TF} multiline value=${l.attackPrinciple} onCommit=${P('attackPrinciple')} /><//>
       <${Card} title="Obranný princip"><${TF} multiline value=${l.defensePrinciple} onCommit=${P('defensePrinciple')} /><//>

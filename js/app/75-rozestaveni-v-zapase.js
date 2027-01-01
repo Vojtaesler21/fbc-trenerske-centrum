@@ -21,13 +21,13 @@ const formOf = (l, ln) => (l.forms || {})[ln.id] || {};
 const defOfLine = (l, ln, i) => { const d = formOf(l, ln).def; return FORM_DEF[d] ? d : i === 1 ? 'w212' : '122'; };
 const formOver = (l, ln, ph) => Object.fromEntries(Object.entries(formOf(l, ln)[ph] || {}).filter(([, v]) => v != null));
 const formPlayers = (l, ln, ph) => ({ ...(ln.slots || {}), ...formOver(l, ln, ph) });
-const formTask = (sit, i) => (((S.d.cfg.rozestaveni || {}).t || {})[sit.id] || {})[FORM_SLOTS[i]] || sit.r[i];
+const formTask = (sit, i, t = (S.d.cfg.rozestaveni || {}).t) => ((t || {})[sit.id] || {})[FORM_SLOTS[i]] || sit.r[i];
 function saveFormTask(sit, i, v) {
   const t = { [sit.id]: { [FORM_SLOTS[i]]: v.trim() === sit.r[i] ? '' : v.trim() } };
   if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { t }); else put('cfg', 'rozestaveni', { t });
 }
 const slotLabel = (k) => (LINE_SLOTS.find(([x]) => x === k) || ['', k])[1];
-const formSurname = (pid) => (pid ? playerName(pid).trim().split(/\s+/).pop() : '');
+const formSurname = (pid) => { const n = pid ? playerName(pid).trim() : ''; return n.endsWith('.') ? n : n.split(/\s+/).pop(); }; // hráči vidí spoluhráče zkráceně (Jan N.)
 function formBoard(sit, who, me) {
   const goals = emptyBoard().steps[0].equipment;
   const pos = sit.p.map((x) => x); let ball = sit.b;
@@ -44,12 +44,14 @@ function formBoard(sit, who, me) {
   return { version: 1, goalsInEquipment: true, up: 1, half: sit.v || undefined, steps };
 }
 
-function LineFormations({ l, id }) {
+/* pid = hráčský pohled (77): jen čtení, otevře se na jeho lajně a postu, texty úkolů z l.t */
+function LineFormations({ l, id, pid: viewer }) {
+  const ro = viewer !== undefined;
   const lines = linesOf(l);
-  const [cur, setCur] = useState(null);
+  const [cur, setCur] = useState(() => (viewer && (lines.find((x) => ['u', 'o'].some((ph) => Object.values(formPlayers(l, x, ph)).includes(viewer))) || {}).id) || null);
   const [phase, setPhase] = useState('u');
   const [pickSit, setSit] = useState({}); // systém → situace
-  const [me, setMe] = useState('');
+  const [mePick, setMe] = useState(null); // null = nevybráno (hráč vidí svůj post)
   const [fi, setFi] = useState(0);
   const [edit, setEdit] = useState(false);
   const [swap, setSwap] = useState(null); // místo, na které se vybírá hráč
@@ -66,6 +68,8 @@ function LineFormations({ l, id }) {
   const inGroup = sits.filter((x) => x.g === sit.g);
   const over = formOver(l, ln, phase);
   const who = formPlayers(l, ln, phase);
+  const me = mePick != null ? mePick : (viewer && FORM_SLOTS.find((k) => who[k] === viewer)) || '';
+  const task = (j) => formTask(sit, j, ro ? l.t || {} : undefined);
   const phName = phase === 'u' ? 'útoku' : 'obraně';
   const saveForm = (x) => patch('lineups', id, { forms: { [ln.id]: x } });
   const noOver = Object.fromEntries(FORM_SLOTS.map((k) => [k, null]));
@@ -85,7 +89,14 @@ function LineFormations({ l, id }) {
   const inLine = FORM_SLOTS.map((k) => who[k]).filter(Boolean);
   const rest = playersList(l.cat).filter((p) => !inLine.includes(p.id));
   const row = (pid, note) => html`<button type="button" class="list-i list-row" onClick=${() => assign(pid)}><b class="grow">${playerName(pid)}</b><span class="muted small">${note}</span><${AvailDot} pid=${pid} /></button>`;
-  return html`<${Card} title="Rozestavení" eyebrow="Kdo kde hraje a co má dělat" actions=${html`<${Btn} small icon=${edit ? 'check' : 'edit'} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit úkoly'}<//>`}>
+  const posts = html`<div class="row gap-s wrap"><span class="muted small">Můj post:</span><${Seg} small value=${me} onChange=${setMe} options=${[['', 'Všichni'], ...FORM_SLOTS.map((k) => [k, slotLabel(k)])]} /></div>
+          <div class="form-posts">${shown.map(([k, j]) => html`<div key=${sit.id + k} class=${cls('form-post', me === k && 'on')}>
+            <span class="form-p">${slotLabel(k)}</span>
+            <div class="grow"><b>${who[k] ? playerName(who[k]) : 'Neobsazeno'}</b>${roles && html`<span class="muted">${' · ' + roles[j]}</span>`}
+              ${edit ? html`<${TF} multiline rows=${2} ariaLabel=${'Úkol: ' + slotLabel(k)} value=${task(j)} onCommit=${(v) => saveFormTask(sit, j, v)} />` : html`<p class="form-task">${task(j)}</p>`}</div>
+            ${!ro && html`<${Btn} small onClick=${() => { setOnly(Object.keys(over).length ? 'phase' : 'line'); setSwap(k); }}>${who[k] ? 'Změnit' : 'Vybrat'}<//>`}
+          </div>`)}</div>`;
+  return html`<${Card} title="Rozestavení" eyebrow="Kdo kde hraje a co má dělat" actions=${!ro && html`<${Btn} small icon=${edit ? 'check' : 'edit'} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit úkoly'}<//>`}>
     <div class="stack">
       <div class="row gap-s wrap">
         <${Seg} value=${ln.id} onChange=${setCur} options=${lines.map((x) => [x.id, x.name || 'Lajna'])} />
@@ -95,17 +106,12 @@ function LineFormations({ l, id }) {
       ${groups.length > 1 && html`<div class="chips">${groups.map((g) => html`<button type="button" class=${cls('chip', g === sit.g && 'on')} onClick=${() => choose(sits.find((x) => x.g === g))}>${g}</button>`)}</div>`}
       ${inGroup.length > 1 && html`<div class="chips">${inGroup.map((x) => html`<button type="button" class=${cls('chip chip-s', x === sit && 'on')} onClick=${() => choose(x)}>${x.t}</button>`)}</div>`}
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
+      ${ro && posts}
       <div class="form-wrap">
         <div><${BoardView} key=${sit.id} startStep=${sit.id === 's1' ? 1 : 0} board=${formBoard(sit, who, me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
         <div class="stack">
-          <div class="row gap-s wrap"><span class="muted small">Můj post:</span><${Seg} small value=${me} onChange=${setMe} options=${[['', 'Všichni'], ...FORM_SLOTS.map((k) => [k, slotLabel(k)])]} /></div>
-          <div class="form-posts">${shown.map(([k, j]) => html`<div key=${sit.id + k} class=${cls('form-post', me === k && 'on')}>
-            <span class="form-p">${slotLabel(k)}</span>
-            <div class="grow"><b>${who[k] ? playerName(who[k]) : 'Neobsazeno'}</b>${roles && html`<span class="muted">${' · ' + roles[j]}</span>`}
-              ${edit ? html`<${TF} multiline rows=${2} ariaLabel=${'Úkol: ' + slotLabel(k)} value=${formTask(sit, j)} onCommit=${(v) => saveFormTask(sit, j, v)} />` : html`<p class="form-task">${formTask(sit, j)}</p>`}</div>
-            <${Btn} small onClick=${() => { setOnly(Object.keys(over).length ? 'phase' : 'line'); setSwap(k); }}>${who[k] ? 'Změnit' : 'Vybrat'}<//>
-          </div>`)}</div>
-          ${Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě.</span><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
+          ${!ro && posts}
+          ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě.</span><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
           <div><b>Postup</b><ol class="form-steps">${sit.c.map((c, n) => html`<li class=${n === step ? 'on' : ''}>${c}</li>`)}</ol></div>
           ${sit.w && html`<p class="small"><b>Zapamatuj si:</b> ${sit.w}</p>`}
           ${edit && html`<p class="muted small">Texty úkolů jsou společné pro všechny zápasy dorostu, prázdný text vrátí původní z playbooku.</p>`}

@@ -2,7 +2,7 @@
 
 Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních funkcí, komponent a konstant.
 
-## `index.html` (112 ř.)
+## `index.html` (113 ř.)
 
 _(bez globálních jmen)_
 
@@ -138,9 +138,9 @@ exerciseHistory:5 HIST_RANGES:29 histFrom:30 ExerciseHistory:31 ExerciseDetail:4
 29 · ČÁST TĚLA (upper / lower / trup) + METODY DÁVKOVÁNÍ
 BODY_LBL:5 RE_LOWER:6 RE_UPPER:7 RE_CORE:8 gymexByName:10 exBody:11 BodyChips:31 BodyTag:34 sx:40 ACCOM:41 repsLoHi:43 METHODS:44 guessMethod:55 methodOf:64 MethodPicker:65 methodLabel:81 METHOD_SHORT:84 MethodTag:85 MethodChip:101
 
-## `js/app/30-hrac-vlastni-profil-a.js` (371 ř.)
+## `js/app/30-hrac-vlastni-profil-a.js` (374 ř.)
 30 · HRÁČ — vlastní profil a statistiky, vlastní tréninky,
-pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 TodayFull:239 PlayerApp:248 pxOf:324 overloadList:325 syncPxSelf:330
+pxInWrite:7 selfProfile:14 lastOf:15 pxMessages:18 playerUnread:23 coachPlayerUnread:24 allPlayerUnread:25 ChatThread:27 PlayerChat:40 CoachPlayerChat:50 PlayerChats:59 syncTplPub:74 playerTemplates:83 PlayerTemplates:84 tplToExs:97 SelfWorkout:102 PlayerTraining:173 PlayerProfile:193 TodayFull:239 PlayerApp:248 pxOf:327 overloadList:328 syncPxSelf:333
 
 ## `js/app/31-evidence-cviku-vysvetlivky-gymy.js` (514 ř.)
 31 · EVIDENCE CVIKU, VYSVĚTLIVKY, GYMY A VYBAVENÍ, VARIANTY, VIDEA
@@ -206,9 +206,9 @@ REC_SKIP:9 REC_LIFTS:10 recLiftOf:15 recBests:18 recTables:40 recRank:51 REC_TIM
 46 · DATABÁZE CVIKŮ — 876 cviků z free-exercise-db (github.com/yuhonas/free-exercise-db, licence Unlicense = volné dílo)
 EX_MODS:9 canonEx:10 DB_MUS:22 DB_EX:24
 
-## `js/app/47-oznameni-do-telefonu.js` (172 ř.)
+## `js/app/47-oznameni-do-telefonu.js` (173 ř.)
 47 · OZNÁMENÍ DO TELEFONU (Web Push)
-PUSH_TYPES:7 pushSb:13 pushOk:14 pushIOS:15 pushStandalone:16 pushKeyBytes:17 pushB64:18 pushReg:20 pushSub:24 pushRpc:25 pushPublicKey:26 pushSave:34 pushDefaults:38 pushEnable:40 pushDisable:53 pushRefresh:60 pushGo:76 usePushGo:105 usePushState:115 PushCard:129
+PUSH_TYPES:7 pushSb:14 pushOk:15 pushIOS:16 pushStandalone:17 pushKeyBytes:18 pushB64:19 pushReg:21 pushSub:25 pushRpc:26 pushPublicKey:27 pushSave:35 pushDefaults:39 pushEnable:41 pushDisable:54 pushRefresh:61 pushGo:77 usePushGo:106 usePushState:116 PushCard:130
 
 ## `js/app/48-prehled-zapasy-liga.js` (170 ř.)
 48 · PŘEHLED (nový) — logo, další zápas / MATCH WEEK, týden Po–Ne,
@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (139 ř.)
+## `js/app/62-novinky-log-zmen.js` (140 ř.)
 
-CHANGELOG:3 newsList:115 newsUnseen:116 NewsPage:117 NewsNudge:130
+CHANGELOG:3 newsList:116 newsUnseen:117 NewsPage:118 NewsNudge:131
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -318,13 +318,17 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
-## `js/app/75-rozestaveni-v-zapase.js` (127 ř.)
+## `js/app/75-rozestaveni-v-zapase.js` (133 ř.)
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
-FORM_SLOTS:8 FORM_DEF:9 FORM_ROLES:10 ROLE_GROUPS:15 hasFormations:16 newLineNos:18 linesOf:19 formOf:20 defOfLine:21 formOver:22 formPlayers:23 formTask:24 saveFormTask:25 slotLabel:29 formSurname:30 formBoard:31 LineFormations:47
+FORM_SLOTS:8 FORM_DEF:9 FORM_ROLES:10 ROLE_GROUPS:15 hasFormations:16 newLineNos:18 linesOf:19 formOf:20 defOfLine:21 formOver:22 formPlayers:23 formTask:24 saveFormTask:25 slotLabel:29 formSurname:30 formBoard:31 LineFormations:48
 
 ## `js/app/76-playbook-dorost.js` (36 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
+
+## `js/app/77-rozestaveni-hraci.js` (111 ř.)
+77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
+linPub:9 lineupPids:11 lineupView:17 syncLineupPub:27 _afterWrite77:34 fmtSpent:42 LineupShare:45 myLineups:67 myPost:68 linWhen:76 FormationTiles:77 useFormTime:84 PlayerFormations:101
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -395,6 +399,9 @@ push_start_reminder:5 push_rpe_reminder:41
 
 ## `supabase/23-soukrome-dokumenty.sql`
 can_read_doc:6 can_write_doc:23
+
+## `supabase/24-rozestaveni-hracum.sql`
+docs_push_lineup:4 docs_push_lineup:33 docs_push_lineup_del:36
 
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
