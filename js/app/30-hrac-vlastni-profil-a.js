@@ -248,11 +248,12 @@ function TodayFull({ list, st, onOpen, onClose }) {
 function PlayerApp() {
   const px = myPx(); const pid = px.pid; const c = px.card || {}; const pr = selfProfile(px);
   const [tab, setTab0] = useState('dnes');
-  const setTab = (t) => { setTab0(t); pref.set('pa-tab', t); window.scrollTo(0, 0); };
+  const setTab = (t) => { setForm(null); setTab0(t); pref.set('pa-tab', t); window.scrollTo(0, 0); };
   const [flow, setFlow0] = useState(() => { const f = pref.get('pa-flow', null); return f && S.d.sessions[f.sid] ? f : null; }); // rozběhnutý trénink přežije zavření aplikace
   const setFlow = (f) => { setFlow0(f); if (f) pref.set('pa-flow', f); };
   const [well, setWell] = useState(false);
   const [pick, setPick] = useState(false); // po wellness nabídka dnešních tréninků
+  const [formId, setForm] = useState(null); // otevřené rozestavení na zápas (77)
   const [self, setSelf] = useState(() => (pref.get('pself-sid', null) ? { own: true } : null)); // rozpracovaný vlastní trénink se obnoví
   const [sport, setSport] = useSport(pid);
   const t = today();
@@ -267,7 +268,7 @@ function PlayerApp() {
   const other = (s) => SPORT_GYM.includes(s.type) !== (sport === 'silovka'); // tréninky zvoleného sportu nahoře, druhé se neschovávají
   const nowList = now.filter((s) => !(s.date < t && st(s) === 'done')).sort((a, b) => other(a) - other(b)); // odcvičený trénink z minula z přehledu zmizí; zůstane jen ten, kde chybí RPE
   // klepnutí na oznámení v telefonu → správná záložka
-  if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } else if (g === 'dnes') { setFlow(null); setTab('dnes'); setPick(true); } });
+  if (typeof usePushGo === 'function') usePushGo((g) => { if (g === 'chat') { setFlow(null); setTab('chat'); } else if (g === 'plan') { setFlow(null); setTab('plan'); } else if (g === 'wellness') { setFlow(null); setTab('dnes'); setWell(true); } else if (g === 'dnes') { setFlow(null); setTab('dnes'); setPick(true); } else if (g.startsWith('rozestaveni:')) { setFlow(null); setWell(false); setTab('dnes'); setForm(g.slice(12)); } });
   useEffect(() => { if (!fs && !self) stopRest(); }, [!!fs, !!self]);
   // nevyplněné RPE má přednost před vším; rozdělaný zápis v gymu z dneška se nepřerušuje
   const owed = pid && !self && !(fs && flow.step === 'gym' && fs.date === t) ? rpeDue(pid) : null;
@@ -285,11 +286,13 @@ function PlayerApp() {
     : fs ? html`<div class="stack">${back(() => setFlow(null))}<h2 class="pa-h">${sessionTitle(fs)}</h2>
         ${flow.step === 'gym' && hasStrength(fs) ? html`<${KioskGym} pid=${pid} s=${fs} sid=${flow.sid} onFinish=${() => setFlow({ ...flow, step: 'rpe' })} />`
           : html`${hasStrength(fs) && html`<${SessionSummary} pid=${pid} s=${fs} sid=${flow.sid} />`}<${MuscleMap} pid=${pid} s=${fs} sid=${flow.sid} /><${KioskRpe} pid=${pid} s=${fs} sid=${flow.sid} onSaved=${() => { patch('sessions', flow.sid, { attendance: { [pid]: 'present' } }); pref.set('pa-flow', null); setFlow(null); }} />`}</div>`
+    : formId && !well && S.d.pub[formId] ? html`<div class="stack">${back(() => setForm(null))}<${PlayerFormations} id=${formId} pid=${pid} key=${formId} /></div>`
     : pick && todayList.length && !fs && !self && !well ? html`<${TodayFull} list=${todayList} st=${st} onOpen=${openToday} onClose=${() => setPick(false)} />`
     : well ? html`<div class="stack">${back(() => setWell(false))}<h2 class="pa-h">Ranní wellness</h2><${KioskWellness} pid=${pid} onSaved=${() => { setWell(false); setPick(true); }} /></div>`
     : tab === 'dnes' ? html`<div class="stack">
         <${SportSwitch} value=${sport} onChange=${setSport} />
         ${unread > 0 && html`<button type="button" class="alert alert-info alert-btn" onClick=${() => setTab('chat')}><${Icon} n="chat" /><div><b>${plural(unread, 'nová zpráva', 'nové zprávy', 'nových zpráv')} od trenéra</b></div></button>`}
+        <${FormationTiles} pid=${pid} onOpen=${setForm} />
         <button type="button" class=${cls('pa-tile', hasW && 'done')} onClick=${() => setWell(true)}><${Icon} n=${hasW ? 'check' : 'pulse'} /><div class="grow"><b>${hasW ? 'Wellness vyplněno' : 'Vyplň ranní wellness'}</b><span class="muted small">Spánek, únava, svaly, stres, nálada · 20 s</span></div><${Icon} n="chevR" /></button>
         ${typeof WeekRecap === 'function' && html`<${WeekRecap} pid=${pid} sport=${sport} />`}
         ${typeof PushCard === 'function' && html`<${PushCard} compact />`}
@@ -311,7 +314,7 @@ function PlayerApp() {
     : html`<${PlayerProfile} pid=${pid} c=${c} />`;
   return html`<div class="portal">
     <header class="p-h"><${Logo} /><div><b>${pr.name || c.name || playerName(pid)}</b><span>${cat ? catById(cat).name : 'Hráč'}</span></div><span class="grow"></span><${TodayBar} /><${SyncBadge} /></header>
-    <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '')}><${ErrorGuard}>${body}<//></div></main>
+    <main class="p-main"><div class="route-anim" key=${tab + (fs ? ':f' : '') + (well ? ':w' : '') + (self ? ':s' : '') + (formId ? ':r' : '')}><${ErrorGuard}>${body}<//></div></main>
     ${(fs || self) && html`<${RestTimer} />`}
     ${!owed && !fs && !self && !pref.get('pself-sid', null) && (pref.get('pa-flow', null) || {}).sid && S.d.sessions[pref.get('pa-flow', null).sid] && html`<${RunBar} title=${sessionTitle(S.d.sessions[pref.get('pa-flow', null).sid])} onOpen=${() => setFlow(pref.get('pa-flow', null))} />`}
     ${!fs && !self && pref.get('pself-sid', null) && html`<${RunBar} title=${(pref.get('pself-s', null) || { s: {} }).s.title} onOpen=${() => setSelf({ own: true })} />`}

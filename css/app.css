@@ -1462,6 +1462,7 @@ body .bfs-play.on { flex: 1; }
 .form-p { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; }
 .form-task { margin: 2px 0 0; font-size: 16px; line-height: 1.35; font-weight: 600; }
 .form-post .inp { width: 100%; margin-top: 6px; }
+.form-post { flex-wrap: wrap; } .form-post > .grow { flex: 1 1 0; } .form-post > .inp { flex: 1 0 100%; margin-top: 0; }
 .form-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
 .form-steps .on { color: var(--ink); font-weight: 700; }
 @media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); } .form-wrap .board { max-width: 420px; width: 100%; margin: 0 auto; } }

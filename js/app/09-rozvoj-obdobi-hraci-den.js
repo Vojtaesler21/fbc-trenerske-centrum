@@ -72,10 +72,11 @@ function LineupEditor({ id }) {
   const P = (k) => (v) => patch('lineups', id, { [k]: v });
   const ps = playersList(l.cat);
   const lines = linesOf(l); // dorost: prázdná 3. lajna se neukazuje (75)
-  const used = new Set([l.goalie, l.reserveGoalie, ...lines.flatMap((x) => Object.values(x.slots || {}))].filter(Boolean));
+  const used = new Set([l.goalie, l.reserveGoalie, ...subsOf(l), ...lines.flatMap((x) => Object.values(x.slots || {}))].filter(Boolean));
   const setSlot = (pid) => {
     if (pick === 'goalie' || pick === 'reserveGoalie') P(pick)(pid);
-    else P('lines')(lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)));
+    else if (pick.sub !== undefined) { const a = subsOf(l).filter((x) => x === pick.sub || x !== pid); P('subs')(pick.sub ? a.map((x) => (x === pick.sub ? pid : x)).filter(Boolean) : pid ? [...a, pid] : a); }
+    else patch('lineups', id, { ...subsSwap(l, pid, ((lines.find((x) => x.id === pick.line) || {}).slots || {})[pick.slot]), lines: lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)), ...(hasFormations(l.cat) ? { forms: { [pick.line]: { u: null, o: null } } } : {}) }); // rozestavení (75) jde podle lajny
     setPick(null);
   };
   const slotBtn = (pid, onClick, label) => html`<button type="button" class=${cls('slot', pid && 'filled')} onClick=${onClick}><span class="slot-l">${label}</span><span class="slot-n">${pid ? playerName(pid) : '+'}</span>${pid && html`<${AvailDot} pid=${pid} />`}</button>`;
@@ -91,9 +92,10 @@ function LineupEditor({ id }) {
       <div class="line line-g"><div class="line-h">Brankáři</div><div class="line-s">${slotBtn(l.goalie, () => setPick('goalie'), 'B1')}${slotBtn(l.reserveGoalie, () => setPick('reserveGoalie'), 'B2')}</div></div>
       ${lines.map((ln) => html`<div class="line"><div class="line-h"><input class="inp inp-plain" value=${ln.name} aria-label="Název lajny" onChange=${(e) => P('lines')(lines.map((x) => (x.id === ln.id ? { ...x, name: e.target.value } : x)))} /><${Btn} small icon="x" title="Odebrat lajnu" onClick=${() => P('lines')(lines.filter((x) => x.id !== ln.id))} /></div>
         <div class="line-s">${LINE_SLOTS.map(([k, lab]) => slotBtn((ln.slots || {})[k], () => setPick({ line: ln.id, slot: k }), lab))}</div></div>`)}
+      <div class="line"><div class="line-h">Náhradníci</div><div class="line-s">${subsOf(l).map((pid, n) => slotBtn(pid, () => setPick({ sub: pid }), 'N' + (n + 1)))}${slotBtn('', () => setPick({ sub: '' }), 'Přidat')}</div></div>
       <${Btn} icon="plus" onClick=${() => P('lines')([...lines, { id: uid(), name: lines.length + 1 + '. lajna', slots: {}, add: 1 }])}>${hasFormations(l.cat) ? `Přidat ${lines.length + 1}. lajnu` : 'Lajna'}<//>
     </div>
-    ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} />`}
+    ${hasFormations(l.cat) && html`<${LineFormations} l=${l} id=${id} /><${LineupTasks} l=${l} id=${id} /><${LineupShare} l=${l} id=${id} />`}
     <div class="grid2">
       <${Card} title="Útočný princip"><${TF} multiline value=${l.attackPrinciple} onCommit=${P('attackPrinciple')} /><//>
       <${Card} title="Obranný princip"><${TF} multiline value=${l.defensePrinciple} onCommit=${P('defensePrinciple')} /><//>
