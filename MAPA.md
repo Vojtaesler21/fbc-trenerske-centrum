@@ -266,9 +266,9 @@ goalsOf:4 GOAL_ST:5 GoalsCard:6 GoalsPending:23 PainBtn:33 rmGain:42 lbRows:47 m
 
 liveCalUrl:2 LiveCalBtn:9 WellTime:22 ACCENTS:30 _applyTheme:31 _ThemeSwitch:38 ThemeSwitch:39
 
-## `js/app/62-novinky-log-zmen.js` (140 ř.)
+## `js/app/62-novinky-log-zmen.js` (141 ř.)
 
-CHANGELOG:3 newsList:116 newsUnseen:117 NewsPage:118 NewsNudge:131
+CHANGELOG:3 newsList:117 newsUnseen:118 NewsPage:119 NewsNudge:132
 
 ## `js/app/63-stagnace-wellness-vaha-zraneni.js` (104 ř.)
 
@@ -318,17 +318,17 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
-## `js/app/75-rozestaveni-v-zapase.js` (167 ř.)
+## `js/app/75-rozestaveni-v-zapase.js` (169 ř.)
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
-FORM_SLOTS:10 FORM_DEF:11 FORM_ROLES:12 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 subsOf:30 subsSwap:32 slotLabel:33 formSurname:34 formBoard:35 FORM_VIDS:52 FormVideo:53 FormVideoUpload:55 LineFormations:73
+FORM_SLOTS:12 FORM_DEF:13 FORM_ROLES:14 hasFormations:19 newLineNos:21 linesOf:22 formOf:23 defOfLine:24 formOver:25 FORM_KEY:26 formPlayers:27 formFull:28 formFreeze:30 formTask:35 saveFormTask:36 subsOf:40 subsSwap:42 slotLabel:43 formSurname:44 formBoard:45 FORM_VIDS:62 FormVideo:63 FormVideoUpload:65 LineFormations:83
 
 ## `js/app/76-playbook-dorost.js` (29 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
 
-## `js/app/77-rozestaveni-hraci.js` (167 ř.)
+## `js/app/77-rozestaveni-hraci.js` (171 ř.)
 77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
-linPub:10 lineupPids:12 lineupView:19 syncLineupPub:30 _afterWrite77:37 _buildCard77:47 myFocus:55 fmtSpent:56 LineupTasks:59 LineupShare:77 LineupPreview:101 myLineups:118 myPost:119 linWhen:127 FormationTiles:128 useFormTime:135 PlayerFormations:152 PlayerLineup:158
+linPub:10 lineupPids:12 lineupView:19 syncLineupPub:30 _afterWrite77:37 _buildCard77:47 myFocus:55 fmtSpent:56 LineupTasks:59 LineupShare:78 LineupPreview:104 myLineups:121 myPost:122 linWhen:131 FormationTiles:132 useFormTime:139 PlayerFormations:156 PlayerLineup:162
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================

@@ -76,7 +76,7 @@ function LineupEditor({ id }) {
   const setSlot = (pid) => {
     if (pick === 'goalie' || pick === 'reserveGoalie') P(pick)(pid);
     else if (pick.sub !== undefined) { const a = subsOf(l).filter((x) => x === pick.sub || x !== pid); P('subs')(pick.sub ? a.map((x) => (x === pick.sub ? pid : x)).filter(Boolean) : pid ? [...a, pid] : a); }
-    else patch('lineups', id, { ...subsSwap(l, pid, ((lines.find((x) => x.id === pick.line) || {}).slots || {})[pick.slot]), lines: lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)), ...(hasFormations(l.cat) ? { forms: { [pick.line]: { u: null, o: null } } } : {}) }); // rozestavení (75) jde podle lajny
+    else patch('lineups', id, { ...subsSwap(l, pid, ((lines.find((x) => x.id === pick.line) || {}).slots || {})[pick.slot]), lines: lines.map((x) => (x.id === pick.line ? { ...x, slots: { ...(x.slots || {}), [pick.slot]: pid } } : x)), ...(hasFormations(l.cat) ? { forms: formFreeze(l) } : {}) }); // rozestavení (75) je samostatné, zůstane, jak bylo
     setPick(null);
   };
   const slotBtn = (pid, onClick, label) => html`<button type="button" class=${cls('slot', pid && 'filled')} onClick=${onClick}><span class="slot-l">${label}</span><span class="slot-n">${pid ? playerName(pid) : '+'}</span>${pid && html`<${AvailDot} pid=${pid} />`}</button>`;
