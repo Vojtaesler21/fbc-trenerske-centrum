@@ -4,7 +4,7 @@
    Situace, pozice a úkoly jsou v 76 (PLAYBOOK_DOR). Post = místo v lajně (LINE_SLOTS).
    Sestava: lineups/<id>.forms[<id lajny>] = { def: '122' | 'w212', u | o: { místo: hráč } } — u/o jen ve starších zápasech, kde byl v útoku/obraně někdo jinde než v lajně (null = podle lajny). Nově se post mění vždy rovnou v lajně.
    Náhradníci: lineups/<id>.subs = [hráč]. Individuální úkol hráče (dovednost na připomenutí): lineups/<id>.focus[hráč], píše se v 77 a hráč dostane jen svůj.
-   Videa z našich zápasů: soukromé úložiště `videa` (supabase/25), cfg/rozestaveni.v[situace] = kdy nahráno; přehrají se jen přihlášeným.
+   Videa z našich zápasů: úložiště `assets` pod náhodným názvem, cfg/rozestaveni.v[situace] = ten název; odkaz vidí jen přihlášení, do repa nepatří.
    Upravené texty úkolů platí pro všechny zápasy: cfg/rozestaveni.t[situace][místo].
    ============================================================ */
 const FORM_SLOTS = ['lw', 'c', 'rw', 'ld', 'rd']; // pořadí postů v 76
@@ -48,16 +48,9 @@ function formBoard(sit, who, me) {
   return { version: 1, goalsInEquipment: true, up: 1, half: sit.v || undefined, steps };
 }
 
-/* rozebraná videa z našich zápasů: soubor je soukromý, odkaz platí hodinu a vydá se jen přihlášenému */
+/* rozebraná videa z našich zápasů: odkaz je jen v datech aplikace, kdo ho má, video přehraje */
 const FORM_VIDS = () => PLAYBOOK_DOR.filter((x) => x.vid);
-const vidPath = (x) => `rozestaveni/${x.vid}.mp4`;
-function FormVideo({ sit, at }) {
-  const [st, setSt] = useState({});
-  const load = () => { setSt({}); if (ASSETS && ASSETS.signed) ASSETS.signed(vidPath(sit)).then((url) => setSt({ url }), () => setSt({ bad: 1 })); };
-  useEffect(load, [sit.id, at, !!ASSETS]);
-  if (st.bad) return html`<div class="alert alert-info"><div>Video se nepodařilo načíst.<div class="row"><${Btn} small onClick=${load}>Zkusit znovu<//></div></div></div>`;
-  return st.url ? html`<video class="vid-f" key=${st.url} src=${st.url + '#t=0.1'} controls playsinline preload="metadata"></video>` : html`<div class="board-empty board-empty-big">${ASSETS ? 'Načítám video…' : 'Videa se přehrají jen v ostré aplikaci po přihlášení.'}</div>`;
-}
+const FormVideo = ({ id }) => html`<video class="vid-f" key=${id} src=${'/_blob/' + id + '#t=0.1'} controls playsinline preload="metadata"></video>`;
 /* trenér vybere všechny soubory najednou, přiřadí se podle názvu */
 function FormVideoUpload() {
   const [busy, setBusy] = useState(''), [msg, setMsg] = useState('');
@@ -68,12 +61,12 @@ function FormVideoUpload() {
       const x = all.find((q) => f.name.toLowerCase().includes(q.vid));
       if (!x) { bad.push(f.name); why = why || `Název souboru musí obsahovat jedno z: ${all.map((q) => q.vid).join(', ')}.`; continue; }
       setBusy(x.t);
-      try { await ASSETS.putPrivate(vidPath(x), f); ok++; const v = { [x.id]: Date.now() }; if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { v }); else put('cfg', 'rozestaveni', { v }); } catch (e2) { const m = String((e2 && e2.message) || ''); bad.push(f.name); why = /bucket/i.test(m) ? 'Chybí úložiště videí, v Supabase je potřeba spustit soubor 25-videa-soukroma.sql.' : e2.code === 'permission_denied' ? 'Na nahrání nemáš práva, nebo jsi odhlášený.' : e2.code === 'unavailable' ? 'Nepodařilo se spojit s úložištěm, zkus to znovu.' : m; }
+      try { const old = ((S.d.cfg.rozestaveni || {}).v || {})[x.id], up = await ASSETS.upload(f); ok++; const v = { [x.id]: up.id }; if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { v }); else put('cfg', 'rozestaveni', { v }); if (old) ASSETS.delete(old).catch(() => {}); } catch (e2) { const m = String((e2 && e2.message) || ''); bad.push(f.name); why = e2.code === 'permission_denied' ? 'Na nahrání nemáš práva, nebo jsi odhlášený.' : e2.code === 'unavailable' ? 'Nepodařilo se spojit s úložištěm, zkus to znovu.' : m; }
     }
     setBusy('');
     if (bad.length) setMsg(`Nepovedlo se: ${bad.join(', ')}. ${why}`); toast(`Nahráno: ${ok} z ${files.length}`, bad.length ? 'bad' : undefined);
   };
-  return html`<div class="row gap-s wrap"><label class="btn btn-ghost btn-sm"><${Icon} n="upload" size=${14} /><span>${busy ? `Nahrávám: ${busy}…` : 'Nahrát videa'}</span><input type="file" accept="video/mp4,.mp4" multiple hidden disabled=${!!busy || !ASSETS} onChange=${run} /></label><span class="muted small">Nahráno ${all.filter((x) => have[x.id]).length} z ${all.length}. Přiřadí se podle názvu souboru, uvidí je jen přihlášení.</span>${msg && html`<div class="alert alert-info"><div>${msg}</div></div>`}</div>`;
+  return html`<div class="row gap-s wrap"><label class="btn btn-ghost btn-sm"><${Icon} n="upload" size=${14} /><span>${busy ? `Nahrávám: ${busy}…` : 'Nahrát videa'}</span><input type="file" accept="video/mp4,.mp4" multiple hidden disabled=${!!busy || !ASSETS} onChange=${run} /></label><span class="muted small">Nahráno ${all.filter((x) => have[x.id]).length} z ${all.length}. Přiřadí se podle názvu souboru, hráči je uvidí v aplikaci.</span>${msg && html`<div class="alert alert-info"><div>${msg}</div></div>`}</div>`;
 }
 
 /* pid = hráčský pohled (77): jen čtení, otevře se na jeho lajně a postu, texty úkolů z l.t */
@@ -147,7 +140,7 @@ function LineFormations({ l, id, pid: viewer }) {
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
       ${ro && posts}
       <div class=${cls('form-wrap', sit.vid && 'form-vid')}>
-        ${sit.vid ? html`<div class="stack">${vids[sit.id] ? html`<${FormVideo} key=${sit.id} sit=${sit} at=${vids[sit.id]} />` : html`<div class="board-empty board-empty-big">Video ještě není nahrané, hráči tuhle ukázku nevidí.</div>`}${!ro && (edit || !vids[sit.id]) && html`<${FormVideoUpload} />`}</div>` : html`<div><${BoardView} key=${sit.id} board=${formBoard(sit, sit.x ? {} : who, sit.x ? '' : me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>`}
+        ${sit.vid ? html`<div class="stack">${vids[sit.id] ? html`<${FormVideo} id=${vids[sit.id]} />` : html`<div class="board-empty board-empty-big">Video ještě není nahrané, hráči tuhle ukázku nevidí.</div>`}${!ro && (edit || !vids[sit.id]) && html`<${FormVideoUpload} />`}</div>` : html`<div><${BoardView} key=${sit.id} board=${formBoard(sit, sit.x ? {} : who, sit.x ? '' : me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>`}
         <div class="stack">
           ${!ro && posts}
           ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě nahoře.</span><${Btn} small onClick=${() => saveLines((x) => (x.id === ln.id ? who : null))}>Použít i nahoře<//><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}

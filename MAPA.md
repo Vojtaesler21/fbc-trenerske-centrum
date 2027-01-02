@@ -6,7 +6,7 @@ Formát: `soubor` — popis z hlavičky; pod tím `název:řádek` globálních 
 
 _(bez globálních jmen)_
 
-## `js/backend.js` (437 ř.)
+## `js/backend.js` (424 ř.)
 BACKEND — náhrada za window.claude nad Supabase
 _(bez globálních jmen)_
 
@@ -318,9 +318,9 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
-## `js/app/75-rozestaveni-v-zapase.js` (174 ř.)
+## `js/app/75-rozestaveni-v-zapase.js` (167 ř.)
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
-FORM_SLOTS:10 FORM_DEF:11 FORM_ROLES:12 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 subsOf:30 subsSwap:32 slotLabel:33 formSurname:34 formBoard:35 FORM_VIDS:52 vidPath:53 FormVideo:54 FormVideoUpload:62 LineFormations:80
+FORM_SLOTS:10 FORM_DEF:11 FORM_ROLES:12 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 subsOf:30 subsSwap:32 slotLabel:33 formSurname:34 formBoard:35 FORM_VIDS:52 FormVideo:53 FormVideoUpload:55 LineFormations:73
 
 ## `js/app/76-playbook-dorost.js` (31 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
@@ -402,9 +402,6 @@ can_read_doc:6 can_write_doc:23
 
 ## `supabase/24-rozestaveni-hracum.sql`
 docs_push_lineup:4 docs_push_lineup:33 docs_push_lineup_del:36
-
-## `supabase/25-videa-soukroma.sql`
-videa: read:9 videa: upload:11 videa: replace:13 videa: delete:15
 
 ## `supabase/schema.sql`
 app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner write:31 docs:35 can_read_doc:53 can_write_doc:60 docs: read:71 docs: insert:72 docs: update:73 docs: delete:74 jsonb_deep_merge:77 doc_patch:94 docs_touch:102 docs_touch:105 profiles:108 profiles: read:115 profiles: own insert:117 profiles: own update:119 assets: upload:135 assets: admin delete:137
