@@ -322,7 +322,7 @@ FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
 FORM_SLOTS:10 FORM_DEF:11 FORM_ROLES:12 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 subsOf:30 subsSwap:32 slotLabel:33 formSurname:34 formBoard:35 FORM_VIDS:52 FormVideo:53 FormVideoUpload:55 LineFormations:73
 
-## `js/app/76-playbook-dorost.js` (31 ř.)
+## `js/app/76-playbook-dorost.js` (29 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
 
