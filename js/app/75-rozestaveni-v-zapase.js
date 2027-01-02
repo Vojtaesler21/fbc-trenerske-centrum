@@ -97,7 +97,8 @@ function LineFormations({ l, id, pid: viewer }) {
   const inLine = FORM_SLOTS.map((k) => who[k]).filter(Boolean);
   const rest = playersList(l.cat).filter((p) => !inLine.includes(p.id));
   const row = (pid, note) => html`<button type="button" class="list-i list-row" onClick=${() => assign(pid)}><b class="grow">${playerName(pid)}</b><span class="muted small">${note}</span><${AvailDot} pid=${pid} /></button>`;
-  const posts = html`<div class="row gap-s wrap"><span class="muted small">Můj post:</span><${Seg} small value=${me} onChange=${setMe} options=${[['', 'Všichni'], ...FORM_SLOTS.map((k) => [k, slotLabel(k)])]} /></div>
+  /* proběhy a rotace jsou příklady: hrát je může kdokoli, proto bez jmen a úkolů jednotlivých postů */
+  const posts = sit.x ? null : html`<div class="row gap-s wrap"><span class="muted small">Můj post:</span><${Seg} small value=${me} onChange=${setMe} options=${[['', 'Všichni'], ...FORM_SLOTS.map((k) => [k, slotLabel(k)])]} /></div>
           <div class="form-posts">${shown.map(([k, j]) => html`<div key=${sit.id + k} class=${cls('form-post', me === k && 'on')}>
             <span class="form-p">${slotLabel(k)}</span>
             <div class="grow"><b>${who[k] ? playerName(who[k]) : 'Neobsazeno'}</b>${roles && html`<span class="muted">${' · ' + roles[j]}</span>`}
@@ -116,11 +117,12 @@ function LineFormations({ l, id, pid: viewer }) {
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
       ${ro && posts}
       <div class="form-wrap">
-        <div><${BoardView} key=${sit.id} board=${formBoard(sit, who, me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
+        <div><${BoardView} key=${sit.id} board=${formBoard(sit, sit.x ? {} : who, sit.x ? '' : me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
         <div class="stack">
           ${!ro && posts}
           ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě nahoře.</span><${Btn} small onClick=${() => saveLines((x) => (x.id === ln.id ? who : null))}>Použít i nahoře<//><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
           ${sit.z && html`<div class="alert alert-info"><div><b>V rozehrávce vždycky</b><ul class="bul">${sit.z.map((x) => html`<li>${x}</li>`)}</ul></div></div>`}
+          ${sit.x && html`<p class="muted small">Je to příklad. Posty na hřišti jsou jen pro orientaci, zahrát to může kdokoli.</p>`}
           <div><b>Postup</b><ol class="form-steps">${sit.c.map((c, n) => html`<li class=${n === step ? 'on' : ''}>${c}</li>`)}</ol></div>
           ${sit.w && html`<p class="small"><b>Zapamatuj si:</b> ${sit.w}</p>`}
           ${edit && html`<p class="muted small">Texty úkolů jsou společné pro všechny zápasy dorostu, prázdný text vrátí původní z playbooku.</p>`}

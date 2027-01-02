@@ -318,7 +318,7 @@ DEV_SKILLS:7 DEV_GK:12 DEV_ST:13 devSt:14 devLast:15 devOpen:16 devPublic:18 Dev
 74 · SLOŽKY CVIČENÍ DOROSTU — strom složek nad zásobníkem (vytvořit, přejmenovat, přesunout), koš, videa u cvičení
 FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree:33 fldUnder:36 fldCrumbs:37 fldRootOf:38 fldOptions:39 fldSave:40 fldCreate:44 fldRemove:46 drillLive:52 drillDorost:53 hasDiagram:54 canPlay:56 drillVideo:57 trashDrill:58 DrillVideo:60 DrillThumb:68 FolderDialog:72 VideoDialog:79 MoveDialog:94 DrillFolders:100 DrillHome:169
 
-## `js/app/75-rozestaveni-v-zapase.js` (142 ř.)
+## `js/app/75-rozestaveni-v-zapase.js` (144 ř.)
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
 FORM_SLOTS:9 FORM_DEF:10 FORM_ROLES:11 hasFormations:16 newLineNos:18 linesOf:19 formOf:20 defOfLine:21 formOver:22 formPlayers:23 formTask:24 saveFormTask:25 subsOf:29 subsSwap:31 slotLabel:32 formSurname:33 formBoard:34 LineFormations:51
 
