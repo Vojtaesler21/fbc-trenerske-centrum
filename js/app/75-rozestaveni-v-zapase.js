@@ -60,20 +60,20 @@ function FormVideo({ sit, at }) {
 }
 /* trenér vybere všechny soubory najednou, přiřadí se podle názvu */
 function FormVideoUpload() {
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState(''), [msg, setMsg] = useState('');
   const have = (S.d.cfg.rozestaveni || {}).v || {}, all = FORM_VIDS();
   const run = async (e) => {
-    const files = [...e.target.files]; e.target.value = ''; let ok = 0; const bad = [];
+    const files = [...e.target.files]; e.target.value = ''; let ok = 0, why = ''; const bad = []; setMsg('');
     for (const f of files) {
-      const x = all.find((q) => f.name.toLowerCase().startsWith(q.vid));
-      if (!x) { bad.push(f.name); continue; }
+      const x = all.find((q) => f.name.toLowerCase().includes(q.vid));
+      if (!x) { bad.push(f.name); why = why || `Název souboru musí obsahovat jedno z: ${all.map((q) => q.vid).join(', ')}.`; continue; }
       setBusy(x.t);
-      try { await ASSETS.putPrivate(vidPath(x), f); ok++; const v = { [x.id]: Date.now() }; if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { v }); else put('cfg', 'rozestaveni', { v }); } catch { bad.push(f.name); }
+      try { await ASSETS.putPrivate(vidPath(x), f); ok++; const v = { [x.id]: Date.now() }; if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { v }); else put('cfg', 'rozestaveni', { v }); } catch (e2) { const m = String((e2 && e2.message) || ''); bad.push(f.name); why = /bucket/i.test(m) ? 'Chybí úložiště videí, v Supabase je potřeba spustit soubor 25-videa-soukroma.sql.' : e2.code === 'permission_denied' ? 'Na nahrání nemáš práva, nebo jsi odhlášený.' : e2.code === 'unavailable' ? 'Nepodařilo se spojit s úložištěm, zkus to znovu.' : m; }
     }
     setBusy('');
-    toast(bad.length ? `Nahráno ${ok}, nepovedlo se: ${bad.join(', ')}` : `Nahráno: ${ok}`, bad.length ? 'bad' : undefined);
+    if (bad.length) setMsg(`Nepovedlo se: ${bad.join(', ')}. ${why}`); toast(`Nahráno: ${ok} z ${files.length}`, bad.length ? 'bad' : undefined);
   };
-  return html`<div class="row gap-s wrap"><label class="btn btn-ghost btn-sm"><${Icon} n="upload" size=${14} /><span>${busy ? `Nahrávám: ${busy}…` : 'Nahrát videa'}</span><input type="file" accept="video/mp4,.mp4" multiple hidden disabled=${!!busy || !ASSETS} onChange=${run} /></label><span class="muted small">Nahráno ${all.filter((x) => have[x.id]).length} z ${all.length}. Přiřadí se podle názvu souboru, uvidí je jen přihlášení.</span></div>`;
+  return html`<div class="row gap-s wrap"><label class="btn btn-ghost btn-sm"><${Icon} n="upload" size=${14} /><span>${busy ? `Nahrávám: ${busy}…` : 'Nahrát videa'}</span><input type="file" accept="video/mp4,.mp4" multiple hidden disabled=${!!busy || !ASSETS} onChange=${run} /></label><span class="muted small">Nahráno ${all.filter((x) => have[x.id]).length} z ${all.length}. Přiřadí se podle názvu souboru, uvidí je jen přihlášení.</span>${msg && html`<div class="alert alert-info"><div>${msg}</div></div>`}</div>`;
 }
 
 /* pid = hráčský pohled (77): jen čtení, otevře se na jeho lajně a postu, texty úkolů z l.t */
