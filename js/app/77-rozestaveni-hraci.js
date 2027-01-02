@@ -12,7 +12,7 @@ const linPub = (id) => '_lin_' + id;
 function lineupPids(l) {
   const s = S.d.sessions[l.sessionId];
   const base = s ? sessionPlayers(s).map((p) => p.id) : playersList(l.cat).map((p) => p.id);
-  const inL = linesOf(l).flatMap((x) => ['u', 'o'].flatMap((ph) => Object.values(formPlayers(l, x, ph))));
+  const inL = linesOf(l).flatMap((x) => ['u', 'o'].flatMap((ph) => Object.values(formPlayers(l, x, ph))).concat(Object.values(x.slots || {})));
   return [...new Set([...base, ...inL, ...subsOf(l), l.goalie, l.reserveGoalie])].filter((p) => p && S.d.players[p]);
 }
 /* preview = trenérův náhled, funguje i před zpřístupněním */
@@ -25,7 +25,7 @@ function lineupView(id, preview) {
   return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: share.at, ping: share.ping || share.at,
     playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', subs: subsOf(l), t: (S.d.cfg.rozestaveni || {}).t || {}, v: (S.d.cfg.rozestaveni || {}).v || {},
     lines: lines.map((x) => ({ id: x.id, name: x.name || '', slots: x.slots || {}, add: 1 })),
-    forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formOver(l, x, 'u'), o: formOver(l, x, 'o') }])) });
+    forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formFull(formPlayers(l, x, 'u')), o: formFull(formPlayers(l, x, 'o')) }])) });
 }
 function syncLineupPub(id) {
   const v = lineupView(id), prev = S.d.pub[linPub(id)];
@@ -62,6 +62,7 @@ function LineupTasks({ l, id }) {
   put1(l.goalie, 'Brankář'); put1(l.reserveGoalie, 'Druhý brankář');
   linesOf(l).forEach((x) => FORM_SLOTS.forEach((k) => put1((x.slots || {})[k], `${x.name || 'Lajna'} · ${slotLabel(k)}`)));
   subsOf(l).forEach((p) => put1(p, 'Náhradník'));
+  linesOf(l).forEach((x) => ['u', 'o'].forEach((ph) => FORM_SLOTS.forEach((k) => put1(formPlayers(l, x, ph)[k], `${x.name || 'Lajna'} · jen v ${ph === 'u' ? 'útoku' : 'obraně'} ${slotLabel(k)}`))));
   Object.entries(l.focus || {}).forEach(([p, t]) => t && put1(p, 'Mimo sestavu'));
   return html`<${Card} title="Individuální úkoly" eyebrow="Dovednost, kterou chceš hráči v zápase připomenout">
     <div class="stack">
@@ -77,6 +78,7 @@ function LineupTasks({ l, id }) {
 function LineupShare({ l, id }) {
   const [look, setLook] = useState(false);
   const on = !!(l.share && l.share.at);
+  const holes = linesOf(l).flatMap((x) => [['u', 'útok'], ['o', 'obrana']].filter(([ph]) => { const w = formPlayers(l, x, ph); return FORM_SLOTS.some((k) => !w[k]); }).map(([, t]) => `${x.name || 'Lajna'} ${t}`));
   const rows = lineupPids(l).map((pid) => { const u = pxOf(pid); return { pid, u, f: u && (((S.d.px[u].in || {}).form || {})[id] || null) }; });
   const acc = rows.filter((r) => r.u), seen = acc.filter((r) => r.f).sort((a, b) => (b.f.sec || 0) - (a.f.sec || 0));
   const not = acc.filter((r) => !r.f), none = rows.filter((r) => !r.u);
@@ -84,6 +86,7 @@ function LineupShare({ l, id }) {
   const ping = (first) => { const t = Date.now(); patch('lineups', id, { share: first ? { at: t, ping: t } : { ping: t } }); toast(first ? 'Zpřístupněno hráčům' : 'Upozornění odesláno znovu'); };
   return html`<${Card} title="Hráči" eyebrow=${on ? `Zpřístupněno ${fmtTs(l.share.at)}` : 'Rozestavení zatím vidí jen trenéři'}>
     <div class="stack">
+      ${holes.length > 0 && html`<div class="alert alert-info"><div><b>Hráči by viděli neobsazená místa:</b> ${holes.join(', ')}. Doplň je v Rozestavení.</div></div>`}
       <div class="row"><${Btn} icon="users" onClick=${() => setLook(true)}>Podívat se jako hráč<//></div>
       ${!on ? html`<p class="small">${LIN_PUSH ? 'Hráčům přijde oznámení a rozestavení' : 'Hráči rozestavení'} uvidí hned na obrazovce Dnes: svůj post, úkoly a animace.${LIN_PUSH ? '' : ' Oznámení do telefonu zatím nechodí, dej jim vědět.'} Účet v aplikaci má ${acc.length} z ${plural(rows.length, 'hráče', 'hráčů', 'hráčů')}.</p>
           <div class="row"><${ConfirmBtn} kind="primary" icon="users" confirm=${LIN_PUSH ? 'Opravdu zpřístupnit a upozornit?' : 'Opravdu zpřístupnit?'} onConfirm=${() => ping(true)}>Zpřístupnit hráčům<//></div>`
@@ -122,6 +125,7 @@ function myPost(v, pid) {
     const [u, o] = ['u', 'o'].map((ph) => { const w = formPlayers(v, ln, ph); return FORM_SLOTS.find((k) => w[k] === pid); });
     if (u || o) return `${ln.name || 'Lajna'} · ${u === o ? slotLabel(u) : [u && 'v útoku ' + slotLabel(u), o && 'v obraně ' + slotLabel(o)].filter(Boolean).join(', ')}`;
   }
+  for (const ln of v.lines || []) { const k = FORM_SLOTS.find((q) => (ln.slots || {})[q] === pid); if (k) return `${ln.name || 'Lajna'} · ${slotLabel(k)}`; }
   return subsOf(v).includes(pid) ? 'Náhradník' : '';
 }
 const linWhen = (v) => `${[...new Set([relDay(v.date), fmtShort(v.date)])].join(' ')}${v.start ? ' · ' + v.start : ''}`;
