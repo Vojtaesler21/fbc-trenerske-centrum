@@ -23,7 +23,7 @@ function lineupView(id, preview) {
   if (l.sessionId && (!s || s.status === 'cancelled')) return null;
   const lines = linesOf(l);
   return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: share.at, ping: share.ping || share.at,
-    playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', subs: subsOf(l), t: (S.d.cfg.rozestaveni || {}).t || {},
+    playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', subs: subsOf(l), t: (S.d.cfg.rozestaveni || {}).t || {}, v: (S.d.cfg.rozestaveni || {}).v || {},
     lines: lines.map((x) => ({ id: x.id, name: x.name || '', slots: x.slots || {}, add: 1 })),
     forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formOver(l, x, 'u'), o: formOver(l, x, 'o') }])) });
 }
