@@ -1465,4 +1465,6 @@ body .bfs-play.on { flex: 1; }
 .form-post { flex-wrap: wrap; } .form-post > .grow { flex: 1 1 0; } .form-post > .inp { flex: 1 0 100%; margin-top: 0; }
 .form-steps { margin: 0; padding-left: 22px; display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
 .form-steps .on { color: var(--ink); font-weight: 700; }
+/* telefon: sekce v jednom řádku do strany, ať je hřiště hned vidět */
+@media (max-width: 640px) { .form-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px; scrollbar-width: none; } .form-chips::-webkit-scrollbar { display: none; } .form-chips .chip { flex: none; } }
 @media (max-width: 900px) { .form-wrap { grid-template-columns: minmax(0, 1fr); } .form-wrap .board { max-width: 420px; width: 100%; margin: 0 auto; } }

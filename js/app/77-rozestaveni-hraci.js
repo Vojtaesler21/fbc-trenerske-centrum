@@ -15,12 +15,14 @@ function lineupPids(l) {
   const inL = linesOf(l).flatMap((x) => ['u', 'o'].flatMap((ph) => Object.values(formPlayers(l, x, ph))));
   return [...new Set([...base, ...inL, ...subsOf(l), l.goalie, l.reserveGoalie])].filter((p) => p && S.d.players[p]);
 }
-function lineupView(id) {
-  const l = S.d.lineups[id]; if (!l || !l.share || !l.share.at || !hasFormations(l.cat)) return null;
+/* preview = trenérův náhled, funguje i před zpřístupněním */
+function lineupView(id, preview) {
+  const l = S.d.lineups[id]; if (!l || (!preview && !(l.share && l.share.at)) || !hasFormations(l.cat)) return null;
+  const share = l.share || {};
   const s = S.d.sessions[l.sessionId];
   if (l.sessionId && (!s || s.status === 'cancelled')) return null;
   const lines = linesOf(l);
-  return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: l.share.at, ping: l.share.ping || l.share.at,
+  return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: share.at, ping: share.ping || share.at,
     playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', subs: subsOf(l), t: (S.d.cfg.rozestaveni || {}).t || {},
     lines: lines.map((x) => ({ id: x.id, name: x.name || '', slots: x.slots || {}, add: 1 })),
     forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formOver(l, x, 'u'), o: formOver(l, x, 'o') }])) });
@@ -73,6 +75,7 @@ function LineupTasks({ l, id }) {
 
 /* ---------- trenér: zpřístupnit a kdo si to otevřel ---------- */
 function LineupShare({ l, id }) {
+  const [look, setLook] = useState(false);
   const on = !!(l.share && l.share.at);
   const rows = lineupPids(l).map((pid) => { const u = pxOf(pid); return { pid, u, f: u && (((S.d.px[u].in || {}).form || {})[id] || null) }; });
   const acc = rows.filter((r) => r.u), seen = acc.filter((r) => r.f).sort((a, b) => (b.f.sec || 0) - (a.f.sec || 0));
@@ -81,6 +84,7 @@ function LineupShare({ l, id }) {
   const ping = (first) => { const t = Date.now(); patch('lineups', id, { share: first ? { at: t, ping: t } : { ping: t } }); toast(first ? 'Zpřístupněno hráčům' : 'Upozornění odesláno znovu'); };
   return html`<${Card} title="Hráči" eyebrow=${on ? `Zpřístupněno ${fmtTs(l.share.at)}` : 'Rozestavení zatím vidí jen trenéři'}>
     <div class="stack">
+      <div class="row"><${Btn} icon="users" onClick=${() => setLook(true)}>Podívat se jako hráč<//></div>
       ${!on ? html`<p class="small">${LIN_PUSH ? 'Hráčům přijde oznámení a rozestavení' : 'Hráči rozestavení'} uvidí hned na obrazovce Dnes: svůj post, úkoly a animace.${LIN_PUSH ? '' : ' Oznámení do telefonu zatím nechodí, dej jim vědět.'} Účet v aplikaci má ${acc.length} z ${plural(rows.length, 'hráče', 'hráčů', 'hráčů')}.</p>
           <div class="row"><${ConfirmBtn} kind="primary" icon="users" confirm=${LIN_PUSH ? 'Opravdu zpřístupnit a upozornit?' : 'Opravdu zpřístupnit?'} onConfirm=${() => ping(true)}>Zpřístupnit hráčům<//></div>`
       : html`<p><b>Otevřelo ${seen.length} z ${acc.length}</b> <span class="muted small">hráčů s účtem</span></p>
@@ -89,6 +93,23 @@ function LineupShare({ l, id }) {
           ${none.length > 0 && html`<p class="muted small"><b>Nemají účet v aplikaci:</b> ${names(none)}</p>`}
           <p class="muted small">Čas se počítá, jen když má hráč rozestavení opravdu na obrazovce. Úpravy sestavy se hráčům propíšou samy${LIN_PUSH ? ', bez nového oznámení' : ''}.</p>
           <div class="row gap-s wrap">${LIN_PUSH && html`<${ConfirmBtn} small kind="ghost" icon="bell" confirm="Poslat všem znovu?" onConfirm=${() => ping(false)}>Upozornit znovu<//>`}<${ConfirmBtn} small kind="ghost" icon="lock" confirm="Opravdu skrýt?" onConfirm=${() => { patch('lineups', id, { share: { at: null, ping: null } }); toast('Hráči rozestavení už nevidí'); }}>Skrýt hráčům<//></div>`}
+    </div>
+    ${look && html`<${LineupPreview} id=${id} onClose=${() => setLook(false)} />`}
+  <//>`;
+}
+/* stejná obrazovka, jakou má hráč; nic se nezapisuje a hráči se nic neukáže */
+function LineupPreview({ id, onClose }) {
+  const l = S.d.lineups[id] || {}, v = lineupView(id, true);
+  const inLines = linesOf(l).flatMap((x) => FORM_SLOTS.map((k) => (x.slots || {})[k]));
+  const all = v ? [...new Set([...inLines, ...subsOf(l), l.goalie, l.reserveGoalie, ...v.playerIds])].filter((p) => p && v.playerIds.includes(p)) : [];
+  const [pick, setPick] = useState('');
+  const pid = all.includes(pick) ? pick : all[0];
+  return html`<${Modal} title="Jak to uvidí hráč" full onClose=${onClose}>
+    <div class="stack">
+      ${!pid ? html`<p class="muted">Zápas zatím nemá hráče, nebo je zrušený.</p>` : html`
+        <label class="row gap-s wrap"><span class="muted small">Koukáš se jako</span><select class="inp grow" value=${pid} onChange=${(e) => setPick(e.target.value)}>${all.map((p) => html`<option value=${p}>${playerName(p)}</option>`)}</select></label>
+        <p class="muted small">Je to jen náhled. Nic se neuloží a hráčům se tím nic neukáže.</p>
+        <${PlayerLineup} key=${pid} v=${v} id=${linPub(id)} pid=${pid} focus=${(l.focus || {})[pid] || ''} />`}
     </div>
   <//>`;
 }
@@ -130,11 +151,15 @@ function useFormTime(id) {
 }
 function PlayerFormations({ id, pid }) {
   useFormTime(id);
+  useEffect(() => { window.scrollTo(0, 0); }, [id]); // dlaždice bývá níž na stránce, rozestavení začíná nahoře
   const v = S.d.pub[id]; if (!v) return null;
+  return html`<${PlayerLineup} v=${v} id=${id} pid=${pid} focus=${myFocus(id)} />`;
+}
+function PlayerLineup({ v, id, pid, focus }) {
   const post = myPost(v, pid);
   return html`<div class="stack">
     <div><h2 class="pa-h">Zápas${v.opponent ? ' · ' + v.opponent : ''}</h2><p class="muted small">${linWhen(v)}</p>${post ? html`<p><b>${post}</b></p>` : html`<p class="muted small">V lajnách zatím nejsi, projdi si všechny posty.</p>`}</div>
-    ${myFocus(id) && html`<div class="alert alert-info"><${Icon} n="flag" /><div><b>Tvůj úkol na zápas</b><div style="white-space:pre-line">${myFocus(id)}</div></div></div>`}
+    ${focus && html`<div class="alert alert-info"><${Icon} n="flag" /><div><b>Tvůj úkol na zápas</b><div style="white-space:pre-line">${focus}</div></div></div>`}
     <${LineFormations} l=${v} id=${id} pid=${pid} />
     <p class="muted small">Trenér uvidí, že sis rozestavení otevřel(a) a kolik času sis ho prohlížel(a).</p>
   </div>`;
