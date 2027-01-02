@@ -322,7 +322,7 @@ FLD_DEFAULT:8 FLD_ICON:27 FLD_COLORS:28 fldNodes:29 fldGet:30 fldKids:31 fldTree
 75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
 FORM_SLOTS:10 FORM_DEF:11 FORM_ROLES:12 hasFormations:17 newLineNos:19 linesOf:20 formOf:21 defOfLine:22 formOver:23 formPlayers:24 formTask:25 saveFormTask:26 subsOf:30 subsSwap:32 slotLabel:33 formSurname:34 formBoard:35 FORM_VIDS:52 vidPath:53 FormVideo:54 FormVideoUpload:62 LineFormations:80
 
-## `js/app/76-playbook-dorost.js` (32 ř.)
+## `js/app/76-playbook-dorost.js` (31 ř.)
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
 
@@ -412,7 +412,7 @@ app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner writ
 ## `css/animace.css` (1004 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:308 · 54 · ME/DE, doporučení, bulharská metoda:326 · 55 · cyklus maxka, kalendář hráče, karta trenéra:339 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):348 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:473 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:596 · dotyk a hover:606 · čísla a ukazatele:620 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):624 · rozbalovací náhled, detaily:630 · lišta běžícího vlastního tréninku:861
 
-## `css/app.css` (1472 ř.)
+## `css/app.css` (1473 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:536 · roster / player:603 · monitoring:643 · physio:670 · periods / lineups / room:698 · kiosk:740 · portal:811 · boot / onboarding:825
 
 ## `css/btp-trenink.css` (280 ř.)

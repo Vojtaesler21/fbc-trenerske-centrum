@@ -1453,6 +1453,7 @@ body .bfs-play.on { flex: 1; }
 /* rozestavení v zápase (75) */
 .form-slogan { margin: 0; font-family: var(--f-display); font-size: 22px; line-height: 1.2; font-weight: 700; }
 .form-wrap { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.form-wrap .board { overflow-x: clip; } /* hráči přijíždějící zvenku neroztáhnou stránku */
 .form-wrap .board-svg.board-vert { aspect-ratio: 1 / 2; width: 100%; height: auto; max-height: none; }
 .form-wrap .board-svg.board-vert.board-half { aspect-ratio: 1 / 1 !important; }
 .form-wrap .board-vert .tok-name { font-size: 16px; }
