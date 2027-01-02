@@ -326,9 +326,9 @@ FORM_SLOTS:9 FORM_DEF:10 FORM_ROLES:11 hasFormations:16 newLineNos:18 linesOf:19
 76 · PLAYBOOK DOROST A — data útoku a obrany pro rozestavení v zápase (75). Převzato z hráčského playbooku, čísla neupravuj ručně.
 PLAYBOOK_DOR:8
 
-## `js/app/77-rozestaveni-hraci.js` (142 ř.)
+## `js/app/77-rozestaveni-hraci.js` (167 ř.)
 77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
-linPub:10 lineupPids:12 lineupView:18 syncLineupPub:28 _afterWrite77:35 _buildCard77:45 myFocus:53 fmtSpent:54 LineupTasks:57 LineupShare:75 myLineups:97 myPost:98 linWhen:106 FormationTiles:107 useFormTime:114 PlayerFormations:131
+linPub:10 lineupPids:12 lineupView:19 syncLineupPub:30 _afterWrite77:37 _buildCard77:47 myFocus:55 fmtSpent:56 LineupTasks:59 LineupShare:77 LineupPreview:101 myLineups:118 myPost:119 linWhen:127 FormationTiles:128 useFormTime:135 PlayerFormations:152 PlayerLineup:158
 
 ## `supabase/functions/push/index.ts` (144 ř.)
 =============================================================
@@ -409,7 +409,7 @@ app_members:11 my_role:18 is_admin:23 members: admin read:29 members: owner writ
 ## `css/animace.css` (1004 ř.)
 posuvník pod vybranou záložkou (nastavuje js/animace.js):8 · posuvný „palec“ u přepínačů (Seg):24 · odezva na stisk (telefon):37 · rekordy: grafický pruh síly + nástup řádků:60 · karty a statistiky: jemný lesk při nástupu:73 · načítání: pulzující logo:78 · obsah po přepnutí záložky jemně najede:82 · 52 · Nemoc + Bod B na kartách:308 · 54 · ME/DE, doporučení, bulharská metoda:326 · 55 · cyklus maxka, kalendář hráče, karta trenéra:339 · přechody: obsah záložek, karty, okna, dlaždice (telefon i PC):348 · telefon: konec stránky nezajíždí pod tlačítko + a spodní lištu; první čip v posuvném řádku není uříznutý:473 · přechody: obrazovky už animuje .route-anim, tady jen postupné karty:596 · dotyk a hover:606 · čísla a ukazatele:620 · horní lišta: stín až při posunu (scroll-driven, kde to prohlížeč umí):624 · rozbalovací náhled, detaily:630 · lišta běžícího vlastního tréninku:861
 
-## `css/app.css` (1469 ř.)
+## `css/app.css` (1471 ř.)
 eyebrow / headings:57 · buttons:65 · inputs:85 · seg / tabs / chips / pills:107 · shell:144 · cards & common:185 · menus / modal / toasts:242 · charts:262 · dashboard:278 · calendar:317 · session:360 · board:536 · roster / player:603 · monitoring:643 · physio:670 · periods / lineups / room:698 · kiosk:740 · portal:811 · boot / onboarding:825
 
 ## `css/btp-trenink.css` (280 ř.)

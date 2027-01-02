@@ -112,8 +112,8 @@ function LineFormations({ l, id, pid: viewer }) {
         <${Seg} value=${phase} onChange=${(v) => { setPhase(v); setFi(0); }} options=${[['u', 'Útok 1-3-1'], ['o', FORM_DEF[def]]]} />
       </div>
       ${phase === 'o' && edit && html`<div class="row gap-s wrap"><span class="muted small">Jak tahle lajna brání:</span><${Seg} small value=${def} onChange=${(v) => saveForm({ def: v })} options=${Object.entries(FORM_DEF)} /></div>`}
-      ${groups.length > 1 && html`<div class="chips">${groups.map((g) => html`<button type="button" class=${cls('chip', g === sit.g && 'on')} onClick=${() => choose(sits.find((x) => x.g === g))}>${g}</button>`)}</div>`}
-      ${inGroup.length > 1 && html`<div class="chips">${inGroup.map((x) => html`<button type="button" class=${cls('chip chip-s', x === sit && 'on')} onClick=${() => choose(x)}>${x.t}</button>`)}</div>`}
+      ${groups.length > 1 && html`<div class="chips form-chips">${groups.map((g) => html`<button type="button" class=${cls('chip', g === sit.g && 'on')} onClick=${() => choose(sits.find((x) => x.g === g))}>${g}</button>`)}</div>`}
+      ${inGroup.length > 1 && html`<div class="chips form-chips">${inGroup.map((x) => html`<button type="button" class=${cls('chip chip-s', x === sit && 'on')} onClick=${() => choose(x)}>${x.t}</button>`)}</div>`}
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
       ${ro && posts}
       <div class="form-wrap">
