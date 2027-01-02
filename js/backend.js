@@ -399,19 +399,6 @@
       if (error) throw mapError(error);
     },
     url: (id) => '/_blob/' + id,
-    /* soukromá videa (bucket "videa", supabase/25): nahraje trenér, odkaz na hodinu dostane jen schválený přihlášený */
-    async putPrivate(path, file) {
-      await authReady;
-      if (file.size > 50 * 1024 * 1024) throw err('invalid_argument', 'Soubor je větší než 50 MB.');
-      const { error } = await sb.storage.from('videa').upload(path, file, { contentType: 'video/mp4', upsert: true });
-      if (error) throw mapError(error);
-    },
-    async signed(path) {
-      await authReady;
-      const { data, error } = await sb.storage.from('videa').createSignedUrl(path, 3600);
-      if (error) throw mapError(error);
-      return data.signedUrl;
-    },
   };
 
   /* ---------- downloads ---------- */
