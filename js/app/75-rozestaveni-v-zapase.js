@@ -4,6 +4,7 @@
    Situace, pozice a úkoly jsou v 76 (PLAYBOOK_DOR). Post = místo v lajně (LINE_SLOTS).
    Sestava: lineups/<id>.forms[<id lajny>] = { def: '122' | 'w212', u | o: { místo: hráč } } — u/o jen ve starších zápasech, kde byl v útoku/obraně někdo jinde než v lajně (null = podle lajny). Nově se post mění vždy rovnou v lajně.
    Náhradníci: lineups/<id>.subs = [hráč]. Individuální úkol hráče (dovednost na připomenutí): lineups/<id>.focus[hráč], píše se v 77 a hráč dostane jen svůj.
+   Videa z našich zápasů: soukromé úložiště `videa` (supabase/25), cfg/rozestaveni.v[situace] = kdy nahráno; přehrají se jen přihlášeným.
    Upravené texty úkolů platí pro všechny zápasy: cfg/rozestaveni.t[situace][místo].
    ============================================================ */
 const FORM_SLOTS = ['lw', 'c', 'rw', 'ld', 'rd']; // pořadí postů v 76
@@ -47,6 +48,34 @@ function formBoard(sit, who, me) {
   return { version: 1, goalsInEquipment: true, up: 1, half: sit.v || undefined, steps };
 }
 
+/* rozebraná videa z našich zápasů: soubor je soukromý, odkaz platí hodinu a vydá se jen přihlášenému */
+const FORM_VIDS = () => PLAYBOOK_DOR.filter((x) => x.vid);
+const vidPath = (x) => `rozestaveni/${x.vid}.mp4`;
+function FormVideo({ sit, at }) {
+  const [st, setSt] = useState({});
+  const load = () => { setSt({}); if (ASSETS && ASSETS.signed) ASSETS.signed(vidPath(sit)).then((url) => setSt({ url }), () => setSt({ bad: 1 })); };
+  useEffect(load, [sit.id, at, !!ASSETS]);
+  if (st.bad) return html`<div class="alert alert-info"><div>Video se nepodařilo načíst.<div class="row"><${Btn} small onClick=${load}>Zkusit znovu<//></div></div></div>`;
+  return st.url ? html`<video class="vid-f" key=${st.url} src=${st.url + '#t=0.1'} controls playsinline preload="metadata"></video>` : html`<div class="board-empty board-empty-big">${ASSETS ? 'Načítám video…' : 'Videa se přehrají jen v ostré aplikaci po přihlášení.'}</div>`;
+}
+/* trenér vybere všechny soubory najednou, přiřadí se podle názvu */
+function FormVideoUpload() {
+  const [busy, setBusy] = useState('');
+  const have = (S.d.cfg.rozestaveni || {}).v || {}, all = FORM_VIDS();
+  const run = async (e) => {
+    const files = [...e.target.files]; e.target.value = ''; let ok = 0; const bad = [];
+    for (const f of files) {
+      const x = all.find((q) => f.name.toLowerCase().startsWith(q.vid));
+      if (!x) { bad.push(f.name); continue; }
+      setBusy(x.t);
+      try { await ASSETS.putPrivate(vidPath(x), f); ok++; const v = { [x.id]: Date.now() }; if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { v }); else put('cfg', 'rozestaveni', { v }); } catch { bad.push(f.name); }
+    }
+    setBusy('');
+    toast(bad.length ? `Nahráno ${ok}, nepovedlo se: ${bad.join(', ')}` : `Nahráno: ${ok}`, bad.length ? 'bad' : undefined);
+  };
+  return html`<div class="row gap-s wrap"><label class="btn btn-ghost btn-sm"><${Icon} n="upload" size=${14} /><span>${busy ? `Nahrávám: ${busy}…` : 'Nahrát videa'}</span><input type="file" accept="video/mp4,.mp4" multiple hidden disabled=${!!busy || !ASSETS} onChange=${run} /></label><span class="muted small">Nahráno ${all.filter((x) => have[x.id]).length} z ${all.length}. Přiřadí se podle názvu souboru, uvidí je jen přihlášení.</span></div>`;
+}
+
 /* pid = hráčský pohled (77): jen čtení, otevře se na jeho lajně a postu, texty úkolů z l.t */
 function LineFormations({ l, id, pid: viewer }) {
   const ro = viewer !== undefined;
@@ -63,7 +92,8 @@ function LineFormations({ l, id, pid: viewer }) {
   if (!ln) return null;
   const def = defOfLine(l, ln, i);
   const sys = phase === 'u' ? '131' : def;
-  const sits = PLAYBOOK_DOR.filter((x) => x.ph === sys && (!x.line || x.line === i + 1));
+  const vids = (ro ? l.v : (S.d.cfg.rozestaveni || {}).v) || {};
+  const sits = PLAYBOOK_DOR.filter((x) => x.ph === sys && (!x.line || x.line === i + 1) && (!x.vid || !ro || vids[x.id])); // hráč vidí jen nahraná videa
   const sit = sits.find((x) => x.id === pickSit[sys]) || sits[0];
   const choose = (x) => { setSit({ ...pickSit, [sys]: x.id }); setFi(0); };
   const groups = [...new Set(sits.map((x) => x.g))];
@@ -116,14 +146,14 @@ function LineFormations({ l, id, pid: viewer }) {
       ${inGroup.length > 1 && html`<div class="chips form-chips">${inGroup.map((x) => html`<button type="button" class=${cls('chip chip-s', x === sit && 'on')} onClick=${() => choose(x)}>${x.t}</button>`)}</div>`}
       <div><h3>${sit.t}</h3><p class="form-slogan">${sit.s}</p>${sit.k && html`<p class="muted small"><b>Kdy:</b> ${sit.k}</p>`}</div>
       ${ro && posts}
-      <div class="form-wrap">
-        <div><${BoardView} key=${sit.id} board=${formBoard(sit, sit.x ? {} : who, sit.x ? '' : me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>
+      <div class=${cls('form-wrap', sit.vid && 'form-vid')}>
+        ${sit.vid ? html`<div class="stack">${vids[sit.id] ? html`<${FormVideo} key=${sit.id} sit=${sit} at=${vids[sit.id]} />` : html`<div class="board-empty board-empty-big">Video ještě není nahrané, hráči tuhle ukázku nevidí.</div>`}${!ro && (edit || !vids[sit.id]) && html`<${FormVideoUpload} />`}</div>` : html`<div><${BoardView} key=${sit.id} board=${formBoard(sit, sit.x ? {} : who, sit.x ? '' : me)} onStep=${setFi} /><p class="muted small">Naše brána je dole, útočíme nahoru. Bílí jsou soupeř.</p></div>`}
         <div class="stack">
           ${!ro && posts}
           ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě nahoře.</span><${Btn} small onClick=${() => saveLines((x) => (x.id === ln.id ? who : null))}>Použít i nahoře<//><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
           ${sit.z && html`<div class="alert alert-info"><div><b>V rozehrávce vždycky</b><ul class="bul">${sit.z.map((x) => html`<li>${x}</li>`)}</ul></div></div>`}
-          ${sit.x && html`<p class="muted small">Je to příklad. Posty na hřišti jsou jen pro orientaci, zahrát to může kdokoli.</p>`}
-          <div><b>Postup</b><ol class="form-steps">${sit.c.map((c, n) => html`<li class=${n === step ? 'on' : ''}>${c}</li>`)}</ol></div>
+          ${sit.x && !sit.vid && html`<p class="muted small">Je to příklad. Posty na hřišti jsou jen pro orientaci, zahrát to může kdokoli.</p>`}
+          <div><b>${sit.vid ? 'Na co se dívat' : 'Postup'}</b><ol class="form-steps">${sit.c.map((c, n) => html`<li class=${n === step ? 'on' : ''}>${c}</li>`)}</ol></div>
           ${sit.w && html`<p class="small"><b>Zapamatuj si:</b> ${sit.w}</p>`}
           ${edit && html`<p class="muted small">Texty úkolů jsou společné pro všechny zápasy dorostu, prázdný text vrátí původní z playbooku.</p>`}
         </div>
