@@ -3,7 +3,7 @@
    77 · ROZESTAVENÍ PRO HRÁČE — trenér ho u zápasu zpřístupní, hráčům přijde oznámení a mají ho na obrazovce Dnes,
    trenér vidí, kdo ho otevřel a kolik času na něm strávil
    lineups/<id>.share = { at: zpřístupněno, ping: naposledy oznámeno } (null = skryté) → kopie pro hráče pub/_lin_<id>
-   Individuální zaměření (lineups.focus) jde každému hráči zvlášť do px/<uid>.card.lin[<id>], spoluhráči ho nevidí.
+   Individuální úkol (lineups.focus) jde každému hráči zvlášť do px/<uid>.card.lin[<id>], spoluhráči ho nevidí.
    Oznámení posílá databáze při změně ping (supabase/24-rozestaveni-hracum.sql).
    Hráč zapisuje do px/<uid>.in.form[<id>] = { first, last, n: počet otevření, sec: čas s otevřenou obrazovkou }.
    ============================================================ */
@@ -13,7 +13,7 @@ function lineupPids(l) {
   const s = S.d.sessions[l.sessionId];
   const base = s ? sessionPlayers(s).map((p) => p.id) : playersList(l.cat).map((p) => p.id);
   const inL = linesOf(l).flatMap((x) => ['u', 'o'].flatMap((ph) => Object.values(formPlayers(l, x, ph))));
-  return [...new Set([...base, ...inL, l.goalie, l.reserveGoalie])].filter((p) => p && S.d.players[p]);
+  return [...new Set([...base, ...inL, ...subsOf(l), l.goalie, l.reserveGoalie])].filter((p) => p && S.d.players[p]);
 }
 function lineupView(id) {
   const l = S.d.lineups[id]; if (!l || !l.share || !l.share.at || !hasFormations(l.cat)) return null;
@@ -21,7 +21,7 @@ function lineupView(id) {
   if (l.sessionId && (!s || s.status === 'cancelled')) return null;
   const lines = linesOf(l);
   return jsonClean({ kind: 'lineup', cat: l.cat, date: (s && s.date) || l.date || '', start: (s && s.start) || '', opponent: l.opponent || (s && s.title) || '', at: l.share.at, ping: l.share.ping || l.share.at,
-    playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', t: (S.d.cfg.rozestaveni || {}).t || {},
+    playerIds: lineupPids(l), goalie: l.goalie || '', reserveGoalie: l.reserveGoalie || '', subs: subsOf(l), t: (S.d.cfg.rozestaveni || {}).t || {},
     lines: lines.map((x) => ({ id: x.id, name: x.name || '', slots: x.slots || {}, add: 1 })),
     forms: Object.fromEntries(lines.map((x, i) => [x.id, { def: defOfLine(l, x, i), u: formOver(l, x, 'u'), o: formOver(l, x, 'o') }])) });
 }
@@ -53,6 +53,24 @@ buildCard = function (pid) {
 const myFocus = (id) => (((myPx() || {}).card || {}).lin || {})[id.slice(5)] || '';
 const fmtSpent = (sec) => { const s = Math.round(sec || 0); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; };
 
+/* ---------- trenér: dovednost, kterou chce konkrétnímu hráči v zápase připomenout ---------- */
+function LineupTasks({ l, id }) {
+  const rows = [];
+  const put1 = (pid, post) => { if (pid && S.d.players[pid] && !rows.some((r) => r[0] === pid)) rows.push([pid, post]); };
+  put1(l.goalie, 'Brankář'); put1(l.reserveGoalie, 'Druhý brankář');
+  linesOf(l).forEach((x) => FORM_SLOTS.forEach((k) => put1((x.slots || {})[k], `${x.name || 'Lajna'} · ${slotLabel(k)}`)));
+  subsOf(l).forEach((p) => put1(p, 'Náhradník'));
+  Object.entries(l.focus || {}).forEach(([p, t]) => t && put1(p, 'Mimo sestavu'));
+  return html`<${Card} title="Individuální úkoly" eyebrow="Dovednost, kterou chceš hráči v zápase připomenout">
+    <div class="stack">
+      <p class="muted small">Úkol vidí jen ten hráč a trenéři, spoluhráči ne. ${l.share && l.share.at ? 'Hráč ho má nahoře u rozestavení.' : 'Hráč ho uvidí, až mu rozestavení zpřístupníš.'}</p>
+      ${!rows.length && html`<p class="muted">Nejdřív dej hráče do sestavy.</p>`}
+      <div class="form-posts">${rows.map(([pid, post]) => html`<div class="form-post" key=${pid}><div class="grow"><b>${playerName(pid)}</b><span class="muted small">${' · ' + post}</span></div>
+        <${TF} multiline rows=${1} ariaLabel=${'Individuální úkol: ' + playerName(pid)} placeholder="Třeba: po přihrávce hned proběhni" value=${(l.focus || {})[pid] || ''} onCommit=${(v) => patch('lineups', id, { focus: { [pid]: v.trim() } })} /></div>`)}</div>
+    </div>
+  <//>`;
+}
+
 /* ---------- trenér: zpřístupnit a kdo si to otevřel ---------- */
 function LineupShare({ l, id }) {
   const on = !!(l.share && l.share.at);
@@ -83,13 +101,13 @@ function myPost(v, pid) {
     const [u, o] = ['u', 'o'].map((ph) => { const w = formPlayers(v, ln, ph); return FORM_SLOTS.find((k) => w[k] === pid); });
     if (u || o) return `${ln.name || 'Lajna'} · ${u === o ? slotLabel(u) : [u && 'v útoku ' + slotLabel(u), o && 'v obraně ' + slotLabel(o)].filter(Boolean).join(', ')}`;
   }
-  return '';
+  return subsOf(v).includes(pid) ? 'Náhradník' : '';
 }
 const linWhen = (v) => `${[...new Set([relDay(v.date), fmtShort(v.date)])].join(' ')}${v.start ? ' · ' + v.start : ''}`;
 function FormationTiles({ pid, onOpen }) {
   const seen = (((myPx() || {}).in || {}).form) || {};
   return myLineups(pid).map((v) => { const f = seen[v.id.slice(5)], post = myPost(v, pid); return html`<button type="button" key=${v.id} class=${cls('pa-tile', f ? 'done' : 'pa-mine')} onClick=${() => onOpen(v.id)}>
-    <${Icon} n="board" /><div class="grow"><b>Rozestavení na zápas${v.opponent ? ' · ' + v.opponent : ''}</b><span class="muted small">${linWhen(v)}</span>${post && html`<span class="small"><b>${post}</b></span>`}${myFocus(v.id) && html`<span class="small">Máš tu individuální zaměření</span>`}</div>
+    <${Icon} n="board" /><div class="grow"><b>Rozestavení na zápas${v.opponent ? ' · ' + v.opponent : ''}</b><span class="muted small">${linWhen(v)}</span>${post && html`<span class="small"><b>${post}</b></span>`}${myFocus(v.id) && html`<span class="small">Máš tu svůj úkol na zápas</span>`}</div>
     <span class="btn btn-primary btn-sm">${f ? 'Otevřít' : 'Podívat se'}</span></button>`; });
 }
 /* čas se počítá, jen když je obrazovka vidět a hráč na ni za poslední 2 minuty sáhl; ukládá se po 30 s a při odchodu */
@@ -116,7 +134,7 @@ function PlayerFormations({ id, pid }) {
   const post = myPost(v, pid);
   return html`<div class="stack">
     <div><h2 class="pa-h">Zápas${v.opponent ? ' · ' + v.opponent : ''}</h2><p class="muted small">${linWhen(v)}</p>${post ? html`<p><b>${post}</b></p>` : html`<p class="muted small">V lajnách zatím nejsi, projdi si všechny posty.</p>`}</div>
-    ${myFocus(id) && html`<div class="alert alert-info"><${Icon} n="flag" /><div><b>Tvoje zaměření na zápas</b><div style="white-space:pre-line">${myFocus(id)}</div></div></div>`}
+    ${myFocus(id) && html`<div class="alert alert-info"><${Icon} n="flag" /><div><b>Tvůj úkol na zápas</b><div style="white-space:pre-line">${myFocus(id)}</div></div></div>`}
     <${LineFormations} l=${v} id=${id} pid=${pid} />
     <p class="muted small">Trenér uvidí, že sis rozestavení otevřel(a) a kolik času sis ho prohlížel(a).</p>
   </div>`;

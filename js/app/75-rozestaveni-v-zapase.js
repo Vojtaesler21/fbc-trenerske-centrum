@@ -3,7 +3,7 @@
    75 · ROZESTAVENÍ V ZÁPASE (dorost) — útok 1-3-1, obrana 1-2-2 (1. lajna) a W 2-1-2 (2. lajna): kdo kde hraje a co má dělat
    Situace, pozice a úkoly jsou v 76 (PLAYBOOK_DOR). Post = místo v lajně (LINE_SLOTS).
    Sestava: lineups/<id>.forms[<id lajny>] = { def: '122' | 'w212', u | o: { místo: hráč } } — u/o jen ve starších zápasech, kde byl v útoku/obraně někdo jinde než v lajně (null = podle lajny). Nově se post mění vždy rovnou v lajně.
-   Individuální zaměření hráče v zápase: lineups/<id>.focus[hráč] (hráč dostane jen své, viz 77).
+   Náhradníci: lineups/<id>.subs = [hráč]. Individuální úkol hráče (dovednost na připomenutí): lineups/<id>.focus[hráč], píše se v 77 a hráč dostane jen svůj.
    Upravené texty úkolů platí pro všechny zápasy: cfg/rozestaveni.t[situace][místo].
    ============================================================ */
 const FORM_SLOTS = ['lw', 'c', 'rw', 'ld', 'rd']; // pořadí postů v 76
@@ -13,7 +13,6 @@ const FORM_ROLES = {
   122: ['Levý hrot', 'Levý podhrot', 'Pravý hrot', 'Safety', 'Pravý podhrot'],
   w212: ['Druhé křídlo', 'Centr', 'Top', 'Vystupuje u mantinelu', 'Poslední, u branky'],
 };
-const ROLE_GROUPS = ['Základní postavení', '']; // jinde se role v akci mění, ukazuje se jen post
 const hasFormations = (cat) => cat === 'dor' || /\bdorost/.test(normTxt(catById(cat).name));
 /* dorost hraje na dvě lajny; 3. se ukáže, až když ji trenér přidá nebo v ní někdo je */
 const newLineNos = (cat) => (hasFormations(cat) ? [1, 2] : [1, 2, 3]);
@@ -27,6 +26,9 @@ function saveFormTask(sit, i, v) {
   const t = { [sit.id]: { [FORM_SLOTS[i]]: v.trim() === sit.r[i] ? '' : v.trim() } };
   if (S.d.cfg.rozestaveni) patch('cfg', 'rozestaveni', { t }); else put('cfg', 'rozestaveni', { t });
 }
+const subsOf = (l) => (l.subs || []).filter(Boolean);
+/* kdo jde do lajny, přestává být náhradníkem; koho vystřídal, jde na jeho místo */
+const subsSwap = (l, pid, old) => (pid && subsOf(l).includes(pid) ? { subs: subsOf(l).map((x) => (x === pid ? old : x)).filter(Boolean) } : {});
 const slotLabel = (k) => (LINE_SLOTS.find(([x]) => x === k) || ['', k])[1];
 const formSurname = (pid) => { const n = pid ? playerName(pid).trim() : ''; return n.endsWith('.') ? n : n.split(/\s+/).pop(); }; // hráči vidí spoluhráče zkráceně (Jan N.)
 function formBoard(sit, who, me) {
@@ -74,9 +76,9 @@ function LineFormations({ l, id, pid: viewer }) {
   const saveForm = (x) => patch('lineups', id, { forms: { [ln.id]: x } });
   const noOver = Object.fromEntries(FORM_SLOTS.map((k) => [k, null]));
   /* sestava nahoře a rozestavení jsou jedno: zápis jde do lines a zruší případné starší odchylky */
-  const saveLines = (fn) => {
+  const saveLines = (fn, more = {}) => {
     const ch = lines.map((x) => [x, fn(x)]);
-    patch('lineups', id, { lines: ch.map(([x, s]) => (s ? { ...x, slots: s } : x)), forms: Object.fromEntries(ch.filter(([, s]) => s).map(([x]) => [x.id, { u: noOver, o: noOver }])) });
+    patch('lineups', id, { ...more, lines: ch.map(([x, s]) => (s ? { ...x, slots: s } : x)), forms: Object.fromEntries(ch.filter(([, s]) => s).map(([x]) => [x.id, { u: noOver, o: noOver }])) });
   };
   const inOther = (pid) => { for (const x of lines) if (x.id !== ln.id) { const k = FORM_SLOTS.find((q) => (x.slots || {})[q] === pid); if (k) return [x, k]; } return null; };
   /* hráč, který už hraje (i v jiné lajně), si s původním prohodí post, ať nikdo nechybí ani není dvakrát */
@@ -86,11 +88,11 @@ function LineFormations({ l, id, pid: viewer }) {
     const other = pid && !from && inOther(pid);
     if (from) next[from] = old;
     next[swap] = pid;
-    saveLines((x) => (x.id === ln.id ? next : other && x.id === other[0].id ? { ...x.slots, [other[1]]: old } : null));
+    saveLines((x) => (x.id === ln.id ? next : other && x.id === other[0].id ? { ...x.slots, [other[1]]: old } : null), from || other ? {} : subsSwap(l, pid, old));
     setSwap(null);
   };
   const step = (sit.f[fi - 1] || [-1])[0]; // po přepnutí lajny může mít nová situace míň kroků
-  const roles = ROLE_GROUPS.includes(sit.g) ? FORM_ROLES[sys] : null;
+  const roles = sit.id === 's1' || !sit.g ? FORM_ROLES[sys] : null; // jinde se role v akci mění, ukazuje se jen post
   const shown = FORM_SLOTS.map((k, j) => [k, j]).filter(([k]) => !me || me === k);
   const inLine = FORM_SLOTS.map((k) => who[k]).filter(Boolean);
   const rest = playersList(l.cat).filter((p) => !inLine.includes(p.id));
@@ -101,7 +103,6 @@ function LineFormations({ l, id, pid: viewer }) {
             <div class="grow"><b>${who[k] ? playerName(who[k]) : 'Neobsazeno'}</b>${roles && html`<span class="muted">${' · ' + roles[j]}</span>`}
               ${edit ? html`<${TF} multiline rows=${2} ariaLabel=${'Úkol: ' + slotLabel(k)} value=${task(j)} onCommit=${(v) => saveFormTask(sit, j, v)} />` : html`<p class="form-task">${task(j)}</p>`}</div>
             ${!ro && html`<${Btn} small onClick=${() => { setSwap(k); }}>${who[k] ? 'Změnit' : 'Vybrat'}<//>`}
-            ${!ro && sit.id === 's1' && who[k] && html`<${TF} key=${who[k]} multiline rows=${2} ariaLabel=${'Individuální zaměření: ' + playerName(who[k])} placeholder="Individuální zaměření v tomhle zápase" value=${(l.focus || {})[who[k]] || ''} onCommit=${(v) => patch('lineups', id, { focus: { [who[k]]: v.trim() } })} />`}
           </div>`)}</div>`;
   return html`<${Card} title="Rozestavení" eyebrow="Kdo kde hraje a co má dělat" actions=${!ro && html`<${Btn} small icon=${edit ? 'check' : 'edit'} onClick=${() => setEdit(!edit)}>${edit ? 'Hotovo' : 'Upravit úkoly'}<//>`}>
     <div class="stack">
@@ -119,7 +120,7 @@ function LineFormations({ l, id, pid: viewer }) {
         <div class="stack">
           ${!ro && posts}
           ${!ro && Object.keys(over).length > 0 && html`<div class="row gap-s wrap"><span class="muted small">V ${phName} hraje tahle lajna jinak než v sestavě nahoře.</span><${Btn} small onClick=${() => saveLines((x) => (x.id === ln.id ? who : null))}>Použít i nahoře<//><${Btn} small onClick=${() => saveForm({ [phase]: noOver })}>Vrátit podle sestavy<//></div>`}
-          ${sit.z && html`<div class="alert alert-info"><div><b>Rozehrávka: vždycky o jednoho víc</b><ul class="bul">${sit.z.map((x) => html`<li>${x}</li>`)}</ul></div></div>`}
+          ${sit.z && html`<div class="alert alert-info"><div><b>V rozehrávce vždycky</b><ul class="bul">${sit.z.map((x) => html`<li>${x}</li>`)}</ul></div></div>`}
           <div><b>Postup</b><ol class="form-steps">${sit.c.map((c, n) => html`<li class=${n === step ? 'on' : ''}>${c}</li>`)}</ol></div>
           ${sit.w && html`<p class="small"><b>Zapamatuj si:</b> ${sit.w}</p>`}
           ${edit && html`<p class="muted small">Texty úkolů jsou společné pro všechny zápasy dorostu, prázdný text vrátí původní z playbooku.</p>`}
@@ -131,7 +132,7 @@ function LineFormations({ l, id, pid: viewer }) {
         <p class="muted small">Změní se i v lajnách nahoře.</p>
         <div class="list">
           ${FORM_SLOTS.filter((k) => k !== swap && who[k]).map((k) => row(who[k], `hraje ${slotLabel(k)}, prohodí se`))}
-          ${rest.map((p) => row(p.id, (() => { const o = inOther(p.id); return o ? `${o[0].name} ${slotLabel(o[1])}, prohodí se` : p.position || ''; })()))}
+          ${rest.map((p) => row(p.id, (() => { const o = inOther(p.id); return o ? `${o[0].name} ${slotLabel(o[1])}, prohodí se` : subsOf(l).includes(p.id) ? 'náhradník, prohodí se' : p.position || ''; })()))}
           ${who[swap] && html`<button type="button" class="list-i" onClick=${() => assign('')}><span class="muted">Uvolnit místo</span></button>`}
         </div>
       </div>
